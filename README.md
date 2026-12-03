@@ -248,6 +248,16 @@ New contributors SHOULD read the documentation in the following order.
 
 # Current Project Status
 
+## Growth ownership — 2026-12-02
+
+[SmartCoreGrowth](https://github.com/amirfassadi/SmartCoreGrowth) is the dedicated
+repository for Referral & Attribution, Rewards & Loyalty, and Promotions.
+Its current status is domain design and documentation, not a deployed service.
+Platform acquisition attribution and each Business introduction are independent
+histories. Identity and Business retain identity, membership and access decisions.
+See [Growth integration and ownership](docs/architecture/SMARTCORE_GROWTH.md) for
+the boundary, existing-code migration notes and implementation entry point.
+
 Current Phase:
 
 Phase 2 — Platform Development
