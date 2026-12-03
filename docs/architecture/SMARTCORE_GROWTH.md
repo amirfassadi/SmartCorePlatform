@@ -95,15 +95,30 @@ Latest verification on 2026-12-03: Business passed 41/41 unit tests and 4/4
 PostgreSQL integration tests on the dedicated P01 database. The Business
 integration test exercises its PostgreSQL outbox publisher over loopback HTTP
 against the Growth handler, but still uses an in-memory Growth repository; it is
-not Growth PostgreSQL delivery or a three-database end-to-end test. Growth passed
-7/7 unit tests in this execution; its independent PostgreSQL test was not run in
-this execution. Identity/BFF and its test harness built, and the isolated
-PostgreSQL Identity suite passed 313 checks. A previous Growth PostgreSQL
-integration result is recorded in the dated reports, not counted as a fresh run.
-The prior Identity-to-Growth Ready/outbox/retry path remains evidence for
-registration without a platform referrer, not for referral preservation.
-Therefore a complete three-owner-store integration is not claimed. Delivery
-flags remain opt-in and public release gates remain in force.
+not Growth PostgreSQL delivery or a three-database end-to-end test. Separately,
+`npm run test:growth` passed 2/2 PostgreSQL tests against independent disposable
+Business and Growth databases with restricted roles. Growth `npm test` passed
+8 tests and skipped its PostgreSQL test because that command had no database URL.
+Identity/BFF and its test harness built. Two fresh isolated PostgreSQL Identity
+regressions passed 313 checks each. New test diagnostics distinguish service
+work/deadline from total response time without changing the `<300ms` assertion
+or timing-distribution bounds. One fresh run had a 284ms initiation-decoy work
+outlier, still below the test cap; the next run had no deadline overrun. The
+historical 439.8922ms initiation-suppressed response cannot be attributed
+conclusively because the old log did not separate database/service work from
+scheduling. It was not reproduced in either fresh run. The prior
+Identity-to-Growth Ready/outbox/retry path remains evidence for registration
+without a platform referrer, not for referral preservation. Therefore a complete
+three-owner-store integration is not claimed. Delivery flags remain opt-in and
+public release gates remain in force.
+
+G10 remains blocked by missing executable referral issuance/consumption, not by
+the Growth receiver: Identity `StartRegistration`/`VerifyRegistration` do not
+accept a platform invitation, and the Growth host has no authenticated
+`GROWTH_REFERRAL` issuer/consumer route. No actual platform-referral path was
+verified. G11's current PostgreSQL harness covers Business and Growth only;
+its platform referrer is a fixture, not an Identity registration. This does not
+establish three-owner attribution preservation.
 
 Business now has a private, gated `POST /v1/business/invitations` endpoint for
 issuing invitations to an authenticated internal caller. It is not connected to
@@ -134,5 +149,8 @@ It does not replace real Identity referral issuance, the three-owner harness,
 Chromium/BFF approval, messaging or the operational transaction gate.
 
 BFF/API and the Identity test harness built without warnings. The fresh Identity
-regression stopped in PasswordResetChecks; the earlier 313-check result remains
-historical and is not a fresh acceptance result. G10–G14 remain open.
+regression was repeated twice on the dedicated PostgreSQL database and passed
+313 checks each time. The old timing failure was not reproduced; its precise
+cause remains unproven. The test-only diagnostic commit is local and not pushed;
+the Identity branch also contains earlier unpushed work, so it was not published.
+G10–G14 remain open.
