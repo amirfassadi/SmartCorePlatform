@@ -1,9 +1,15 @@
 # SmartCoreGrowth: ownership and integration
 
-Date: 2026-12-02. Status: target ownership decision; Growth implementation and
-cross-repository migration have not been performed.
+Date: 2026-12-03. Status: Growth owns the target domain; the initial internal
+Referral & Attribution slice and private Development/Testing integration code
+now exist. End-to-end operational verification and data migration remain open.
 
 ## Authoritative destination
+
+Progress is tracked per deliverable in Growth's `docs/ROADMAP.md` and the
+[SmartCoreGrowth Notion project](https://app.notion.com/p/42b9c337afde815cb965f650f25cd36f).
+After each work slice, update completed checkboxes with evidence and leave partial
+or unverified deliverables open. This is a manual workflow, not an automation.
 
 [SmartCoreGrowth](https://github.com/amirfassadi/SmartCoreGrowth) owns the future
 implementation of Referral & Attribution, Rewards & Loyalty, and Promotions.
@@ -73,12 +79,60 @@ Consumers must use public contracts, not another repository's private tables.
 Growth integration must preserve tenant authorization, deduplicate source events,
 handle late/conflicting events and avoid duplicate reward/payment effects.
 
-## Next implementation slice
+## Current status and next implementation slice
 
-Start with Growth roadmap phase 1: persistent attribution and invitation evidence,
-scope-aware queries, audited corrections and focused acceptance tests. Establish
-public contracts with Identity/Business from their actual current code. Implement
-the Platform/Business attribution separation before rewards or promotions; leave
-those later phases documented until their own contracts are ready.
+The initial Growth slice contains a versioned PostgreSQL repository/migration,
+scoped queries, audited revisions and focused acceptance tests. It now also
+contains a private Development/Testing HTTP receiver using per-owner HMAC keys
+and a v2 invitation-purpose contract. Identity writes a separate Growth delivery
+outbox in the same Ready transaction as `PersonRegistered`; Business writes
+invitation create/revoke/accept events in its invitation transactions and has a
+retry worker that serializes lifecycle events per invitation. Neither producer
+reads the other repository's private tables, and no distributed transaction is
+claimed.
 
-The presence of this document does not mark any existing MVP backlog item complete.
+Latest verification on 2026-12-03: Business passed 41/41 unit tests and 4/4
+PostgreSQL integration tests on the dedicated P01 database. The Business
+integration test exercises its PostgreSQL outbox publisher over loopback HTTP
+against the Growth handler, but still uses an in-memory Growth repository; it is
+not Growth PostgreSQL delivery or a three-database end-to-end test. Growth passed
+7/7 unit tests in this execution; its independent PostgreSQL test was not run in
+this execution. Identity/BFF and its test harness built, and the isolated
+PostgreSQL Identity suite passed 313 checks. A previous Growth PostgreSQL
+integration result is recorded in the dated reports, not counted as a fresh run.
+The prior Identity-to-Growth Ready/outbox/retry path remains evidence for
+registration without a platform referrer, not for referral preservation.
+Therefore a complete three-owner-store integration is not claimed. Delivery
+flags remain opt-in and public release gates remain in force.
+
+Business now has a private, gated `POST /v1/business/invitations` endpoint for
+issuing invitations to an authenticated internal caller. It is not connected to
+a BFF consumer, frontend path, or messaging delivery, so it is not a user-facing
+send flow. Araz's Business owner-introducer approval, immutable audit and
+transactional `INTRODUCER_APPROVED` outbox event now exist behind a private
+Business route and a session/CSRF/origin-guarded, feature-gated BFF route.
+PostgreSQL tests cover same-introducer authorization, self/cross-business/STAFF
+and suspended-owner rejection, concurrency/retry and rollback when outbox
+insertion fails. The BFF approval route was built but not exercised in Chromium;
+the Growth outbox sink remains in-memory in this test. No operational
+order/transaction endpoint was found in Business/BusinessCapability to enforce
+the post-approval gate. Araz B03/G13 therefore remain partial, and no approval
+policy is imposed on Faghih. Communication still has no executable invitation
+delivery provider. No operational IoT data has been migrated and
+rewards/promotions remain out of scope.
+
+### Fresh delivery verification — 2026-12-03
+
+The separate Business `test:growth:postgres` runner now verifies signed outbox
+HTTP delivery into the real Growth PostgreSQL repository, using two independent
+disposable databases and restricted roles. Both PostgreSQL tests passed. This
+includes INTRODUCER_APPROVED, two different Business introducers, retry before
+and after destination commit, backoff, out-of-order acceptance rejection, tenant
+isolation and preservation of an existing platform-referral fixture. This
+supersedes the in-memory-only delivery limitation above for this new harness.
+It does not replace real Identity referral issuance, the three-owner harness,
+Chromium/BFF approval, messaging or the operational transaction gate.
+
+BFF/API and the Identity test harness built without warnings. The fresh Identity
+regression stopped in PasswordResetChecks; the earlier 313-check result remains
+historical and is not a fresh acceptance result. G10–G14 remain open.
