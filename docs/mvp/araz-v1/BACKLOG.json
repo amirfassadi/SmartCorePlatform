@@ -1,0 +1,1895 @@
+{
+  "version": "1.0",
+  "date": "2026-11-29",
+  "timezone": "Asia/Tehran",
+  "source": "MVP_FINAL.txt",
+  "counts": {
+    "required": 60,
+    "conditional": 2,
+    "total": 62
+  },
+  "statusMeaning": "Task status tracks implementation/integration evidence, not scope approval. Scope and defaults are finalized in MVP_FINAL.txt; incomplete evidence or dependencies keep a task open.",
+  "latestReview": {
+    "date": "2026-12-07",
+    "report": "../../../../../../copilot-reports/ARAZ_SHARED_PLATFORM_FIRST_RELEASE_2026-12-05.md",
+    "scope": "The owner-confirmed K01 lifecycle rule, R01 manual BUY/SELL history and K02/D03 explicit purchase-basis slices remain accepted on their owning modules. D01 pins seven dedicated local branches to full commit IDs in ../../../../../../copilot-reports/ARAZ_D01_REVISION_SET_2026-12-07.json; compatibility checks ran from those checkouts. D01, D03 and P06 are done. K01 remains in_progress only for B01, whose I01/P02/P03 dependencies remain open; K02 depends on K01; R01 depends on K01 and P03. P03 remains 6/8 (75%): price-history is met; payment, delivery and P01 deployment gates remain open.",
+    "coverageMethod": "For each of the original eleven tasks, count the explicit, testable acceptance clauses with current evidence and divide by the total, rounded to the nearest whole percent. B01 remains 6/6 based on canonical creation, the Identity/UI flow, retry/rollback, PostgreSQL-process restart readback, and cross-Business denial. P03 uses a separate eight-category operation breakdown; its percentage is neither part of the eleven-task table nor release readiness. Blockers and dependencies are reported separately.",
+    "p03Progress": {
+      "met": 6,
+      "total": 8,
+      "percent": 75,
+      "coverageMeaning": "Evidence coverage of the explicit P03 operation categories only; 6/8 = 75%; not overall MVP progress or release readiness.",
+      "criteria": [
+        {
+          "id": "business-creation-owner",
+          "status": "met",
+          "evidence": "Business self-service creation records server-time, Identity-derived actor, Business, BUSINESS_CREATED, request reference, fixed SELF_SERVICE_REQUEST reason code, and selected capabilities in a distinct append-only audit table in the same transaction. PostgreSQL verifies replay, audit failure rollback, RLS, and runtime restrictions."
+        },
+        {
+          "id": "business-capability-change",
+          "status": "met",
+          "evidence": "Business records actor from authenticated Identity context, Business, DB time, before/after capabilities, request reference, fixed OWNER_CAPABILITY_CONFIGURATION reason and fingerprint in the existing append-only business_operation_audit within the capability update transaction. Replay creates no duplicate event; a different payload under the same key conflicts; no-op records CAPABILITIES_UNCHANGED; row locking serializes concurrent before/after; audit failure rolls back the domain update; RLS and restricted runtime privileges prevent cross-Business access and audit UPDATE/DELETE. Handler unit 4/4, Business unit 62/62, PostgreSQL integration 7/7, HTTPS ingress forwarding regression 1/1, and actual Araz Chromium/BFF-to-PostgreSQL proof of five expected events all passed; final full test-bff exited 0 with Growth/PostgreSQL and Inventory enabled."
+        },
+        {
+          "id": "invitation-and-introducer",
+          "status": "met",
+          "evidence": "Existing Business-owned audit tables cover invitation creation/revocation/consumption, invitation-permission grants/revocations, and introducer approval/rejection; PostgreSQL tests cover actor, atomicity, and restricted mutation."
+        },
+        {
+          "id": "inventory-movements",
+          "status": "met",
+          "evidence": "Inventory.events is an immutable domain ledger with Business, actor, operation, reason, reference, and server time; idempotency is stored separately and balance effects are transactional."
+        },
+        {
+          "id": "inventory-ownership",
+          "status": "met",
+          "evidence": "Inventory ownership assignment and transfer are represented by explicit ledger events with owner balance effects and PostgreSQL coverage; this does not add a separate generic audit or define a consignment workflow."
+        },
+        {
+          "id": "price-history",
+          "status": "met",
+          "evidence": "The real Araz Chromium flow selected a canonical Commerce item, previewed and published BUY/SELL rates, replaced each with version 2, then read current and history. The BFF and Business authorization path supplied the actor; unit/assay came from the server-side item. PostgreSQL independently verified four immutable versions, request/idempotency records, exact IRR and calculation/item snapshots, server publication times, explicit validity, and no preview writes. Isolated PostgreSQL tests additionally verified replay/conflict, concurrent version allocation, rollback, cross-Business denial, runtime immutability, and expired/inactive rates not returned as valid. This accepts the R01 manual-rate slice only, not R02 calculations, trades, payments or deliveries."
+        },
+        {
+          "id": "payment-history",
+          "status": "open",
+          "evidence": "SmartCoreFinance currently contains design documents but no executable payment service/source in this checkout."
+        },
+        {
+          "id": "delivery-history",
+          "status": "open",
+          "evidence": "No executable delivery operation was found in the current checkout."
+        }
+      ],
+      "blockingDependencies": [
+        "P01 remains in_progress because this verifies the pinned local revision set, not the shared deployment target or all-consumer release acceptance.",
+        "Payment and delivery operation owners/endpoints remain open."
+      ],
+      "latestExecution": {
+        "date": "2026-12-07",
+        "result": "The full P01 test-bff exited 0 with Growth/PostgreSQL enabled and Inventory write acceptance not skipped. Real Araz Chromium/BFF actions created the original and replacement canonical items, previewed/published BUY and SELL versions 1 and 2, and read current/history. Direct PostgreSQL proof verified persisted rates and snapshots, exact amounts, request records, old-item Inventory receipt/balance, and no replacement Inventory/ownership transfer. Development databases were preserved; no SMS was sent.",
+        "commands": [
+          {
+            "command": "$env:P01_GROWTH_REFERRAL_E2E='yes'; Remove-Item Env:P01_SKIP_INVENTORY_WRITE_E2E -ErrorAction SilentlyContinue; node tools\\p01\\p01.mjs test-bff",
+            "workingDirectory": "workspace root",
+            "result": "Exit 0; B1/B2 Chromium and HTTP acceptance, Growth PostgreSQL, Inventory, PostgreSQL restart/readback, and the Araz manual-rate browser-to-database proof passed."
+          },
+          {
+            "command": "npm run test:unit",
+            "workingDirectory": "repos/SmartCoreBusinessCapability",
+            "result": "43/43 passed; zero failures or skips."
+          },
+          {
+            "command": "npm run test:commerce-postgres",
+            "workingDirectory": "repos/SmartCoreBusinessCapability",
+            "result": "Exit 0 against a fresh isolated PostgreSQL cluster; catalog lifecycle/runtime grants and manual-rate HTTP/persistence integration passed."
+          }
+        ],
+        "failedAttempts": [
+          "An earlier test-bff attempt could not start pg_ctl because the isolated P01 port 55432 was already occupied; no unrelated process was stopped.",
+          "The next full attempt reached manual-rate preview but returned 503 because BusinessCatalogAuthorizationClient did not forward the four manual-rate permission operations. The allow-list and regression test were corrected before the successful run.",
+          "The first authorization-test edit had a syntax error and the first targeted-test invocation used the wrong working directory; both were corrected, with the final focused suite passing 6/6."
+        ],
+        "skipped": [],
+        "open": [
+          "P01 remains partial pending the shared deployment target and all-consumer integration; local revision-set acceptance is not release acceptance.",
+          "Payment and delivery operation endpoints remain unimplemented."
+        ]
+      }
+    },
+    "acceptanceCoverage": [
+      {
+        "taskId": "D01",
+        "met": 5,
+        "total": 5,
+        "percent": 100,
+        "openCriteria": [],
+        "blockingDependencies": []
+      },
+      {
+        "taskId": "D02",
+        "met": 2,
+        "total": 3,
+        "percent": 67,
+        "openCriteria": [
+          "Live B3 recovery acceptance and the applicable release gates."
+        ],
+        "blockingDependencies": [
+          "Linux-only private operator socket",
+          "Real SMS/release gates"
+        ]
+      },
+      {
+        "taskId": "P01",
+        "met": 3,
+        "total": 4,
+        "percent": 75,
+        "openCriteria": [
+          "Complete target shared-deployment and all-consumer integration evidence."
+        ],
+        "blockingDependencies": [
+          "P02",
+          "I01"
+        ]
+      },
+      {
+        "taskId": "P02",
+        "met": 3,
+        "total": 4,
+        "percent": 75,
+        "openCriteria": [
+          "Authorization evidence for all sensitive operations, including a real trading endpoint."
+        ],
+        "blockingDependencies": [
+          "I01",
+          "BusinessCapability transaction owner"
+        ]
+      },
+      {
+        "taskId": "P06",
+        "met": 2,
+        "total": 2,
+        "percent": 100,
+        "openCriteria": [],
+        "blockingDependencies": [
+        ]
+      },
+      {
+        "taskId": "I01",
+        "met": 3,
+        "total": 4,
+        "percent": 75,
+        "openCriteria": [
+          "Real SMS, full B3 acceptance, and public release gates."
+        ],
+        "blockingDependencies": [
+          "P01",
+          "P06",
+          "D02",
+          "Identity release gates"
+        ]
+      },
+      {
+        "taskId": "B01",
+        "met": 6,
+        "total": 6,
+        "percent": 100,
+        "openCriteria": [],
+        "blockingDependencies": [
+          "I01",
+          "P02",
+          "P03"
+        ]
+      },
+      {
+        "taskId": "B02",
+        "met": 4,
+        "total": 4,
+        "percent": 100,
+        "openCriteria": [],
+        "blockingDependencies": [
+          "B01",
+          "D01"
+        ]
+      },
+      {
+        "taskId": "B03",
+        "met": 5,
+        "total": 6,
+        "percent": 83,
+        "openCriteria": [
+          "Denial at the actual transaction endpoint."
+        ],
+        "blockingDependencies": [
+          "B02",
+          "I02",
+          "BusinessCapability transaction endpoint"
+        ]
+      },
+      {
+        "taskId": "W01",
+        "met": 5,
+        "total": 6,
+        "percent": 83,
+        "openCriteria": [
+          "Complete public/customer/manager web shell and states."
+        ],
+        "blockingDependencies": [
+          "B01",
+          "I01"
+        ]
+      }
+    ],
+    "additionalTask": {
+      "taskId": "W02",
+      "previousStatus": "not_started",
+      "status": "in_progress",
+      "implementationStatus": "partial",
+      "met": 4,
+      "total": 4,
+      "percent": 100,
+      "openCriteria": [],
+      "blockingDependencies": [
+        "W01",
+        "B03",
+        "I03",
+        "BusinessCapability transaction endpoint"
+      ]
+    },
+    "executionResults": {
+      "businessUnit": "57/57 passed in the targeted Business unit run for the current working tree.",
+      "businessPostgres": "The targeted Business PostgreSQL RLS integration suite passed 6/6 after Business and LegalServices migrations were applied with their restricted migration roles. An initial 5/6 attempt lacked the LegalServices migration; no assertion was weakened.",
+      "identityChecks": "322 Identity checks passed on the second complete P01 test run, which exited 0; the first run's PasswordReset timing assertion failed and was not suppressed.",
+      "sdkAndBuild": "Workspace .dotnet/dotnet.exe matched global.json SDK 10.0.100; Identity API, BFF and tests Release builds passed with zero warnings/errors.",
+      "packageTests": "4 deploy package tests passed; the Linux symlink activation test was skipped on Windows. Static package app-config remained bffEnabled=false.",
+      "p01TestTiming": "First P01 test run exceeded the existing 300ms timing threshold in initiation-real and initiation-suppressed samples (reported maxima 368ms and 445ms). An identical second run passed with maxima 221-234ms and zero overruns. No assertion/threshold changed; the first-run cause is unconfirmed.",
+      "p01BackupRestore": "PASS on isolated smartcore_business_test: pg_dump custom archive restored into a new probe DB; 13 schema versions and one synthetic marker matched. Source had zero business/invitation/permission rows. Probe DB, marker schema and archive were removed. This does not verify encrypted/offsite retention, production ACLs, whole-cluster restore or schema rollback.",
+      "p01TestBffContext": "On 2026-12-06, the focused no-Growth introductions test and full test-bff were run against isolated P01 PostgreSQL/current dirty working trees; both exited 0. Full run enabled real Growth/PostgreSQL and Inventory with no skip.",
+      "p01TestBffIsolated": "A prior Inventory-skipped run is superseded by the latest full test-bff run; it is not used as evidence for full acceptance.",
+      "p01TestBffStandard": "2026-12-06: P01_GROWTH_REFERRAL_E2E=yes, P01_SKIP_INVENTORY_WRITE_E2E unset; test-bff exit 0. Live Inventory, B1/B2 owner and invitation Chromium, Identity/BFF, Business restart/readback and Growth/PostgreSQL G10 passed. The separate no-Growth test-bff-introductions also exited 0 and proved approval stays disabled without durable Growth.",
+      "inventoryRootCause": "The fixture had already made the purported foreign Person an active customer in the target Business. Inventory permits that active same-Business Person as stock owner; Business-owner actor authorization is separate. Corrected the fixture/assertions and added PostgreSQL regression; no production authorization defect was found.",
+      "g10RootCause": "The historical G10 failure was not reproduced and its historical root cause remains unconfirmed. Current full G10 competing-referral, delayed-outbox, expiry and outage/recovery assertions passed unchanged against the real receiver and isolated Growth PostgreSQL.",
+      "p01Cleanup": "Only dedicated P01 clusters and TEMP directories were used. A first shutdown attempt timed out; that isolated cluster was subsequently stopped with pg_ctl stop -m fast before its directory was removed. The targeted PostgreSQL run also stopped and removed its P01 directory; temporary node_modules moves were restored and verified. Development and unrelated TEMP caches were untouched.",
+      "p01CleanupLatest": "After the final revision-set checks, only the dedicated P01-managed PostgreSQL cluster on 127.0.0.1:55461 was stopped with the documented db-stop command; pg_ctl status confirmed no server running for its isolated data directory. Development services/data were not targeted.",
+      "previewReadiness": "Not deployable: the new static-review-20261205 artifact has bffEnabled=false; Nginx remains loopback HTTP without reviewer authentication; Identity/BFF reject Production. Linux activation/rollback is skipped on Windows, and no server, DNS or deploy workflow was activated.",
+      "previewOperations": "Limited pg_dump/pg_restore validation passed on isolated PostgreSQL with one synthetic marker. Full preview start/stop, controlled migration, encrypted/offsite backup, full restore and schema-compatible rollback were not run because no preview backend/lifecycle exists. No fake production configuration was added.",
+      "tradingEndpoint": "No real transaction/trade endpoint was found under SmartCoreBusinessCapability/src; no mock endpoint was added.",
+      "sharedDesign": "passed; SHA-256 a8949b785e149ba86b5480a0bcdfde1c13475e4c6ce99a5b45a7b457892bb293.",
+      "businessCapabilitySelection": "Owner-only Business capability configuration uses the existing business.businesses.capabilities JSONB field and BusinessCapability validation; SERVICE, COMMERCE and their combination passed, while TRADING, foreign Business and missing CSRF were rejected. No migration or parallel Araz capability model was added.",
+      "businessSelfServiceCreation": "Identity-backed Araz UI/BFF created canonical Businesses with SERVICE, COMMERCE and the combination. The server resolved actor/eligibility; caller-supplied personId, organizationId, businessId and role were rejected. Chromium verified authorized listing, retry/conflict and session/CSRF/origin/tenant checks. `node --test tests/businessCreation.test.js` passed 3/3.",
+      "businessCreationPostgres": "Business PostgreSQL integration passed 6/6, including self-service atomicity, concurrent idempotent replay, payload conflict, injected relationship failure rollback and restricted runtime privileges. The full isolated P01 test-bff then stopped/started PostgreSQL and verified all three UI-created Businesses/capability values through PostgresBusinessRepository with the restricted runtime role; a different Business owner received NOT_FOUND.",
+      "businessCreationRestartAcceptance": "PASS in the final full test-bff run (exit 0): Chromium returned the three self-service Business IDs; after actual P01 PostgreSQL process restart and migration check, the same owner read each Business and capability set, while cross-Business reads were denied. No Development database was targeted.",
+      "businessCreationUiRegression": "Araz creation form controls remain disabled through the in-flight request, preventing an earlier response cleanup from erasing a subsequent submission. Owner-flow assertions wait for the returned Business ID/capability state and refresh CSRF before stale-session verification. Invitation-flow explicitly selects its fixture Business by ID.",
+      "testRunReconciliation": "The full test-bff run passed with Growth enabled and Inventory skip unset. The focused Business creation unit suite passed 3/3. The separate Business PostgreSQL suite passed 6/6 after the owning module's restricted-role migrations; its self-service persistence check does not restart the PostgreSQL process."
+    },
+    "allTasksDone": false,
+    "d03Progress": {
+      "status": "done",
+      "implementationStatus": "completed",
+      "evidence": [
+        "../../../../SmartCoreBusinessCapability/src/trading/domain/exactPricing.js",
+        "../../../../SmartCoreBusinessCapability/tests/exactPricing.test.js",
+        "../../../../SmartCoreBusinessCapability/src/trading/domain/catalogPricingInput.js",
+        "../../../../SmartCoreBusinessCapability/src/commerce/application/catalogItemService.js",
+        "../../../../SmartCoreBusinessCapability/tests/catalogPricingInput.test.js",
+        "../../../../SmartCoreBusinessCapability/docs/TRADING_EXACT_PRICING.md",
+        "../../../../../copilot-reports/ARAZ_SHARED_PLATFORM_FIRST_RELEASE_2026-12-05.md"
+      ],
+      "latestExecution": {
+        "date": "2026-12-07",
+        "commands": [
+          {
+            "command": "npm run test:unit",
+            "workingDirectory": "repos/SmartCoreBusinessCapability",
+            "passed": 51,
+            "failed": 0,
+            "skipped": 0,
+            "scope": "Includes exact IRR/Toman conversion, half-up rounding, six-decimal quantities and steps, integer counts, explicit purchase-basis calculation, server-resolved item unit/assay, manual-rate preview/publish authorization, no-preview-write, and inactive/expired validation."
+          },
+          {
+            "command": "npm run test:commerce-postgres",
+            "workingDirectory": "repos/SmartCoreBusinessCapability",
+            "result": "PASS on a fresh isolated PostgreSQL cluster. The HTTP integration persisted and read rate versions, immutable canonical/item snapshots, exact calculations and idempotency records; covered concurrency, conflict, rollback, expiry, inactive items and tenant isolation."
+          }
+        ],
+        "met": [
+          "Exact integer IRR and Toman conversion, half-up settlement rounding, quantity precision/step, counted-unit validation and explicit TOTAL_AMOUNT/UNIT_PRICE purchase bases.",
+          "Manual-rate preview calculation snapshot is immutable and preview creates no persistence.",
+          "Published manual rates persist server-resolved item/assay and calculation snapshots through PostgreSQL."
+        ],
+        "open": [],
+        "completionNote": "D03's exactness and explicit purchase-lot basis criteria are accepted and D01's compatible local revision set is pinned. R02 percentage calculations remain out of scope; no parallel calculation engine was added."
+      },
+      "coverageMeaning": "D03 is accepted and done with unit, isolated PostgreSQL and real Araz Chromium evidence. No new task percentage is assigned; original eleven-task and P03 denominators are unchanged."
+    }
+  },
+  "tasks": [
+    {
+      "id": "D01",
+      "module": "تصمیم‌های پایه",
+      "title": "ثبت و کنترل مبنای معماری و نسخه‌های اجرا",
+      "depends_on": [],
+      "acceptance": "مرزهای نهایی MVP_FINAL.txt اجرا شوند: فرانت‌اند arazgoldgalery مستقل، Platform مشترک، دامنه‌ها در ریپوی مالک و Trading در BusinessCapability؛ شاخه/کامیت‌های سازگار و قراردادها پیش از تغییر کد ثبت شوند. مالک اولیه امن و ثبت‌شده است؛ هویت و Business موازی ایجاد نشود. ریپوی برند آراز repos/arazgoldgalery است و ریپوی برند فقیه repos/faghihyar مستقل می‌ماند؛ ثبت نسخه‌ها و سازگاری مصرف‌کنندگان مشترک جای کپی هویت یا بک‌اند برند را نمی‌گیرد.",
+      "priority": "required",
+      "status": "done",
+      "primaryRepository": "SmartCorePlatform",
+      "implementationStatus": "completed",
+      "scopeDecision": "finalized_in_spec; reviewed immutable local revision set accepted",
+      "evidence": [
+        "../../../../SmartCoreBusiness/scripts/provisionOwner.js",
+        "../../../../SmartCoreBusiness/scripts/ownerProvisioningPersistenceProbe.js",
+        "../../../../arazgoldgalery/e2e/owner-flow.mjs",
+        "../../../../arazgoldgalery/public/index.html",
+        "../../../../../copilot-reports/D01_ARAZ_OWNER_SLICE.txt",
+        "../../../../../copilot-reports/test-results/araz-owner-test-bff-final-pass.txt",
+        "../../../../../copilot-reports/ARAZ_FAGHIH_PROGRESS_2026-12-02.md",
+        "../../../../../copilot-reports/ARAZ_INVITATION_ACCEPTANCE_2026-12-05.md",
+        "../../../docs/mvp/araz-v1/FOUNDATION_BASELINE.md",
+        "../../../../../../copilot-reports/ARAZ_D01_REVISION_SET_2026-12-07.json"
+      ],
+      "verification": {
+        "date": "2026-12-02",
+        "command": "node .\\repos\\SmartCorePlatform\\tools\\p01\\p01.mjs test; npm run test:integration (from repos\\arazgoldgalery)",
+        "workingDirectory": "workspace root",
+        "ownerProvisioning": "created, replayed and conflict behavior tested",
+        "auditSuccessAndRejectedPerson": "persisted across PostgreSQL restart and migration rerun",
+        "localWorkingTreeIntegration": "B1/B2 HTTP and Chromium passed against current Identity/BFF/Business/Araz working trees",
+        "revisionSetPinned": true,
+        "failed": 0,
+        "skipped": 0,
+        "latestExecution": {
+          "date": "2026-12-07",
+          "result": "Seven dedicated local candidate branches are pinned by full SHA in the revision manifest. Final checkout runs passed P01 unit/PostgreSQL tests, shared-contract tests, full P01 BFF/Chromium acceptance and HTTPS ingress tests. Original dirty worktrees and the staged SmartCoreIOT deletion were preserved; no push, merge, remote CI or deployment was performed.",
+          "revisionSetPinned": true,
+          "report": "../../../../../../copilot-reports/ARAZ_SHARED_PLATFORM_FIRST_RELEASE_2026-12-05.md"
+        },
+        "completionNote": "Done: ownership boundaries and the Araz frontend repository are respected; seven involved repositories have dedicated local branches pinned to full commit IDs, and compatibility was tested from those checkouts. This is a local revision set, not a deployment or public-release approval."
+      }
+    },
+    {
+      "id": "D02",
+      "module": "تصمیم‌های پایه",
+      "title": "اعمال روش ورود نهایی نسخه اول",
+      "depends_on": [
+        "D01"
+      ],
+      "acceptance": "مسیر موجود Identity با موبایل+رمز و OTP تأیید تماس مبناست؛ بازیابی و نشست تکمیل شوند؛ OTP-only جزو MVP نیست و تأیید تماس با ورود یکی فرض نشود.",
+      "priority": "required",
+      "status": "in_progress",
+      "primaryRepository": "SmartCorePlatform",
+      "implementationStatus": "partial",
+      "scopeDecision": "finalized_in_spec; implementation evidence still required",
+      "evidence": [
+        "../../../../SmartCoreIdentity/scripts/bff-registration-checks.py",
+        "../../../../SmartCoreIdentity/scripts/bff-business-checks.py",
+        "../../../../../copilot-reports/I01_P02.txt",
+        "../../../../../copilot-reports/test-results/i01-p02-bff-live-final.txt"
+      ],
+      "verification": {
+        "date": "2026-12-02",
+        "command": "node .\\repos\\SmartCorePlatform\\tools\\p01\\p01.mjs test; node .\\repos\\SmartCorePlatform\\tools\\p01\\p01.mjs test-bff-recovery",
+        "workingDirectory": "workspace root",
+        "b1Http": "passed",
+        "b1Chromium": "passed",
+        "b2Http": "passed",
+        "b2Chromium": "passed",
+        "identityRecoveryDatabase": "passed; recovery enrollment and two-factor reset checks ran in the PostgreSQL Identity suite",
+        "b3HttpChromium": "not run; Identity requires its private operator socket on Linux and this workspace is Windows",
+        "smsSent": false,
+        "completionNote": "partial; D01 is done, but B3 live HTTP/Chromium remains blocked by the enforced Linux-only operator socket and is not waived."
+      }
+    },
+    {
+      "id": "D03",
+      "module": "تصمیم‌های پایه",
+      "title": "اعمال قرارداد نهایی واحد، دقت و مبنای قیمت",
+      "depends_on": [
+        "D01"
+      ],
+      "acceptance": "IRR ارز تسویه و تومان نمایش پیش‌فرض با تبدیل دقیق 10 است؛ گردکردن نصف به بالا تا یک تومان، وزن دقیق تا 6 رقم و گام پیش‌فرض 0.001 گرم، تعداد صحیح اسکناس و مبنای خرید محموله مشخص اعمال شوند. ورودی نامعتبر رد و محاسبات در snapshot ثبت شوند؛ قواعد بندهای 10 تا 12 سند مرجعند.",
+      "priority": "required",
+      "status": "done",
+      "primaryRepository": "SmartCorePlatform",
+      "implementationStatus": "completed",
+      "completionBlockedBy": [],
+      "scopeDecision": "finalized_in_spec; implementation and pinned revision dependency accepted",
+      "evidence": [
+        "../../../../SmartCoreBusinessCapability/src/trading/domain/exactPricing.js",
+        "../../../../SmartCoreBusinessCapability/tests/exactPricing.test.js",
+        "../../../../SmartCoreBusinessCapability/docs/TRADING_EXACT_PRICING.md",
+        "../../../../../copilot-reports/ARAZ_SHARED_PLATFORM_FIRST_RELEASE_2026-12-05.md"
+      ],
+      "verification": {
+        "date": "2026-12-07",
+        "commands": [
+          {
+            "command": "npm run test:unit",
+            "workingDirectory": "repos/SmartCoreBusinessCapability",
+            "result": "Fresh run: 51/51 passed; zero failures or skips. Includes exact purchase-basis calculation and validation."
+          },
+          {
+            "command": "npm run test:commerce-postgres",
+            "workingDirectory": "repos/SmartCoreBusinessCapability",
+            "result": "Exit 0; isolated PostgreSQL integration passed canonical PRODUCT/LOT/UNIQUE_PIECE resolution, exact immutable purchase-basis snapshots, explicit total/unit-price bases, and atomic persistence."
+          },
+          {
+            "command": "node tools\\p01\\p01.mjs test-bff",
+            "workingDirectory": "workspace root",
+            "result": "Fresh exit 0 with Growth enabled and Inventory skip unset; real Araz Chromium and direct PostgreSQL proof accepted three purchase references with distinct bases and no Inventory effect from definition."
+          },
+          {
+            "command": "npm test",
+            "workingDirectory": "repos/SmartCoreInventory",
+            "result": "Unit 13/13 and isolated PostgreSQL 11/11 passed; zero failures or skips."
+          }
+        ],
+        "met": [
+          "Exact integer IRR/Toman conversion; half-up rounding; six-decimal quantities and explicit/default step; integer counts; matching canonical unit/assay; immutable JSON-safe calculation snapshot.",
+          "R01 preview/publish reuses exactPricing and persists the server-resolved canonical item and calculation snapshots.",
+          "K02 LOT and UNIQUE_PIECE references bind canonical item/unit/step; TOTAL_AMOUNT and UNIT_PRICE remain explicit and persist exact independent purchase-basis snapshots without silent conversion or inventory/payment effects."
+        ],
+        "notVerified": [],
+        "completionNote": "Done: D03's exactness and explicit purchase-lot basis criteria are accepted through unit, isolated PostgreSQL and real Araz Chromium proof, and D01's fixed compatible local revision set is recorded. R02 percentage calculations remain out of scope."
+      }
+    },
+    {
+      "id": "D04",
+      "module": "تصمیم‌های پایه",
+      "title": "اعمال سیاست نهایی زمان، لغو، امانت و تحویل",
+      "depends_on": [
+        "D01"
+      ],
+      "acceptance": "پیشنهاد پیش‌فرض 5 دقیقه، کهنگی تابلو 60 دقیقه و اقدام مالی 30 دقیقه، قابل تنظیم و روشن پیش از توافق باشند؛ سررسید پس از توافق نیازمند بررسی است. اضافه/کم/دیرپرداخت، لغو بعد از اجرا، مالکیت و تحویل طبق بندهای 14 تا 21 سند و بدون حذف مانده اجرا شوند.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "SmartCorePlatform",
+      "implementationStatus": "not_started",
+      "scopeDecision": "finalized_in_spec; implementation evidence still required"
+    },
+    {
+      "id": "D05",
+      "module": "تصمیم‌های پایه",
+      "title": "انتخاب منبع API قیمت و قواعد استفاده",
+      "depends_on": [
+        "D01"
+      ],
+      "acceptance": "مالک منبع، نوع نرخ، واحد/ارز، دسترسی، دوره دریافت و معیار کهنگی را مشخص کند؛ تا آن زمان مسیر دستی مستقل بماند.",
+      "priority": "conditional",
+      "status": "not_started",
+      "primaryRepository": "SmartCorePlatform",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "P01",
+      "module": "Platform",
+      "title": "آماده‌سازی ساختار اجرا و پایگاه داده",
+      "depends_on": [
+        "D01"
+      ],
+      "acceptance": "اجرای محلی و آزمایشی تکرارپذیر، تنظیمات مستقل محیط و migration نسخه‌دار وجود داشته باشد؛ شروع برنامه دیتابیس را پاک نکند. مدل داده از ابتدا چندکسب‌وکاری است؛ رکوردهای عملیاتی businessId دارند و ارتباط‌ها و محدودیت‌های یکتا در محدوده کسب‌وکار معتبرند؛ organizationId جایگزین businessId فرض نمی‌شود. مبنای داده PostgreSQL مشترک با مالکیت جدول/طرح‌واره دامنه‌ها و RLS عملیاتی است؛ نقش runtime محدود و نقش migration جدا، زمینه تراکنش و عدم نشت context در pool آزموده شوند.",
+      "priority": "required",
+      "status": "in_progress",
+      "primaryRepository": "SmartCorePlatform",
+      "implementationStatus": "partial",
+      "evidence": [
+        "../../../tools/p01/p01.mjs",
+        "../../../tools/p01/README.md",
+        "../../../../SmartCoreBusiness/scripts/migrate.js",
+        "../../../../SmartCoreBusiness/tests/postgresRls.integration.test.js",
+        "../../../../SmartCoreBusiness/scripts/persistenceProbe.js",
+        "../../../../../copilot-reports/P01.txt",
+        "../../../../../copilot-reports/test-results/p01-live-test-runs-final.txt",
+        "../../../../../copilot-reports/test-results/p01-verify-persistence-final.txt",
+        "../../../../../copilot-reports/ARAZ_FAGHIH_PROGRESS_2026-12-02.md",
+        "../../../../../copilot-reports/DUAL_FRONTEND_BFF_2026-12-02.md",
+        "../../../../SmartCoreIdentity/tools/bff_test_ports.py",
+        "../../../../SmartCoreIdentity/web/identity/e2e/test-origins.mjs",
+        "../../../../../copilot-reports/DUAL_INVITATION_PROOF_2026-12-02.md"
+      ],
+      "verification": {
+        "date": "2026-12-02",
+        "command": "node .\\repos\\SmartCorePlatform\\tools\\p01\\p01.mjs test",
+        "businessUnitPassed": 32,
+        "businessPostgresPassed": 4,
+        "identityBffChecksPassed": 305,
+        "identityRecoveryDatabase": "passed",
+        "failed": 0,
+        "businessSkipped": 0,
+        "migrationRepeat": "Already applied",
+        "dualFrontend": "SMARTCORE_E2E_PORT_OFFSET=20000 node .\\repos\\SmartCorePlatform\\tools\\p01\\p01.mjs test-bff-dual passed; real Chromium verified both origins, B1/B2 login/logout, CSRF, cross-origin rejection and isolated host-only sessions",
+        "development": "start both and status passed; PostgreSQL was not restarted; real Chromium checked both HTTPS shells, Araz favicon/CSS/fonts, Faghih RTL/mobile, CSRF and secure host-only cookies",
+        "portCollisionProbe": "occupied loopback listener was rejected without stopping it; configured port mapping passed",
+        "passwordResetChecks": "First complete P01 run failed the unchanged 300ms initiation timing assertion; identical repeat passed timing/replay/cooldown checks with zero overruns. The cause of the first-run tail latency remains unconfirmed and open.",
+        "invitationProof": "Identity issuer/verifier, Business acceptance and BFF route are implemented. The 2026-12-05 B1 Chromium invitation flow passed against isolated PostgreSQL; the combined test-bff command later failed in a separate B2/G10 assertion.",
+        "latestExecution": {
+          "date": "2026-12-07",
+          "businessUnit": "65/65 passed in P01 test",
+          "businessPostgres": "8/8 passed; the prior Growth outbox count mismatch was fixed at its unscoped platform claim, not by changing the expected count",
+          "businessCapabilityUnit": "37/37 passed",
+          "identityChecks": "335 checks passed in P01 test",
+          "legalServicesMigration": "PASS; the runner now selects LegalServices migrations only, avoiding SET ROLE smartcore_commerce_migrator under smartcore_capability_migrator",
+          "identityRuntimePrivileges": "PASS; migration 014 targets current_schema(), BFF migration 009 reapplies per-table restrictions, and runtime INSERT/UPDATE/DELETE were denied on protected tables",
+          "inventoryHttp": "PASS through live BFF/Identity/Business/Commerce/Inventory/PostgreSQL; the test fixture seeded a canonical Commerce PRODUCT, then actual Inventory registration/readback/replay/concurrency/tenant checks passed",
+          "b1OwnerAndInvitation": "Chromium and HTTP passed; authorized introducer approval succeeded, invitee self-approval returned 409 / RELATIONSHIP_NOT_APPROVABLE, and owner persistence across PostgreSQL restart passed",
+          "b2NewInvitee": "PASS in HTTPS/BFF/Chromium with the isolated Identity inbox; registration and Growth/PostgreSQL referral expiry, delay and outage/recovery checks passed; no SMS sent",
+          "noGrowthIntroductions": "2026-12-07 test-bff-introductions exit 0; authorized pending details remained readable, invalid session/CSRF/Origin/role/cross-Business access was denied or returned no foreign data, and approval stayed unavailable with PendingApproval preserved. This targeted command intentionally does not run Inventory/Growth/B2/browser/restart acceptance.",
+          "fullTestBff": "2026-12-07 exit 0 with P01_GROWTH_REFERRAL_E2E=yes and P01_SKIP_INVENTORY_WRITE_E2E unset; B1/B2, real Growth receiver/PostgreSQL, Inventory HTTP/PRODUCT canonical caller, Chromium and restart/readback passed",
+          "inventoryRegression": "npm test in SmartCoreInventory: unit 13/13 and isolated PostgreSQL 11/11, no failures or skips; LOT and existing inventory ledger/tenant/idempotency behavior passed",
+          "previewReadiness": "Not deployable: new artifact remains static/BFF-disabled, Identity/BFF reject Production, reviewer authentication/TLS/full-stack lifecycle are absent, and Linux activation/rollback was skipped"
+        },
+        "completionNote": "partial; test-bff, Inventory authorization, Business RLS and B1/B2 invitation slices are accepted on pinned local revisions. D01 is done; the integrated deployment target and other sensitive operations remain open."
+      }
+    },
+    {
+      "id": "P02",
+      "module": "Platform",
+      "title": "اعمال هویت معتبر و دسترسی هر کسب‌وکار",
+      "depends_on": [
+        "I01",
+        "P06"
+      ],
+      "acceptance": "همهٔ عملیات حساس از context معتبر Person/Organization/Business استفاده کنند؛ شماره، شناسهٔ URL و انتخاب مرورگر اختیار ایجاد نکنند؛ مشتری فقط داده‌های مجاز خود را ببیند. شناسه کسب‌وکار ارسالی از فرانت‌اند مجوز محسوب نمی‌شود؛ سرور عضویت و نقش را بررسی می‌کند و دسترسی دیتابیس نیز جداسازی کسب‌وکارها را تقویت می‌کند.",
+      "priority": "required",
+      "status": "in_progress",
+      "primaryRepository": "SmartCorePlatform",
+      "implementationStatus": "partial",
+      "evidence": [
+        "../../../../SmartCoreIdentity/src/SmartCore.Identity.Bff.Host/BusinessReadHttp.cs",
+        "../../../../SmartCoreBusiness/src/storage/postgresBusinessRepository.js",
+        "../../../../SmartCoreIdentity/scripts/bff-business-checks.py",
+        "../../../docs/mvp/araz-v1/IDENTITY_BFF_BUSINESS_CONSUMER.md",
+        "../../../../../copilot-reports/I01_P02.txt",
+        "../../../../../copilot-reports/test-results/i01-p02-bff-live-final.txt",
+        "../../../../../copilot-reports/ARAZ_FAGHIH_PROGRESS_2026-12-02.md"
+      ],
+      "verification": {
+        "date": "2026-12-02",
+        "command": "npm run test:integration (from repos\\arazgoldgalery)",
+        "workingDirectory": "repos\\arazgoldgalery",
+        "businessReadHttp": "passed",
+        "ownerAndCustomerIsolation": "passed",
+        "membershipRevocation": "passed",
+        "tamperedAndUnauthorizedRequests": "rejected",
+        "browserReadAndLogout": "passed",
+        "authorizedOwnerArazChromium": "passed",
+        "crossOwnerArazReadRejected": "passed",
+        "failed": 0,
+        "skipped": 0,
+        "latestExecution": {
+          "date": "2026-12-06",
+          "result": "Server-derived identity, foreign Business/actor rejection, pending access denial and invitation decision routes passed in the local B1 HTTPS/BFF/Chromium flow.",
+          "open": [
+            "Other sensitive operations",
+            "Actual transaction authorization endpoint"
+          ]
+        },
+        "completionNote": "partial; Business read and invitation/introducer slices have evidence, but all sensitive operations and actual transaction authorization are not covered."
+      }
+    },
+    {
+      "id": "P03",
+      "module": "Platform",
+      "title": "ثبت تاریخچهٔ عملیات حساس",
+      "depends_on": [
+        "P01"
+      ],
+      "acceptance": "تغییر قیمت، موجودی، مالک امانت، پرداخت و تحویل با زمان، ثبت‌کننده، دلیل و مرجع قابل پیگیری باشند؛ اطلاعات محرمانه وارد لاگ نشوند.",
+      "priority": "required",
+      "status": "in_progress",
+      "primaryRepository": "SmartCorePlatform",
+      "implementationStatus": "partial",
+      "criteriaCoverage": {
+        "met": 6,
+        "total": 8,
+        "percent": 75,
+        "method": "Six of eight separately counted operation categories are evidenced (6/8 = 75%); this is not the original eleven-task coverage table, overall MVP progress, or release readiness. Existing ledger evidence is identified as ledger, not audit."
+      },
+      "latestExecution": {
+        "date": "2026-12-07",
+        "evidence": [
+          "Business self-service creation audit is written atomically with Business, initial owner, relationship, and idempotency record.",
+          "Business capability change now has atomic audit on the existing configureCapabilities path, with replay/conflict/no-op/concurrency/rollback/runtime-role and cross-Business PostgreSQL coverage; actual Araz Chromium/BFF writes were verified against PostgreSQL.",
+          "Existing invitation/introducer audit and Inventory movement/ownership ledger are retained and verified by PostgreSQL tests; the full test-bff with real Growth/PostgreSQL and Inventory enabled exited 0.",
+          "R01 manual store-side BUY/SELL history is now accepted: real Araz Chromium preview/publish/current/history was checked against PostgreSQL, including four immutable versions and request records. Manual-rate PostgreSQL tests passed."
+        ],
+        "openCriteria": [
+          "Payment and delivery owner operations are not implemented."
+        ],
+        "blockingDependencies": [
+          "P01 remains in_progress pending the shared deployment target and all-consumer integration; D01's local revision set is done."
+        ],
+        "skipped": []
+      }
+    },
+    {
+      "id": "P04",
+      "module": "Platform",
+      "title": "ذخیره و دسترسی امن رسید و ضمیمه",
+      "depends_on": [
+        "P01",
+        "P02"
+      ],
+      "acceptance": "آپلود محدود و معتبر، شناسه مستقل از تلگرام و خواندن فایل فقط توسط طرف مجاز برقرار باشد؛ لینک قابل حدس دسترسی ندهد. آپلود، دانلود و مجوز مشاهده فایل و رسید به همان کسب‌وکار و مخاطب مجاز محدود است.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "SmartCorePlatform",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "P05",
+      "module": "Platform",
+      "title": "زیرساخت عملیات تک‌اثری و پیام‌های ماندگار",
+      "depends_on": [
+        "P01",
+        "P03",
+        "P06"
+      ],
+      "acceptance": "کلید تکرار به درخواست/بازیگر/کسب‌وکار مقید باشد؛ تغییر داده و ثبت پیام موردنیاز با الگوی تراکنشی مشخص انجام شود؛ restart ثبت دوباره یا ارسال کور ایجاد نکند. محدوده کسب‌وکار در پیام‌های صف، کارهای پس‌زمینه، کلیدهای کش و کنترل تکرار عملیات حفظ می‌شود.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "SmartCorePlatform",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "P06",
+      "module": "Platform",
+      "title": "تعریف قرارداد مشترک وب و رابط‌های آینده",
+      "depends_on": [
+        "D01"
+      ],
+      "acceptance": "قرارداد عملیات، ورودی/خروجی، خطا، شناسه و نسخه مستند باشد؛ منطق کاربردی به صفحهٔ وب، aiogram یا file ID تلگرام وابسته نباشد.",
+      "priority": "required",
+      "status": "done",
+      "primaryRepository": "SmartCorePlatform",
+      "implementationStatus": "completed",
+      "reviewStatus": "accepted_contract_scope",
+      "completionBlockedBy": [],
+      "evidence": [
+        "../../../contracts/araz-v1/README.md",
+        "../../../contracts/araz-v1/operation-v1.schema.json",
+        "../../../contracts/araz-v1/test/operation-v1.test.mjs",
+        "../../../../../copilot-reports/CODEX_REVIEW_D01_P06.txt"
+      ],
+      "verification": {
+        "date": "2026-12-07",
+        "command": "npm.cmd test",
+        "workingDirectory": "contracts/araz-v1",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "result": "Fresh run from the pinned SmartCorePlatform checkout; exit 0."
+      }
+    },
+    {
+      "id": "I01",
+      "module": "Identity",
+      "title": "اتصال به پیاده‌سازی موجود SmartCoreIdentity",
+      "depends_on": [
+        "P01",
+        "P06",
+        "D02"
+      ],
+      "acceptance": "ثبت‌نام/ورود/نشست روی نسخهٔ سازگار SCI مصرف شود، هویت تکراری ساخته نشود و context سمت سرور معتبر باشد؛ دادهٔ pending حساب کامل معرفی نشود. موبایل+رمز مبناست؛ محدودیت محیط و release gate فعلی Identity پیش از مصرف واقعی حل شوند و دور زده نشوند.",
+      "priority": "required",
+      "status": "in_progress",
+      "primaryRepository": "SmartCoreIdentity",
+      "implementationStatus": "partial",
+      "evidence": [
+        "../../../../SmartCoreIdentity/src/SmartCore.Identity.Bff.Host/BusinessReadHttp.cs",
+        "../../../../SmartCoreIdentity/scripts/bff-account-checks.py",
+        "../../../../SmartCoreIdentity/scripts/bff-business-checks.py",
+        "../../../../SmartCoreIdentity/scripts/bff-registration-checks.py",
+        "../../../../SmartCoreIdentity/tests/SmartCore.Identity.Tests/BrowserAccountFixture.cs",
+        "../../../../SmartCoreIdentity/web/identity/e2e/account.mjs",
+        "../../../../SmartCoreIdentity/web/identity/e2e/registration.mjs",
+        "../../../docs/mvp/araz-v1/IDENTITY_BFF_BUSINESS_CONSUMER.md",
+        "../../../../../copilot-reports/I01_P02.txt",
+        "../../../../../copilot-reports/test-results/i01-p02-bff-live-final.txt",
+        "../../../../../copilot-reports/ARAZ_FAGHIH_PROGRESS_2026-12-02.md"
+      ],
+      "verification": {
+        "date": "2026-12-02",
+        "command": "npm run test:integration (from repos\\arazgoldgalery)",
+        "workingDirectory": "repos\\arazgoldgalery",
+        "b1Http": "passed",
+        "b1Chromium": "passed",
+        "b2Http": "passed",
+        "b2Chromium": "passed",
+        "arazOwnerChromium": "passed",
+        "pendingLogin": "rejected",
+        "mobilePasswordLogin": "passed",
+        "logoutOldSession": "rejected",
+        "failed": 0,
+        "skipped": 0,
+        "smsSent": false,
+        "recoveryB3Browser": "not run on Windows; private operator socket is Linux-only",
+        "completionNote": "partial; D01 is done, but Linux-only B3 live acceptance, real SMS and Identity release gates remain open."
+      }
+    },
+    {
+      "id": "I02",
+      "module": "Identity",
+      "title": "تکمیل تأیید موبایل با مسیر واقعی پیامک",
+      "depends_on": [
+        "I01",
+        "C01"
+      ],
+      "acceptance": "ایجاد/تأیید/انقضا/محدودیت تلاش OTP روی Identity کار کند؛ پیامک‌رسیدن به‌تنهایی تأیید تماس نباشد؛ آزمون آزمایشی از ارسال واقعی جدا باشد.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "SmartCoreIdentity",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "I03",
+      "module": "Identity",
+      "title": "تکمیل خروج، بازیابی و چرخهٔ نشست",
+      "depends_on": [
+        "I02"
+      ],
+      "acceptance": "خروج و انقضا دسترسی قبلی را قطع کنند؛ بازیابی مطابق روش ورود انتخاب‌شده کار کند؛ شرط Development-only بدون تکمیل مسیر لازم برای کاربران واقعی حذف نشود.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "SmartCoreIdentity",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "B01",
+      "module": "Business",
+      "title": "ثبت طلافروشی و صاحب کسب‌وکار با ذخیره‌سازی پایدار",
+      "depends_on": [
+        "I01",
+        "P02",
+        "P03"
+      ],
+      "acceptance": "Business canonical با مشخصات، زبان و ارتباط سازمان/مالک معتبر ذخیره شود؛ رکورد ایجادشده از مسیر عادی محصول پس از restart واقعی PostgreSQL برای همان Person مجاز بازیابی شود؛ رابط اولیه یک فروشگاه را پوشش دهد. فروشگاه دوم با ایجاد Business، تعیین مالک و تنظیمات روی همان بک‌اند قابل راه‌اندازی است؛ Person واجد شرایط Identity بتواند از UI محصول Business جدید با قابلیت‌های مشترک ایجاد کند؛ هویت مشترک مشتری باعث اشتراک پرونده تجاری او نمی‌شود.",
+      "priority": "required",
+      "status": "in_progress",
+      "primaryRepository": "SmartCoreBusiness",
+      "implementationStatus": "partial",
+      "evidence": [
+        "../../../../SmartCoreBusiness/src/application/ownerProvisioning.js",
+        "../../../../SmartCoreBusiness/src/application/businessCreation.js",
+        "../../../../SmartCoreBusiness/src/http/businessCreationHandler.js",
+        "../../../../SmartCoreBusiness/tests/ownerProvisioning.test.js",
+        "../../../../SmartCoreBusiness/tests/businessCreation.test.js",
+        "../../../../SmartCoreBusiness/tests/postgresRls.integration.test.js",
+        "../../../../arazgoldgalery/e2e/owner-flow.mjs",
+        "../../../../arazgoldgalery/public/app.js",
+        "../../../../SmartCoreIdentity/scripts/bff-business-checks.py",
+        "../../../../../copilot-reports/DUAL_BUSINESS_INVITATION_2026-12-02.md"
+      ],
+      "verification": {
+        "date": "2026-12-02",
+        "command": "node .\\tools\\p01\\p01.mjs test",
+        "workingDirectory": "repos\\SmartCorePlatform",
+        "result": "passed; 32 Business unit tests and 4 PostgreSQL integration tests; test-only Araz/Faghih owner tenants are distinct, idempotent, audited and cross-business isolated",
+        "latestExecution": {
+          "date": "2026-12-06",
+          "result": "Identity-backed Araz UI/BFF product creation and actual PostgreSQL process-restart readback passed in the full isolated P01 test-bff (exit 0): SERVICE, COMMERCE and combined choices; server-resolved actor/owner; forged identity/role/organization/business rejection; idempotency; CSRF/Origin, stale session and tenant checks. All three product-created Businesses were read by the owner through the restricted runtime role after restart, and cross-Business reads were denied. `businessCreation.test.js` passed 3/3; Business PostgreSQL integration passed 6/6.",
+          "processRestartReadback": "PASS: P01 stopped/started its isolated PostgreSQL cluster after the browser-created records, reran the Business migration check, then read all three records and their capabilities as the owner through PostgresBusinessRepository/runtime credentials; a separate owner was denied.",
+          "dependenciesRemain": [
+            "I01",
+            "P02",
+            "P03"
+          ]
+        },
+        "completionNote": "partial; B01 has evidence for all 6 acceptance clauses (100% coverage) after the actual self-service PostgreSQL restart check. Status remains in_progress because dependencies I01/P02/P03 are open."
+      }
+    },
+    {
+      "id": "B02",
+      "module": "Business",
+      "title": "ساخت و مدیریت لینک دعوت",
+      "depends_on": [
+        "B01",
+        "D01"
+      ],
+      "acceptance": "دعوت دارای کسب‌وکار، معرف، اعتبار، ابطال و محدودیت استفادهٔ مشخص باشد؛ مسیر bootstrap صاحب کسب‌وکار عمومی و قابل سوءاستفاده نباشد. مالک و مشتری فعال با اجازه مالک می‌توانند دعوت بسازند؛ اجازه و اعتبار/ابطال سمت سرور بررسی شود.",
+      "priority": "required",
+      "status": "in_progress",
+      "primaryRepository": "SmartCoreBusiness",
+      "implementationStatus": "partial",
+      "evidence": [
+        "../../../../SmartCoreBusiness/docs/BUSINESS_INVITATIONS.md",
+        "../../../../SmartCoreBusiness/database/003_business_invitations.sql",
+        "../../../../SmartCoreBusiness/database/004_invitation_contact_proof.sql",
+        "../../../../SmartCoreBusiness/src/domain/businessInvitation.js",
+        "../../../../SmartCoreBusiness/src/application/businessInvitationAcceptance.js",
+        "../../../../SmartCoreBusiness/src/identity/invitationContactProofClient.js",
+        "../../../../SmartCoreBusiness/src/storage/postgresBusinessInvitationRepository.js",
+        "../../../../SmartCoreBusiness/src/http/businessInvitationAcceptanceHandler.js",
+        "../../../../SmartCoreBusiness/tests/businessInvitation.test.js",
+        "../../../../SmartCoreBusiness/tests/invitationContactProof.test.js",
+        "../../../../SmartCoreBusiness/tests/postgresRls.integration.test.js",
+        "../../../../SmartCoreIdentity/contracts/invitation-contact-proof-v1.json",
+        "../../../../SmartCoreIdentity/src/SmartCore.Identity.Api/InvitationContactProofs.cs",
+        "../../../../SmartCoreIdentity/src/SmartCore.Identity.Bff.Host/BusinessReadHttp.cs",
+        "../../../../../copilot-reports/DUAL_BUSINESS_INVITATION_2026-12-02.md",
+        "../../../../../copilot-reports/DUAL_INVITATION_PROOF_2026-12-02.md",
+        "../../../../../copilot-reports/INVITATION_PROOF_IMPLEMENTATION_2026-12-02.md"
+      ],
+      "verification": {
+        "date": "2026-12-02",
+        "command": "npm test",
+        "workingDirectory": "repos\\SmartCoreBusiness",
+        "result": "passed; 36/36 Business unit tests, including proof binding, recipient/purpose mismatch rejection, session-bound issuer transport and acceptance orchestration",
+        "runtimeAcceptance": "not run; .NET SDK and dedicated PostgreSQL connection strings unavailable; no BFF/Chromium acceptance flow was executed",
+        "dualFrontendRegression": "P01 test-bff-dual passed in real Chromium with SMARTCORE_E2E_PORT_OFFSET=20000; shared BFF session/CSRF/origin regression only, not invitation proof or acceptance",
+        "latestExecution": {
+          "date": "2026-12-05",
+          "command": "P01_GROWTH_REFERRAL_E2E=yes node .\\tools\\p01\\p01.mjs test-bff",
+          "result": "2026-12-06 full test-bff exited 0 with Inventory enabled and real Growth/PostgreSQL. B02 owner grant/revoke and active same-Business customer issue enforcement passed alongside invitation B1/B2 Chromium.",
+          "unverified": [
+            "Actual SMS/message delivery; none was sent"
+          ]
+        },
+        "completionNote": "partial; all four acceptance clauses have evidence, but B01 and real communication delivery/release gates remain open. D01 is done."
+      }
+    },
+    {
+      "id": "B03",
+      "module": "Business",
+      "title": "پذیرش دعوت و تأیید مشتری توسط معرف",
+      "depends_on": [
+        "B02",
+        "I02"
+      ],
+      "acceptance": "فرد جدید یا موجود به همان Person وصل شود؛ مشتری از نمایش نام/موبایل برای معرف مطلع باشد؛ تا تأیید همان معرف امکان درخواست معامله نداشته باشد. خودتأییدی ممکن نیست؛ معرف دعوت پذیرفته‌شده ثابت است، مالک معرف دعوت خودش است و تعلیق معرف باعث فعال‌شدن خودکار مشتری نمی‌شود.",
+      "priority": "required",
+      "status": "in_progress",
+      "primaryRepository": "SmartCoreBusiness",
+      "implementationStatus": "partial",
+      "evidence": [
+        "../../../../SmartCoreBusiness/src/application/businessInvitationAcceptance.js",
+        "../../../../SmartCoreBusiness/src/storage/postgresBusinessInvitationRepository.js",
+        "../../../../SmartCoreBusiness/src/http/businessInvitationAcceptanceHandler.js",
+        "../../../../SmartCoreBusiness/tests/invitationContactProof.test.js",
+        "../../../../SmartCoreIdentity/src/SmartCore.Identity.Api/InvitationContactProofs.cs",
+        "../../../../SmartCoreIdentity/src/SmartCore.Identity.Bff.Host/BusinessReadHttp.cs",
+        "../../../../SmartCoreBusiness/database/006_customer_introducer_approval.sql",
+        "../../../../SmartCoreBusiness/src/application/businessCustomerIntroducerApproval.js",
+        "../../../../SmartCoreBusiness/src/http/businessCustomerIntroducerApprovalHandler.js",
+        "../../../../SmartCoreBusiness/src/http/businessReadHost.js",
+        "../../../../SmartCoreBusiness/src/http/internalServiceAuthentication.js",
+        "../../../../SmartCoreIdentity/src/SmartCore.Identity.Bff.Host/HostConfiguration.cs",
+        "../../../../SmartCoreIdentity/src/SmartCore.Identity.Bff.Host/BrowserGuard.cs",
+        "../../../../SmartCoreIdentity/src/SmartCore.Identity.Bff.Host/BrowserBusinessRead.cs",
+        "../../../../SmartCoreIdentity/contracts/bff-browser-business-read.openapi.yaml",
+        "../../../../SmartCoreBusiness/tests/businessCustomerIntroducerApproval.test.js",
+        "../../../../SmartCoreBusiness/tests/internalServiceAuthentication.test.js",
+        "../../../../SmartCoreBusiness/tests/postgresRls.integration.test.js",
+        "../../../../arazgoldgalery/public/app.js",
+        "../../../../../copilot-reports/INVITATION_PROOF_IMPLEMENTATION_2026-12-02.md",
+        "../../../../../copilot-reports/GROWTH_PHASE1_PROGRESS_2026-12-03.md"
+      ],
+      "verification": {
+        "date": "2026-12-03",
+        "command": "npm run test:all",
+        "workingDirectory": "repos\\SmartCoreBusiness",
+        "result": "passed; 41/41 Business unit tests and 4/4 PostgreSQL integration tests. PostgreSQL coverage includes same-owner customer approval, concurrent retry, immutable introducer, one audit/outbox event, rollback on outbox failure, self/cross-business/STAFF/suspended-owner rejection, and no Faghih STAFF approval.",
+        "runtimeAcceptance": "dedicated P01 PostgreSQL tested the Business transaction; Growth delivery used the existing in-memory test receiver. BFF host and Identity test harness built, but BFF/Chromium approval was not run.",
+        "latestExecution": {
+          "date": "2026-12-05",
+          "command": "P01_GROWTH_REFERRAL_E2E=yes node .\\tools\\p01\\p01.mjs test-bff",
+          "result": "Existing and newly registered Person invitation flows passed in real Chromium; same-Identity-Person acceptance, pending/refresh/idempotency, explicit name/mobile disclosure consent, authorized introducer decisions and revoke-after-registration passed. Business/PostgreSQL tests passed 4/4.",
+          "coverageLimits": [
+            "No actual BusinessCapability trade endpoint found; no pre/post approval check against a real transaction operation"
+          ]
+        },
+        "completionNote": "partial; B1 live acceptance, new-user binding, disclosure and introducer invariants are evidenced. A real transaction endpoint and B02/I02 dependencies remain open."
+      }
+    },
+    {
+      "id": "B04",
+      "module": "Business",
+      "title": "مدیریت مشتری، معرف و دسترسی معامله",
+      "depends_on": [
+        "B03"
+      ],
+      "acceptance": "مدیر مشتریان، سابقه معرفی و تأیید را ببیند و دسترسی معامله را تعلیق کند؛ تغییر معرف یا اجازه معامله از مرورگر ممکن نباشد.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "SmartCoreBusiness",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "B05",
+      "module": "Business",
+      "title": "مدیریت تابلوی اعلانات",
+      "depends_on": [
+        "B01",
+        "P02",
+        "P03"
+      ],
+      "acceptance": "مدیر بتواند پیام را ایجاد/منتشر/بایگانی کند و مخاطب عمومی یا مشتری تأییدشده تعیین شود؛ محتوای خصوصی در صفحه عمومی نشت نکند.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "SmartCoreBusiness",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "K01",
+      "module": "قابلیت تجاری",
+      "title": "تعریف کالا و مشخصات معامله‌پذیر",
+      "depends_on": [
+        "B01",
+        "D03",
+        "P06"
+      ],
+      "acceptance": "طلا، نقره و ارز با شناسه، کد، واحد، مشخصات و وضعیت قابل تعریف باشند؛ قطعه و نوع کالا یکی فرض نشوند.",
+      "priority": "required",
+      "status": "in_progress",
+      "primaryRepository": "SmartCoreBusinessCapability",
+      "implementationStatus": "partial",
+      "evidence": [
+        "../../../../SmartCoreBusinessCapability/database/003_commerce_catalog_items.sql",
+        "../../../../SmartCoreBusinessCapability/src/commerce/domain/catalogItem.js",
+        "../../../../SmartCoreBusinessCapability/src/commerce/application/catalogItemService.js",
+        "../../../../SmartCoreBusinessCapability/src/commerce/storage/postgresCatalogItemRepository.js",
+        "../../../../SmartCoreBusinessCapability/src/trading/domain/catalogPricingInput.js",
+        "../../../../SmartCoreIdentity/src/SmartCore.Identity.Bff.Host/BrowserCommerceCatalog.cs",
+        "../../../../SmartCoreIdentity/src/SmartCore.Identity.Bff.Host/CommerceCatalogHttp.cs",
+        "../../../../arazgoldgalery/public/app.js",
+        "../../../../arazgoldgalery/e2e/owner-flow.mjs",
+        "../../../../SmartCoreBusiness/tests/postgresRls.integration.test.js",
+        "../../../../../copilot-reports/ARAZ_SHARED_PLATFORM_FIRST_RELEASE_2026-12-05.md"
+      ],
+      "criteriaEvidence": [
+        {
+          "id": "canonical-item-definition",
+          "status": "met",
+          "evidence": "Commerce owns persistent canonical item ID/code/type/unit/step/status. GENERAL, GOLD, SILVER and FOREIGN_BANKNOTE definitions distinguish weighted and counted items; Trading-only assay/currency/denomination details are stored separately. The owner confirmed integer purityPpm in millionths (18 karat at 75% = 750000) and that used-item unit/assay are immutable; changed specifications require a linked replacement canonical item."
+        },
+        {
+          "id": "atomic-audit-and-idempotency",
+          "status": "met",
+          "evidence": "Create, Trading details, immutable creation event and idempotency record commit in one transaction. Isolated PostgreSQL tests cover retry, changed-payload conflict, duplicate code, request-reference conflict, audit-failure rollback, RLS/runtime grants and restart readback."
+        },
+        {
+          "id": "business-and-identity-authorization",
+          "status": "met",
+          "evidence": "Actual Chromium path uses the Identity session and server-side Business owner + COMMERCE authorization through BFF to Commerce/PostgreSQL. Dedicated BFF checks denied absent/invalid session, non-owner, cross-Business, CSRF/Origin rejection and forged actor; client-supplied actor or role grants no authority."
+        },
+        {
+          "id": "inventory-canonical-product-consumer",
+          "status": "met",
+          "evidence": "Full P01 test-bff exited 0 with Inventory write acceptance enabled. A test-only fixture seeded a canonical PRODUCT in the isolated Commerce database, then the real Identity/BFF→Business authorization→Commerce resolver→Inventory/PostgreSQL path verified registration, exact readback, replay/conflict, concurrency and tenant isolation. Inventory npm test separately passed unit 13/13 and PostgreSQL 11/11 with no skips, including LOT and the existing reference/ledger behavior. This accepts the Inventory consumer, not a user-facing catalog creation flow."
+        },
+        {
+          "id": "d03-server-resolved-item-boundary",
+          "status": "met",
+          "evidence": "The D03 boundary reads the authorized persisted item and takes unit/quantityStep from it; item ID/type and assay or currency/denomination are matched separately. No rate or stored operation is created."
+        },
+        {
+          "id": "product-flow-and-contract-decisions",
+          "status": "met",
+          "evidence": "Araz UI/BFF create/read flow passed Chromium and PostgreSQL proof for 18 karat/750.000 and 24 karat/999.9, with exact stored PPM (750000/999900), replay/conflict, invalid precision rejection, and one audit/idempotency record per item. The owner confirmed integer purity PPM in millionths, separate familiar karat labels and exact fineness, no rounding, and no PPM in normal UI. The owner also confirmed used-item unit/assay immutability and replacement with a linked canonical item; no update endpoint or historical rewrite was added."
+        },
+        {
+          "id": "post-consumption-immutability-and-no-transfer",
+          "status": "met",
+          "evidence": "On isolated PostgreSQL, the runtime role's unit UPDATE, purity UPDATE and details DELETE are rejected with SQLSTATE 42501; the authorized historical item still reads its original assay. After real Inventory registration and receipt, Chromium/PostgreSQL proof showed the original item and ownership balance remained on the original ID, the replacement had no Inventory registration/balance, and the original item snapshot was unchanged. No separate commitments/obligations subsystem exists in this checkout, so no separate commitment-transfer case was applicable or claimed."
+        }
+      ],
+      "latestExecution": {
+        "date": "2026-12-07",
+        "commands": [
+          {
+            "command": "npm run test:unit",
+            "workingDirectory": "repos/SmartCoreBusinessCapability",
+            "result": "37/37 passed; zero failures or skips."
+          },
+          {
+            "command": "npm run test:commerce-postgres",
+            "workingDirectory": "repos/SmartCoreBusinessCapability",
+            "result": "Passed against isolated local PostgreSQL; migration 003, create/read handler, audit atomicity, retry/conflict, uniqueness, tenant isolation, runtime grants and persistence."
+          },
+          {
+            "command": "npm run test:unit",
+            "workingDirectory": "repos/SmartCoreBusiness",
+            "result": "65/65 passed; zero failures or skips."
+          },
+          {
+            "command": "node --test --test-name-pattern='Commerce catalog authorization' tests/postgresRls.integration.test.js",
+            "workingDirectory": "repos/SmartCoreBusiness",
+            "result": "1/1 passed against P01 smartcore_business_test."
+          },
+          {
+            "command": "npm test",
+            "workingDirectory": "repos/SmartCoreInventory",
+            "result": "Fresh regression run: unit 13/13 and isolated PostgreSQL 11/11 passed; zero failures or skips."
+          }
+        ],
+        "broadRuns": [
+          "Full Business PostgreSQL integration: 7/8 passed; one Growth outbox assertion observed 10 claims/4 recovery-needed where its expected baseline was 6/0. The Commerce authorization test passed.",
+          "P01 `test` exited 1 before Business/Identity suites at LegalServices migration with SQLSTATE 42501 (`must be able to SET ROLE smartcore_commerce_migrator`).",
+          "P01 `test-bff` exited 1 in B1 at the invited-customer self-approval assertion (expected HTTP 409); Inventory acceptance was not reached."
+        ],
+        "acceptanceRecheck": {
+          "date": "2026-12-07",
+          "commands": [
+            {
+              "command": "node .\\tools\\p01\\p01.mjs test",
+              "result": "Exit 0; Identity 335 checks, Business unit 65/65, Business PostgreSQL 8/8, BusinessCapability 37/37, and LegalServices PostgreSQL passed."
+            },
+            {
+              "command": "$env:P01_GROWTH_REFERRAL_E2E='yes'; node .\\tools\\p01\\p01.mjs test-bff",
+              "result": "Earlier full P01 run passed B1/B2, Growth/PostgreSQL, Inventory PRODUCT and restart/readback. Latest catalog rerun also exited 0 with P01_SKIP_INVENTORY_WRITE_E2E unset; Chromium created/read two canonical items through the Araz UI, and PostgreSQL verified exact PPM, actor, one creation audit and one idempotency record per item. Inventory and Growth remained enabled."
+            },
+            {
+              "command": "node .\\tools\\p01\\p01.mjs test-bff-introductions",
+              "result": "Exit 0 for the targeted no-Growth B1 read/approval gate only; approval remained unavailable and the relationship remained PendingApproval. Inventory and the rest of full test-bff are intentionally outside this command."
+            },
+            {
+              "command": "npm test",
+              "workingDirectory": "repos/SmartCoreInventory",
+              "result": "Exit 0; unit 13/13 and isolated PostgreSQL 11/11, no failures or skips; LOT and existing inventory behavior passed."
+            }
+          ],
+          "rootCauses": [
+            "The original self-approval 503 came from running without P01_GROWTH_REFERRAL_E2E=yes, which intentionally disables approval; with the required Growth receiver the self-approval response is 409 / RELATIONSHIP_NOT_APPROVABLE and authorized introducer approval succeeds.",
+            "Growth outbox claimed four stale TEST-ONLY events for another platform because the claim was not scoped by targetPlatformId; the publisher now filters by its target platform and the full Business PostgreSQL suite is 8/8.",
+            "LegalServices runner selected Commerce migrations, executing CREATE SCHEMA ... AUTHORIZATION smartcore_commerce_migrator as smartcore_capability_migrator without SET ROLE permission; migration selection is now domain-scoped.",
+            "Identity migration 014 hard-coded public while a legacy migration test used a temporary search_path; it now targets current_schema(). BFF migration 008 could skip every revoke when any target table was absent but still record its version; migration 009 reapplies restrictions per table.",
+            "Two intermediate catalog acceptance runs failed only because the Chromium replay assertion expected HTTP 201. Commerce correctly returns 200 with replayed=true for the same idempotency key; the assertion now follows that contract while retaining 201 for new creation and 409 for conflicting reuse."
+          ],
+          "limitations": [
+            "No independent commitment/obligation model exists in this checkout; its transfer behavior could not be exercised separately from Inventory/ownership."
+          ],
+          "coverageNote": "The accepted lifecycle decision and unit/assay lock are evidenced. K01 remains in_progress/partial only because B01 is open; B01 depends on I01/P02/P03. D03 and P06 are now done. K01 has no percentage denominator."
+        },
+        "open": [
+          "B01's six acceptance clauses are evidenced, but B01 remains open until its I01, P02 and P03 dependencies close; I01's Linux-only B3/release gate, the remaining P02 operations and P03's P01/payment/delivery gates are not all accepted.",
+          "D03 and P06 are now done after D01 accepted the pinned revision set. R02 percentage calculation remains outside D03/K02.",
+          "No independent commitment/obligation model exists in this checkout, so only Inventory and ownership non-transfer were directly proven."
+        ],
+        "completionNote": "K01 lifecycle policy and all directly testable catalog/runtime/Inventory clauses in this slice are accepted. Status remains in_progress/partial only because B01 is open; B01's I01/P02/P03 dependencies remain. D03 and P06 are done. No K01 percentage is assigned."
+      }
+    },
+    {
+      "id": "K02",
+      "module": "قابلیت تجاری",
+      "title": "تعریف قطعه و محمولهٔ وزنی یا تعدادی",
+      "depends_on": [
+        "K01",
+        "D03"
+      ],
+      "acceptance": "قطعه یکتا و مقدار قابل تقسیم، وزن/عیار و تعداد درست کنترل شوند؛ کدهای تکراری در محدوده تعریف‌شده رد شوند.",
+      "priority": "required",
+      "status": "in_progress",
+      "primaryRepository": "SmartCoreBusinessCapability",
+      "implementationStatus": "completed",
+      "completionBlockedBy": [
+        "K01: B01's I01/P02/P03 dependencies must formally close."
+      ],
+      "evidence": [
+        "../../../../SmartCoreBusinessCapability/database/008_commerce_purchase_references.sql",
+        "../../../../SmartCoreBusinessCapability/src/commerce/domain/catalogReference.js",
+        "../../../../SmartCoreBusinessCapability/src/commerce/application/catalogReferenceService.js",
+        "../../../../SmartCoreBusinessCapability/src/commerce/storage/postgresCatalogReferenceRepository.js",
+        "../../../../SmartCoreBusinessCapability/src/trading/domain/exactPricing.js",
+        "../../../../SmartCoreBusinessCapability/tests/catalogReference.test.js",
+        "../../../../SmartCoreBusinessCapability/tests/commerceCatalogPostgres.integration.js",
+        "../../../../SmartCoreIdentity/src/SmartCore.Identity.Bff.Host/BrowserCommerceCatalog.cs",
+        "../../../../SmartCoreIdentity/deploy/development/https-ingress.mjs",
+        "../../../../arazgoldgalery/public/app.js",
+        "../../../../arazgoldgalery/e2e/owner-flow.mjs",
+        "../../../../../copilot-reports/ARAZ_SHARED_PLATFORM_FIRST_RELEASE_2026-12-05.md"
+      ],
+      "criteriaEvidence": [
+        {
+          "id": "canonical-piece-and-lot-validation",
+          "status": "met",
+          "evidence": "Canonical Commerce LOT and UNIQUE_PIECE definitions remain references to the existing item identity; unit, quantity step, and assay are resolved from the server-side canonical item. Unit/PostgreSQL coverage rejects duplicate codes, invalid precision/steps, item-unit/assay mismatch, inactive items, invalid counted-piece quantity, and cross-Business access. Real Araz Chromium created two LOT references and one weighted UNIQUE_PIECE against the selected canonical item."
+        },
+        {
+          "id": "explicit-purchase-basis-and-persistent-snapshot",
+          "status": "met",
+          "evidence": "TOTAL_AMOUNT and UNIT_PRICE inputs remain explicit IRR bases and are never silently converted. Real Araz Chromium persisted LOT snapshots for TOTAL_AMOUNT 30,000 IRR at 0.003g and UNIT_PRICE 10,000,000 IRR/g at 0.003g, plus a weighted UNIQUE_PIECE snapshot for 50,000 IRR. PostgreSQL verified canonical item/unit/step/fineness snapshots, exact calculated totals, independent basis records, actor, server time, request reference and idempotency."
+        },
+        {
+          "id": "authorization-atomicity-retry-and-confidentiality",
+          "status": "met",
+          "evidence": "The Identity/Business owner path supplied the authorized actor and tenant; isolated PostgreSQL coverage verified replay, changed-payload conflict, retry/concurrency, rollback, Business isolation and restricted runtime grants. Purchase cost is returned only to the authorized Commerce/BFF consumer and is not included in Inventory item resolution."
+        },
+        {
+          "id": "definition-is-not-inventory-or-payment",
+          "status": "met",
+          "evidence": "A definition alone created no Inventory item, receipt, balance, ownership or payment. The real Chromium/PostgreSQL proof separately recorded a physical receipt against the old item and verified the replacement item received no Inventory registration/balance and no transfer occurred."
+        }
+      ],
+      "latestExecution": {
+        "date": "2026-12-07",
+        "commands": [
+          {
+            "command": "npm run test:unit",
+            "workingDirectory": "repos/SmartCoreBusinessCapability",
+            "result": "Fresh run: 51/51 passed; zero failures or skips."
+          },
+          {
+            "command": "npm run test:commerce-postgres",
+            "workingDirectory": "repos/SmartCoreBusinessCapability",
+            "result": "Exit 0; isolated PostgreSQL integration passed canonical PRODUCT/LOT/UNIQUE_PIECE resolution, explicit exact purchase-basis snapshots, signed create/read/history, atomic retry/conflict/rollback, Business isolation and runtime grants."
+          },
+          {
+            "command": "node tools\\p01\\p01.mjs test-bff",
+            "workingDirectory": "workspace root",
+            "result": "Fresh exit 0 with Growth enabled and Inventory skip unset; actual Araz Chromium created/read references, BUY/SELL rates, replacement canonical item and history; direct PostgreSQL proof verified immutable snapshots, distinct bases, no definition-time Inventory effect and no replacement transfer."
+          },
+          {
+            "command": "npm test",
+            "workingDirectory": "repos/SmartCoreInventory",
+            "result": "Unit 13/13 and isolated PostgreSQL 11/11 passed; zero failures or skips."
+          }
+        ],
+        "failedAttempts": [
+          "The first Growth-enabled Chromium run reached purchase-reference creation but returned 400 because the HTTPS ingress did not forward Idempotency-Key for the purchase-reference create path; the ingress allowlist was corrected.",
+          "The next run persisted the references but timed out waiting for the UI history row because the read response's complete snapshot object was passed to the renderer as only its nested reference; the Araz reader now consumes the full projected response."
+        ],
+        "open": [
+          "K02 implementation criteria are accepted; task status remains in_progress only because K01 is still in_progress while B01 waits for I01/P02/P03."
+        ],
+        "outOfScope": [
+          "R02 percentage-derived pricing and board integration, trades, payments and deliveries."
+        ],
+        "skipped": [],
+        "completionNote": "All directly testable K02 piece/lot and D03 purchase-basis implementation criteria passed. Keep K02 in_progress only while its required upstream K01 remains open; its D03 dependency is done and retained."
+      }
+    },
+    {
+      "id": "K03",
+      "module": "قابلیت تجاری",
+      "title": "ثبت سند ورود اولیه و خرید محدود",
+      "depends_on": [
+        "K02",
+        "P03"
+      ],
+      "acceptance": "مبدأ خرید، تاریخ، مقدار، قیمت خرید مرجع، ارز، مالک و مرجع سند ثبت شوند؛ خرید تعهد پولی و دریافت واقعی را خودکار تأیید نکند.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "SmartCoreBusinessCapability",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "N01",
+      "module": "Inventory",
+      "title": "دفتر موجودی یک محل با تفکیک مالک",
+      "depends_on": [
+        "K02",
+        "P01",
+        "P03"
+      ],
+      "acceptance": "مقدار واقعی هر قلم/محموله/مالک و سابقه حرکت در یک محل ثبت شود؛ موجودی با مانده پول یا تعهد تحویل مخلوط نشود.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "SmartCoreInventory",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "N02",
+      "module": "Inventory",
+      "title": "ورود، خروج و اصلاح مستند موجودی",
+      "depends_on": [
+        "N01",
+        "K03",
+        "P05"
+      ],
+      "acceptance": "ورود اولیه، دریافت خرید، تحویل و اصلاح با دلیل ثبت شوند؛ عملیات تکراری فقط یک اثر داشته باشد و موجودی منفی ناخواسته ایجاد نشود.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "SmartCoreInventory",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "N03",
+      "module": "Inventory",
+      "title": "رزرو هم‌زمان و آزادسازی موجودی",
+      "depends_on": [
+        "N02",
+        "P05"
+      ],
+      "acceptance": "دو معامله مقدار واحد را رزرو نکنند؛ مقدار رزروشده از آزاد کم شود؛ لغو و مصرف جزئی رزرو طبق مرجع عملیات درست عمل کنند.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "SmartCoreInventory",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "N04",
+      "module": "Inventory",
+      "title": "ثبت امانت و سهم موجودی هر شخص",
+      "depends_on": [
+        "N03",
+        "B03",
+        "D04"
+      ],
+      "acceptance": "ورود/خروج امانت و تغییر مالک با مرجع و اختیار معتبر ثبت شوند؛ دارایی مشتری بدون اجازه برای فروشگاه مصرف نشود؛ نمایش سهم افراد با کل فیزیکی قابل تطبیق باشد. سیاست مالکیت بند 19 سند اعمال شود؛ پذیرش مالکیت، جابه‌جایی فیزیکی و پرداخت مستقل‌اند و تبدیل طلب به امانت هم‌زمان دو مطالبه نسازد.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "SmartCoreInventory",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "R01",
+      "module": "قیمت‌گذاری",
+      "title": "ثبت نرخ خریدوفروش دستی و تاریخچه",
+      "depends_on": [
+        "K01",
+        "D03",
+        "P03"
+      ],
+      "acceptance": "نرخ خرید و فروش از دید کسب‌وکار، منبع، واحد، زمان انتشار و اعتبار روشن باشند؛ تغییر نرخ نسخه قبلی را بازنویسی نکند.",
+      "priority": "required",
+      "status": "in_progress",
+      "primaryRepository": "SmartCoreBusinessCapability",
+      "implementationStatus": "completed",
+      "completionBlockedBy": [
+        "K01: B01's I01/P02/P03 dependencies remain open.",
+        "P03: P01 revision/deployment gate and payment/delivery operation history remain open."
+      ],
+      "criteriaEvidence": [
+        {
+          "id": "manual-preview-and-exact-snapshot",
+          "status": "met",
+          "evidence": "Araz Chromium preview returned server-derived canonical item/unit/assay, exact IRR and nested calculationSnapshot; it made no published-rate or financial effect. Unit and PostgreSQL tests verified the no-write preview and exact calculation."
+        },
+        {
+          "id": "authorized-versioned-publish-and-history",
+          "status": "met",
+          "evidence": "The owner/Business permission path supplied the actor. Real Araz Chromium published BUY/SELL versions 1 and 2 against the existing canonical item; PostgreSQL verified immutable item/calculation snapshots, exact amounts, server timestamps, explicit validity, request/idempotency records, and current/history reads."
+        },
+        {
+          "id": "atomicity-replay-concurrency-and-tenant-isolation",
+          "status": "met",
+          "evidence": "Isolated PostgreSQL integration verified same-key replay, changed-payload conflict, concurrent version allocation, transaction rollback, cross-Business denial and restricted runtime privileges. Expired and inactive rates are not returned as valid/current."
+        }
+      ],
+      "latestExecution": {
+        "date": "2026-12-07",
+        "commands": [
+          {
+            "command": "npm run test:unit",
+            "workingDirectory": "repos/SmartCoreBusinessCapability",
+            "result": "Fresh run: 51/51 passed; zero failures or skips."
+          },
+          {
+            "command": "npm run test:commerce-postgres",
+            "workingDirectory": "repos/SmartCoreBusinessCapability",
+            "result": "Exit 0; isolated PostgreSQL integration passed."
+          },
+          {
+            "command": "node tools\\p01\\p01.mjs test-bff",
+            "workingDirectory": "workspace root",
+            "result": "Fresh exit 0 with Growth enabled and Inventory skip unset; actual Araz Chromium and PostgreSQL proof accepted manual preview, BUY/SELL publish/replace, current/history, K02 purchase references, and the canonical replacement lifecycle."
+          },
+          {
+            "command": "npm test",
+            "workingDirectory": "repos/SmartCoreInventory",
+            "result": "Unit 13/13 and isolated PostgreSQL 11/11 passed; zero failures or skips."
+          }
+        ],
+        "open": [
+          "R01 implementation criteria are accepted; task status remains in_progress only while K01 and P03 remain open. D03 is done and its dependency is retained. P03 remains 6/8 (75%) with payment/delivery and P01 gates open."
+        ],
+        "outOfScope": [
+          "R02 shipment/percentage calculations, board integration, trades, payments and deliveries."
+        ],
+        "skipped": [],
+        "completionNote": "R01 manual-rate criteria are complete and accepted; do not broaden the slice. Keep the task in_progress until K01 and P03 formally close under their own dependency conditions; D03 is done."
+      }
+    },
+    {
+      "id": "R02",
+      "module": "قیمت‌گذاری",
+      "title": "محاسبهٔ قیمت خرید+درصد و تابلو+درصد",
+      "depends_on": [
+        "R01",
+        "K03",
+        "D03"
+      ],
+      "acceptance": "مبنای محموله/واحد، درصد، گردکردن و مبلغ حاصل قبل از انتشار قابل مشاهده و بعداً قابل پیگیری باشند؛ قواعد خرید از مشتری جدا بمانند.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "SmartCoreBusinessCapability",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "R03",
+      "module": "قیمت‌گذاری",
+      "title": "نمایش و کنترل نرخ کهنه یا منقضی",
+      "depends_on": [
+        "R02",
+        "P06"
+      ],
+      "acceptance": "آخرین به‌روزرسانی و کهنگی نمایش داده شوند؛ تغییر یا انقضای تابلو معامله قطعی قبلی را عوض نکند و نرخ تازه جعل نشود. آستانه اولیه کهنگی 60 دقیقه است و با زمان آخرین نرخ واقعی سنجیده می‌شود.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "SmartCoreBusinessCapability",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "R04",
+      "module": "قیمت‌گذاری",
+      "title": "اتصال یک API معتبر قیمت",
+      "depends_on": [
+        "R03",
+        "D05",
+        "P05"
+      ],
+      "acceptance": "دریافت زمان‌بندی‌شده، تبدیل صریح واحد/ارز و درصد تعدیل کار کند؛ خطا نرخ صفر/جعلی نسازد و سابقه دریافت حفظ شود.",
+      "priority": "conditional",
+      "status": "not_started",
+      "primaryRepository": "SmartCoreBusinessCapability",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "T01",
+      "module": "معاملات",
+      "title": "ثبت درخواست خرید و فروش مشتری",
+      "depends_on": [
+        "B03",
+        "K02",
+        "R03"
+      ],
+      "acceptance": "مشتری تأییدشده جهت، کالا، مقدار و شرایط دیده‌شده را ثبت کند؛ درخواست ناقص/غیرمجاز رد شود.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "SmartCoreBusinessCapability",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "T02",
+      "module": "معاملات",
+      "title": "پاسخ مدیر و پیشنهاد قیمت زمان‌دار",
+      "depends_on": [
+        "T01",
+        "D04"
+      ],
+      "acceptance": "تأیید همان شرایط، رد یا پیشنهاد جدید با نسخه، مبلغ و مهلت ممکن باشد؛ قیمت اصلاح‌شده نیازمند پذیرش مشتری باشد. اعتبار اولیه پیشنهاد 5 دقیقه، قابل تنظیم مالک و دارای زمان پایان صریح سمت سرور است.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "SmartCoreBusinessCapability",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "T03",
+      "module": "معاملات",
+      "title": "پذیرش قطعی و رزرو هماهنگ",
+      "depends_on": [
+        "T02",
+        "N03",
+        "P05"
+      ],
+      "acceptance": "فقط آخرین پیشنهاد معتبر با ساعت سرور پذیرفته شود؛ توافق snapshot شود و فروش با رزرو معتبر یا نتیجهٔ جبرانی مشخص همراه باشد؛ دوبار پذیرش معامله دوم نسازد. همیشه پذیرش صریح آخرین پیشنهاد لازم است، حتی اگر نرخ اولیه عوض نشده باشد؛ فقدان موجودی به توافق قطعی نیمه‌کاره منجر نشود.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "SmartCoreBusinessCapability",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "T04",
+      "module": "معاملات",
+      "title": "برنامهٔ پرداخت و تحویل مرحله‌ای",
+      "depends_on": [
+        "T03",
+        "D04"
+      ],
+      "acceptance": "مدیر پرداخت‌اول/تحویل‌اول را تعیین کند؛ مبلغ و مقدار کل و مراحل معلوم باشند و وضعیت مالی و تحویل مستقل بمانند. مهلت اولیه اقدام مالی 30 دقیقه و قبل از توافق قابل مشاهده است؛ ترتیب پرداخت/تحویل پس از توافق فقط با موافقت طرفین تغییر کند.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "SmartCoreBusinessCapability",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "T05",
+      "module": "معاملات",
+      "title": "دفتر تعهد کالایی و ماندهٔ اولیه",
+      "depends_on": [
+        "T04",
+        "N04"
+      ],
+      "acceptance": "طلب/بدهی کالایی هر طرف با واحد و مرجع ثبت شود؛ تحویل و تبدیل به امانت فقط یک‌بار مانده را تغییر دهند؛ امانت و طلب دوباره‌شماری نشوند.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "SmartCoreBusinessCapability",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "T06",
+      "module": "معاملات",
+      "title": "لغو، انقضا و اصلاح پس از اجرای جزئی",
+      "depends_on": [
+        "T05",
+        "F06",
+        "L01"
+      ],
+      "acceptance": "قبل از اجرا لغو و آزادسازی ممکن باشد؛ بعد از پرداخت/تحویل، مغایرت و برگشت مستند پیگیری شود؛ انقضا دادهٔ اجراشده را حذف نکند. سررسید بعد از توافق فقط بررسی را فعال کند؛ رزرو و تعهد خودکار پاک نشوند. لغو بدون اجرا توسط مدیر با دلیل، و لغو پس از اجرا با برگشت و تطبیق انجام شود.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "SmartCoreBusinessCapability",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "F01",
+      "module": "Finance",
+      "title": "ثبت حساب بانکی و انتخاب بانک مشترک",
+      "depends_on": [
+        "B01",
+        "P02",
+        "D03"
+      ],
+      "acceptance": "حساب مشتری/کسب‌وکار با بانک و صاحب اعلام‌شده ثبت شود؛ بانک مبدأ و حساب مقصد هم‌بانک انتخاب شوند؛ ثبت حساب تأیید بانکی مالکیت معرفی نشود. حساب شخصی فقط با اشتراک‌گذاری مشخص در زمینه همان کسب‌وکار قابل استفاده است؛ فروشگاه به همه حساب‌های هویت مشترک دسترسی ندارد.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "SmartCoreFinance",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "F02",
+      "module": "Finance",
+      "title": "تعهد پولی و تقسیم مبلغ بین حساب‌ها",
+      "depends_on": [
+        "F01",
+        "T04"
+      ],
+      "acceptance": "هر بخش مبلغ، مقصد و مهلت داشته باشد؛ جمع بخش‌ها با مبلغ توافق منطبق باشد؛ اطلاعات مقصد همان معامله حفظ شود. در مثال 10 میلیون و 20 میلیون تومان، مجموع و دستور هر حساب و مانده هر تخصیص دقیق باشد؛ تغییر تخصیص، سابقه اجرای قبلی را بازنویسی نکند.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "SmartCoreFinance",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "F03",
+      "module": "Finance",
+      "title": "ثبت واریز و رسیدهای چندمرحله‌ای",
+      "depends_on": [
+        "F02",
+        "P04"
+      ],
+      "acceptance": "چند واریز و رسید/پیگیری برای هر بخش ثبت شوند؛ ارسال رسید وضعیت بررسی ایجاد کند، نه وصول قطعی.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "SmartCoreFinance",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "F04",
+      "module": "Finance",
+      "title": "تأیید وصول و ثبت مالی تک‌اثری",
+      "depends_on": [
+        "F03",
+        "P05"
+      ],
+      "acceptance": "شخص مجاز وصول را تأیید/رد کند؛ گردش و مانده اتمیک تغییر کنند و مرجع یک واریز دوبار تسویه نکند؛ مبلغ ناهماهنگ به بررسی برود. یک انتقال به چند تعهد فقط تا مبلغ واقعی آن تخصیص یابد و دوبار وصول نشود؛ عکس رسید اثبات وصول نیست.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "SmartCoreFinance",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "F05",
+      "module": "Finance",
+      "title": "پرداخت کسب‌وکار به مشتری و تأیید دریافت",
+      "depends_on": [
+        "F04"
+      ],
+      "acceptance": "خروجی به حساب انتخاب‌شده مشتری، رسید کسب‌وکار، وضعیت بررسی/دریافت و مانده ثبت شوند؛ ارسال رسید خروجی خودکار اثبات دریافت نباشد.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "SmartCoreFinance",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "F06",
+      "module": "Finance",
+      "title": "ماندهٔ اولیه، گردش، استرداد و مغایرت",
+      "depends_on": [
+        "F05",
+        "D04"
+      ],
+      "acceptance": "مانده پولی اولیه با مرجع ثبت شود؛ اضافه/کسری و برگشت با سند جبرانی پیگیری شوند؛ حذف سابقه تأییدشده یا تبدیل ضمنی دارایی به تومان رخ ندهد. کم/اضافه/دیرپرداخت با مبلغ واقعی و مانده قابل پیگیری بررسی شود؛ استرداد یا نادیده‌گرفتن خودکار مجاز نیست.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "SmartCoreFinance",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "L01",
+      "module": "تحویل",
+      "title": "ثبت دریافت و تحویل جزئی با اثر واحد",
+      "depends_on": [
+        "T05",
+        "N04",
+        "F04"
+      ],
+      "acceptance": "مقدار و طرف تحویل ثبت شوند و تعهد/موجودی به یک رویداد مرجع وصل باشند؛ دریافت برای بررسی با خرید قطعی اشتباه نشود و پرداخت‌اول/تحویل‌اول رعایت شود. تحویل حضوری نیازمند ثبت مقدار مدیر و تأیید گیرنده است؛ تحویل پیک و دریافت نهایی جدا و مغایرت بدون تکمیل خودکار است.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "SmartCoreBusinessCapability",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "L02",
+      "module": "تحویل",
+      "title": "درخواست پیک و توافق هزینهٔ دستی",
+      "depends_on": [
+        "L01",
+        "F02"
+      ],
+      "acceptance": "برای هر دو جهت معامله آدرس/لوکیشن یا ورودی دستی ثبت شود؛ مدیر هزینه بدهد، مشتری بپذیرد و تعهد هزینه جدا از قیمت کالا ایجاد شود.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "SmartCoreBusinessCapability",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "L03",
+      "module": "تحویل",
+      "title": "مدیریت پیک معتمد، کالای در مسیر و مغایرت",
+      "depends_on": [
+        "L02",
+        "F05"
+      ],
+      "acceptance": "پیک و زمان/مقدار حمل ثبت شوند؛ تحویل به پیک از دریافت نهایی جدا باشد؛ عدم دریافت یا کسری خودکار معامله را کامل نکند. پیک در هر دو جهت و طبق سیاست پرداخت/تحویل توافق‌شده عمل کند؛ پنل مستقل پیک یا API حمل نیاز نیست.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "SmartCoreBusinessCapability",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "C01",
+      "module": "Communication",
+      "title": "مسیر ارسال پیامک هماهنگ با Identity",
+      "depends_on": [
+        "P01",
+        "P05",
+        "I01"
+      ],
+      "acceptance": "قرارداد provider و وضعیت ماندگار تلاش ارسال، محدودیت مصرف و نتیجه نامعلوم روشن باشند؛ از مسیر موجود SCI استفاده شود و صف OTP موازی ساخته نشود؛ ارسال واقعی فقط در آزمون عملیاتی مجاز انجام شود.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "SmartCoreCommunication",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "C02",
+      "module": "Communication",
+      "title": "اعلان‌های معامله و صندوق وضعیت داخل وب‌اپ",
+      "depends_on": [
+        "C01",
+        "B03",
+        "T02",
+        "F04",
+        "L01"
+      ],
+      "acceptance": "اعلان معرف/پیشنهاد/پرداخت/تحویل با قالب و هدف مشخص ثبت شود؛ تکرار رویداد ارسال تکراری نسازد و خرابی پیامک حقیقت معامله را تغییر ندهد.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "SmartCoreCommunication",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "W01",
+      "module": "وب‌اپ",
+      "title": "پوستهٔ فارسی موبایل و صفحهٔ معرفی",
+      "depends_on": [
+        "B01",
+        "I01"
+      ],
+      "acceptance": "برند طلافروشی، مسیرهای عمومی/مشتری/مدیر، خطا/loading و خوانایی موبایل پیاده شوند؛ مجوز در سرور اعمال شود. فرانت‌اند برند آراز در ریپوی مستقل، مصرف‌کننده قراردادهای مشترک است؛ کنترل دسترسی مرجع در سرور انجام می‌شود. نام ریپو دقیقاً arazgoldgalery و نام محصول آراز است؛ بسته طراحی مشترک مصرف شود. مسیر اجرا repos/arazgoldgalery است؛ package.json، public/index.html و e2e/owner-flow.mjs موجود را ادامه بده. دستور اجرای توسعه، تنظیمات نمونه بدون اسرار، lockfile و مصرف طراحی مشترک مستند و از محیط تازه بررسی شوند؛ اتصال به BFF مشترک و نشست امن با مرورگر واقعی آزموده شود. این تسک و W02..W06 در ریپوی آراز اجرا می‌شوند و به ساخت فرانت‌اند فقیه وابسته نیستند.",
+      "priority": "required",
+      "status": "in_progress",
+      "primaryRepository": "arazgoldgalery",
+      "implementationStatus": "partial",
+      "evidence": [
+        "../../../../arazgoldgalery/README.md",
+        "../../../../arazgoldgalery/.env.example",
+        "../../../../arazgoldgalery/package.json",
+        "../../../../arazgoldgalery/package-lock.json",
+        "../../../../arazgoldgalery/public/design-manifest.json",
+        "../../../../arazgoldgalery/public/favicon.svg",
+        "../../../../arazgoldgalery/e2e/owner-flow.mjs",
+        "../../../tools/sync-design.mjs",
+        "../../../../../copilot-reports/ARAZ_FAGHIH_PROGRESS_2026-12-02.md",
+        "../../../../../copilot-reports/DUAL_FRONTEND_BFF_2026-12-02.md"
+      ],
+      "verification": {
+        "date": "2026-12-02",
+        "command": "npm ci; npm run doctor; npm run test:integration (from repos\\arazgoldgalery); node tools\\sync-design.mjs --araz ..\\arazgoldgalery --check",
+        "workingDirectory": "repos\\arazgoldgalery and repos\\SmartCorePlatform",
+        "lockedInstall": "passed in P01 test-bff",
+        "sharedDesignSnapshot": "verified",
+        "bffChromium": "passed; owner login, authorized business, tamper rejection and secure session/logout; dual-origin test also passed login/logout and session isolation",
+        "developmentChromium": "both HTTPS shells and brand favicons loaded; Araz CSS/fonts returned 200; only expected 401/403 auth and CSRF console messages",
+        "latestExecution": {
+          "date": "2026-12-05",
+          "sharedDesignCheck": "passed; SHA-256 a8949b785e149ba86b5480a0bcdfde1c13475e4c6ce99a5b45a7b457892bb293",
+          "ownerAndInvitationChromium": "passed for current local B1 flows",
+          "open": [
+            "Full public/customer/manager web shell",
+            "D01 pinned revision set"
+          ]
+        },
+        "completionNote": "partial; local setup, shared design, owner and invitation slices have evidence; B01/I01 and the complete public/customer/manager shell remain open."
+      }
+    },
+    {
+      "id": "W02",
+      "module": "وب‌اپ",
+      "title": "صفحات دعوت، ثبت‌نام، ورود و تأیید معرف",
+      "depends_on": [
+        "W01",
+        "B03",
+        "I03"
+      ],
+      "acceptance": "فرد جدید و موجود از لینک معتبر مسیر درست را طی کنند؛ معرف بتواند درخواست خود را تأیید/رد کند؛ علت عدم مجوز معامله روشن باشد.",
+      "priority": "required",
+      "status": "in_progress",
+      "primaryRepository": "arazgoldgalery",
+      "implementationStatus": "partial",
+      "evidence": [
+        "../../../../arazgoldgalery/public/app.js",
+        "../../../../arazgoldgalery/public/index.html",
+        "../../../../arazgoldgalery/public/styles.css",
+        "../../../../arazgoldgalery/e2e/invitation-flow.mjs",
+        "../../../../SmartCoreIdentity/src/SmartCore.Identity.Bff.Host/BusinessReadHttp.cs",
+        "../../../../SmartCoreBusiness/src/application/businessInvitationAcceptance.js",
+        "../../../../SmartCoreBusiness/src/application/businessCustomerIntroducerApproval.js",
+        "../../../../../copilot-reports/ARAZ_INVITATION_ACCEPTANCE_2026-12-05.md"
+      ],
+      "verification": {
+        "date": "2026-12-05",
+        "command": "P01_GROWTH_REFERRAL_E2E=yes node .\\tools\\p01\\p01.mjs test-bff",
+        "result": "Existing/new Person HTTPS/BFF Chromium, OTP registration, same-Person acceptance, pending/refresh and idempotent retry, approve/reject UI, explicit transaction restriction notice and revoke-after-registration passed. Token/password/OTP were absent from the final URL, browser storage and browser console.",
+        "coverage": "4/4 clauses (100%); denominator unchanged. Coverage is not release readiness.",
+        "completionNote": "partial; W01/B03/I03 and the missing real transaction endpoint remain status blockers."
+      }
+    },
+    {
+      "id": "W03",
+      "module": "وب‌اپ",
+      "title": "پنل کالا، خرید، موجودی و امانت مدیر",
+      "depends_on": [
+        "W01",
+        "K03",
+        "N04"
+      ],
+      "acceptance": "فرم و فهرست واقعی کالا/خرید/مالک/موجودی و سابقه قابل استفاده باشند؛ هزینه خرید خصوصی و مانده هر مالک روشن بماند.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "arazgoldgalery",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "W04",
+      "module": "وب‌اپ",
+      "title": "تابلوی نرخ، تنظیم قیمت و اعلانات",
+      "depends_on": [
+        "W01",
+        "R03",
+        "B05"
+      ],
+      "acceptance": "مدیر نرخ و قواعد را به‌روز کند و مخاطب نمایش درست باشد؛ سمت مشتری واحد/زمان/اعتبار دیده شود؛ اتصال API فقط در صورت تکمیل R04 فعال معرفی شود.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "arazgoldgalery",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "W05",
+      "module": "وب‌اپ",
+      "title": "پنل مدیریت معامله، وصول و تحویل",
+      "depends_on": [
+        "W01",
+        "T06",
+        "F06",
+        "L03"
+      ],
+      "acceptance": "مدیر از یک مسیر واقعی درخواست را پاسخ دهد، پرداخت‌ها را بررسی کند و تحویل/پیک و مانده‌ها را ببیند؛ عملیات نمایشی نباشند.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "arazgoldgalery",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "W06",
+      "module": "وب‌اپ",
+      "title": "پنل مشتری و صورت وضعیت قابل پیگیری",
+      "depends_on": [
+        "W02",
+        "T05",
+        "F06",
+        "N04",
+        "L03"
+      ],
+      "acceptance": "حساب‌ها، درخواست/پذیرش، رسید، پیک، امانت، طلب و بدهی کالایی و پولی جدا نمایش داده شوند؛ هر ردیف به مرجع خود وصل باشد.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "arazgoldgalery",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "Q01",
+      "module": "آزمون پذیرش",
+      "title": "آزمون هم‌زمانی، تکرار و بازیابی مالی/موجودی",
+      "depends_on": [
+        "F06",
+        "N04",
+        "T06",
+        "L03"
+      ],
+      "acceptance": "آزمون معنادار روی دیتابیس مقصد برای رقابت رزرو، تأیید تکراری، قطع بین مراحل و restart انجام شود؛ هیچ اثر مالی/تحویل دوبرابر یا موجودی منفی نسازد.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "SmartCorePlatform",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "Q02",
+      "module": "آزمون پذیرش",
+      "title": "آزمون سرتاسری خرید، فروش، امانت و پیک",
+      "depends_on": [
+        "W05",
+        "W06",
+        "C02",
+        "Q04"
+      ],
+      "acceptance": "هر دو جهت خریدوفروش با اصلاح قیمت، چندحساب، تحویل جزئی، پرداخت‌اول/تحویل‌اول، امانت و پیک از مرورگر تا داده واقعی آزمایشی اجرا شوند.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "SmartCorePlatform",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "Q03",
+      "module": "آزمون پذیرش",
+      "title": "آزمون دسترسی، حریم داده و فایل‌ها",
+      "depends_on": [
+        "W02",
+        "W05",
+        "W06",
+        "P02",
+        "P04"
+      ],
+      "acceptance": "دسترسی متقاطع مشتری/کسب‌وکار، جعل مدیر، دعوت باطل، موبایل تأییدنشده، رسید خصوصی و نشست منقضی با پاسخ درست و بدون تغییر مالی رد شوند. آزمون با دو فروشگاه، دو مدیر و یک مشتری مشترک انجام شود؛ دسترسی متقاطع خواندن و نوشتن از API، دیتابیس، فایل، خروجی و کار پس‌زمینه بدون افشای اطلاعات یا اثر مالی رد شود. RLS با نقش واقعی runtime، context غایب و reuse اتصال بین دو کسب‌وکار، علاوه بر API، فایل و صف آزموده شود.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "SmartCorePlatform",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "Q04",
+      "module": "آزمون پذیرش",
+      "title": "آزمون محاسبات، زمان و تبدیل واحد",
+      "depends_on": [
+        "R03",
+        "T03",
+        "D03"
+      ],
+      "acceptance": "وزن/عیار، تومان/ریال، تعداد/گرم، درصد/گردکردن، پیشنهاد منقضی و تغییر هم‌زمان تابلو با نمونه‌های مرزی معتبر باشند؛ در صورت فعال‌سازی API همان قرارداد هم آزموده شود.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "SmartCorePlatform",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "O01",
+      "module": "راه‌اندازی",
+      "title": "محیط آزمایشی یکپارچه و تنظیمات عملیاتی",
+      "depends_on": [
+        "P01",
+        "I03",
+        "C01"
+      ],
+      "acceptance": "Identity، Business، API و وب‌اپ با دیتابیس جدا، HTTPS، اسرار و تنظیمات درست بالا بیایند؛ مسیرهای تشخیصی برای مشتری عمومی نباشند؛ داده ساختگی از واقعی جدا باشد.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "SmartCorePlatform",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "O02",
+      "module": "راه‌اندازی",
+      "title": "پشتیبان‌گیری و تمرین بازیابی",
+      "depends_on": [
+        "O01",
+        "F06",
+        "N04"
+      ],
+      "acceptance": "بکاپ پایگاه داده و ضمیمه‌ها در مقصد جدا بازیابی شود؛ مانده‌ها و مراجع فایل‌ها پس از restore قابل تطبیق باشند؛ rollback قابل اجرا باشد.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "SmartCorePlatform",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "O03",
+      "module": "راه‌اندازی",
+      "title": "پذیرش نسخهٔ آزمایشی توسط صاحب کسب‌وکار",
+      "depends_on": [
+        "O01",
+        "O02",
+        "O05",
+        "Q01",
+        "Q02",
+        "Q03"
+      ],
+      "acceptance": "صاحب کسب‌وکار سناریوهای سند MVP را با دادهٔ کنترل‌شده بررسی کند؛ آزمون لازم پیامک واقعی با اجازه و سقف مشخص انجام و نتیجه ثبت شود؛ گیت‌های لازم SCI برای کاربران واقعی واقعاً تکمیل شوند. شماره مالک، حساب‌ها، SMS provider و دسترسی معتبر، عبور از release gate و پذیرش مالک پیش از استفاده واقعی ثبت شوند؛ انتخاب SMS پیش‌نیاز شروع کدنویسی نیست.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "SmartCorePlatform",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "O04",
+      "module": "راه‌اندازی",
+      "title": "انتشار محدود، پایش و برنامهٔ بازگشت",
+      "depends_on": [
+        "O03"
+      ],
+      "acceptance": "نسخهٔ مشخص، تنظیمات و migration آزموده، پایش خطا/پیامک/پرداخت/مغایرت و دستور بازگشت آماده باشد؛ انتشار واقعی پس از اجازهٔ همان اقدام انجام شود.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "SmartCorePlatform",
+      "implementationStatus": "not_started"
+    },
+    {
+      "id": "O05",
+      "module": "راه‌اندازی",
+      "title": "ورود و تطبیق موجودی و مانده‌های شروع",
+      "depends_on": [
+        "W03",
+        "B04",
+        "F06",
+        "N04"
+      ],
+      "acceptance": "فهرست آغازین کالا و امانت و تعهد پولی/کالایی با مالک تأیید و ثبت شود؛ منبع هر مانده معلوم و دریافت/پرداخت یا موجودی دوباره‌شماری نشود.",
+      "priority": "required",
+      "status": "not_started",
+      "primaryRepository": "SmartCorePlatform",
+      "implementationStatus": "not_started"
+    }
+  ],
+  "product": "آراز",
+  "frontendRepository": "https://github.com/amirfassadi/arazgoldgalery",
+  "scopeStatus": "finalized_for_development",
+  "supersedes": [
+    "MVP_AMIR_GOLD_2026-11-29.txt",
+    "MVP_TASKS_AMIR_GOLD_2026-11-29.json"
+  ],
+  "lastReviewedAt": "2026-12-07",
+  "nextTask": {
+    "id": "D02",
+    "relatedTasks": [
+      "D02",
+      "I01",
+      "P01",
+      "K01",
+      "K02",
+      "R01",
+      "P03"
+    ],
+    "brief": "NEXT_TASK.txt",
+    "dependencyNote": "D01, D03 and P06 are done; their dependency edges remain intact. K01's directly accepted catalog/lifecycle clauses are blocked only by B01, which remains open on I01/P02/P03. K02 therefore remains blocked by K01; R01 remains blocked by K01 and P03. The next executable gate is D02's live B3 recovery HTTP/Chromium acceptance on Linux because the enforced Identity operator socket is Linux-only; do not bypass the guard on Windows. P03 stays 6/8 (75%): price-history is met, while payment/delivery and P01 deployment gates remain open. No overall MVP percentage is inferred."
+  },
+  "repositoryReview": {
+    "date": "2026-12-07",
+    "report": "../../../../../../copilot-reports/ARAZ_D01_REVISION_SET_2026-12-07.json",
+    "frontendRepository": "arazgoldgalery",
+    "frontendPath": "repos/arazgoldgalery",
+    "frontendCheckoutVerified": true,
+    "frontendState": "pinned_local_branch_d01/2026-12-07-araz_at_d1a28052723ea6e9430aec1d9fad018adf1249a4",
+    "additionalFrontendRepositoryRequired": false,
+    "implementationStatusChangedByReview": true
+  },
+  "handoffReview": {
+    "date": "2026-12-07",
+    "statusReport": "../../../../../../copilot-reports/ARAZ_SHARED_PLATFORM_FIRST_RELEASE_2026-12-05.md",
+    "nextPrompt": "../../../../../copilot-reports/NEXT_PROMPT_DUAL_FRONTEND_BFF_2026-12-02.txt",
+    "nextPackage": "D02 Linux-only B3 recovery HTTP/Chromium acceptance; D01 revision set and D03/P06 status dependencies are closed. Continue I01/P02/P03 only along their remaining valid dependency gates.",
+    "implementationStatusesChanged": true,
+    "domainAndVpsPending": true,
+    "faghihDomainDecisions": "pending_owner_response"
+  }
+}

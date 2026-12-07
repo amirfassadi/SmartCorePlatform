@@ -278,5 +278,5 @@ The local Identity/Business health checks prove their existing Development
 hosts and databases are available. `test-bff` additionally exercises the
 existing BFF and Araz browser path against isolated PostgreSQL test databases;
 it does not prove registration delivery, real SMS or public release eligibility.
-I01/P02 and D01 remain partial; P01 remains `in_progress` until its complete
-acceptance and D01 dependency are satisfied.
+D01's local revision-set criteria are accepted; P01 remains `in_progress`
+pending its shared-deployment target and the open I01/P02 acceptance gates.
