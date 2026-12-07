@@ -1,0 +1,47 @@
+{
+  "contractVersion": "1.0",
+  "scope": "Araz Gold MVP",
+  "authorization": {
+    "identitySource": "SmartCoreIdentity authenticated server-side session",
+    "businessSource": "SmartCoreBusiness authorized membership",
+    "clientBusinessId": "never_authorization",
+    "context": {
+      "personId": "required",
+      "businessId": "derived_from_authorized_server_context"
+    }
+  },
+  "operations": {
+    "BusinessCreate": {
+      "request": ["defaultLocale", "supportedLocales", "translations", "profile", "capabilities"],
+      "trustedContext": ["personId", "organizationId"],
+      "response": ["businessId", "organizationId", "status"],
+      "authorization": "existing verified Identity Person and authorized server-side provisioning; client-supplied phone, organizationId, role or browser choice never grants ownership"
+    },
+    "BusinessGet": {
+      "request": ["businessId"],
+      "response": ["business"],
+      "authorization": "server-verified active membership in the requested business"
+    }
+  },
+  "errors": {
+    "UNAUTHORIZED": "authenticated person or session is absent or invalid",
+    "FORBIDDEN": "person has no authorized relationship for the business",
+    "NOT_FOUND": "resource is absent or not visible in the current business",
+    "INVALID_REQUEST": "request or operation input is invalid",
+    "CONTEXT_REQUIRED": "transaction-scoped business context is absent"
+  },
+  "dataBoundary": {
+    "database": "single shared PostgreSQL",
+    "operationalScope": "businessId",
+    "ownershipScope": "organizationId",
+    "isolation": "RLS restricted runtime role plus server membership authorization"
+  },
+  "initialOwnerProvisioning": {
+    "authority": "authorized server-side operator only",
+    "identity": "reuse an existing verified SmartCoreIdentity Person; do not create parallel identity",
+    "business": "create through SmartCoreBusiness and bind the owner membership to the existing verified context",
+    "audit": ["operator", "personId", "businessId", "occurredAt", "requestId", "result"],
+    "browserPhoneOrRole": "never grants owner or administrative authority",
+    "implementationStatus": "required contract; provisioning workflow is not implemented"
+  }
+}

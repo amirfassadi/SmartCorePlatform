@@ -1,0 +1,17 @@
+{
+  "contractVersion": "1.0",
+  "operationId": "trading.request.create",
+  "requestId": "9b53f423-14c0-4b8c-82c8-5bc5b3b04d31",
+  "occurredAt": "2026-11-30T00:33:25Z",
+  "error": {
+    "code": "INVALID_REQUEST",
+    "message": "The operation input is invalid.",
+    "retryable": false,
+    "fieldViolations": [
+      {
+        "path": "/input/quantity/value",
+        "code": "INVALID_PRECISION"
+      }
+    ]
+  }
+}

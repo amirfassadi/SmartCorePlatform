@@ -1,0 +1,20 @@
+{
+  "contractVersion": "1.0",
+  "operationId": "trading.request.create",
+  "requestId": "not-a-uuid",
+  "businessId": "f01469c0-0782-4679-8be0-6a1e2c5176b2",
+  "personId": "51bace9b-251b-498c-84d0-26b8f5aa9ca7",
+  "input": {
+    "direction": "buy_from_business",
+    "itemId": "51bace9b-251b-498c-84d0-26b8f5aa9ca7",
+    "quantity": {
+      "value": "0.1234567",
+      "unit": "kg"
+    },
+    "requestedUnitPrice": {
+      "amountIrr": "875000001",
+      "currency": "USD",
+      "perUnit": "kg"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "contractVersion": "1.0",
+  "operationId": "trading.request.create",
+  "requestId": "9b53f423-14c0-4b8c-82c8-5bc5b3b04d31",
+  "businessId": "f01469c0-0782-4679-8be0-6a1e2c5176b2",
+  "input": {
+    "direction": "buy_from_business",
+    "itemId": "51bace9b-251b-498c-84d0-26b8f5aa9ca7",
+    "quantity": {
+      "value": "0.125",
+      "unit": "g"
+    },
+    "requestedUnitPrice": {
+      "amountIrr": "875000000",
+      "currency": "IRR",
+      "perUnit": "g"
+    }
+  }
+}

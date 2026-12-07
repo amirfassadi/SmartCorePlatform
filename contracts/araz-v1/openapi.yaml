@@ -1,0 +1,57 @@
+openapi: 3.1.0
+info:
+  title: Araz Gold MVP Business Access Contract
+  version: "1.0"
+paths:
+  /v1/businesses/{businessId}:
+    get:
+      operationId: getBusiness
+      description: >-
+        Internal read adapter for the existing opaque-session BFF. The hosting
+        BFF must supply credentials from its server session store. Person is
+        revalidated through Identity /me for each request. URL businessId only
+        selects a resource; active Business membership authorizes visibility.
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Authorized business
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [business]
+                properties:
+                  business:
+                    type: object
+                    required: [id, status, defaultLocale, supportedLocales, displayName, membership]
+                    properties:
+                      id: { type: string, format: uuid }
+                      status: { type: string, const: Active }
+                      defaultLocale: { type: string }
+                      supportedLocales: { type: array, items: { type: string } }
+                      displayName: { type: string }
+                      membership:
+                        type: object
+                        required: [personId]
+                        properties:
+                          personId: { type: string, format: uuid }
+                      organizationId:
+                        type: string
+                        format: uuid
+                        description: Included only for a verified active owner.
+        "400":
+          description: Malformed business ID or unsupported query parameters
+        "401":
+          description: Invalid or missing identity
+        "403":
+          description: Identity is not authorized for this business
+        "404":
+          description: Business not found or not visible
+        "503":
+          description: Identity or database unavailable; no fallback identity

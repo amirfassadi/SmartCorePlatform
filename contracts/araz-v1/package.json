@@ -1,0 +1,12 @@
+{
+  "name": "smartcore-araz-v1-contract-validation",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test ./test/operation-v1.test.mjs"
+  },
+  "devDependencies": {
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1"
+  }
+}
