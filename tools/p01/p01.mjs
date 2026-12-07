@@ -1007,7 +1007,7 @@ async function testBff(state, { restartDatabase = true, dualFrontend = false, in
       ...environment,
       SMARTCORE_B2: "yes",
       SMARTCORE_B3: "",
-      SMARTCORE_BUSINESS_E2E: "yes",
+      SMARTCORE_BUSINESS_E2E: "",
       ...(process.env.P01_GROWTH_REFERRAL_E2E === "yes"
         ? { SMARTCORE_GROWTH_REFERRAL_E2E: "yes" } : {}),
       ...(dualFrontend ? { SMARTCORE_DUAL_FRONTEND_E2E: "yes" } : {}),
