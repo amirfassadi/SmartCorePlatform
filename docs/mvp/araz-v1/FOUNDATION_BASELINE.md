@@ -285,6 +285,26 @@ Fresh acceptance from the pinned checkouts:
   process-local PATH containing Git for Windows' OpenSSL executable.
 - `node --check .\tools\p01\p01.mjs` passed.
 
+The finalization rerun on Platform `2208a7621d75edeaa90a6bc348aeb6ea4a685430`
+and Identity `db8b4d2233a32ab2ae5ecaa43aaf37b6dbd05213` first exposed a real ACL
+regression: BFF migration 006 re-granted DML on Identity's protected preview
+tables after Identity migration 016 had restricted them. The P01
+`AuthenticationAdmissionChecks` failed, and PostgreSQL confirmed the runtime
+grants. Identity commit `c0ecf82dd663fb52e2f0ba761ca2515fd3ff66be` adds BFF
+migration 007 to re-apply the restrictions after migration 006 and makes BFF
+readiness require version 7; Identity readiness requires migration 016. On
+the corrected revision, `smartcore_identity_test` recorded BFF schema version
+7 and denied runtime INSERT/UPDATE/DELETE on `preview_reviewers`,
+`preview_reviewer_audit` and `schema_versions`. A first post-fix `P01 test`
+then failed only the existing timing-distribution assertion in
+`PasswordResetChecks` (real initiation p90 345 ms, above its 300 ms limit);
+the immediate rerun passed all 323 checks with zero skips.
+
+The finalization added two local commits after the earlier manifest capture:
+Platform metadata and Identity's protected-table permission migration. The
+final manifest records all resulting commits and is authoritative for the
+final SHAs.
+
 The final P01 PostgreSQL cluster used only the dedicated local data directory
 and port 55461; `db-stop` stopped it and `pg_ctl status` verified it was
 offline. Development databases/services and original worktrees were not
