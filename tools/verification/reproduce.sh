@@ -62,9 +62,10 @@ PLATFORM_HEAD=$(git -C "$BUNDLE/repos/SmartCorePlatform" rev-parse HEAD)
 echo "platform branch tip: $PLATFORM_HEAD"
 
 echo "== verifying the bundle carries this exact manifest and the pinned content =="
-local_hash=$(sha256sum "$MANIFEST" | cut -d' ' -f1)
+# Line endings may differ between a Windows working copy and the blob; compare normalised content.
+local_hash=$(tr -d '\r' < "$MANIFEST" | sha256sum | cut -d' ' -f1)
 remote_file=$(git -C "$BUNDLE/repos/SmartCorePlatform" rev-parse "$PLATFORM_HEAD:docs/mvp/araz-v1/revision-set/CONSUMABLE_REVISION_SET_2026-12-08.json" 2>/dev/null || true)
-remote_hash=$(git -C "$BUNDLE/repos/SmartCorePlatform" cat-file blob "$remote_file" 2>/dev/null | sha256sum | cut -d' ' -f1)
+remote_hash=$(git -C "$BUNDLE/repos/SmartCorePlatform" cat-file blob "$remote_file" 2>/dev/null | tr -d '\r' | sha256sum | cut -d' ' -f1)
 if [ -n "$remote_hash" ] && [ "$remote_hash" = "$local_hash" ]; then
   echo "PASS bundle manifest sha256 $remote_hash matches the reviewed file"
 else
