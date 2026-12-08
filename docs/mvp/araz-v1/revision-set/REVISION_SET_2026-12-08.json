@@ -96,9 +96,9 @@
     {
       "repository": "SmartCorePlatform",
       "branch": "review/2026-12-08-d01-r2",
-      "commit": "see commit",
-      "state": "pushed-with-this-commit",
-      "note": "adds the eleven untracked product documents, the evidence bundle and this manifest"
+      "commit": "5e5ab28475c07d50d38f2a97f509ab789eb242da",
+      "state": "pushed-and-verified",
+      "note": "base 7735142 plus two documentation commits; the eleven product documents, the evidence bundle and this manifest"
     },
     {
       "repository": "SmartCoreIdentity",
