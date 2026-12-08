@@ -12,7 +12,7 @@ export GIT_TERMINAL_PROMPT=0
 mkdir -p "$BUNDLE/repos"
 python_bin=${PYTHON:-python}
 
-read -r PLATFORM_BRANCH PLATFORM_COMMIT < <("$python_bin" - "$MANIFEST" <<'PY'
+read -r PLATFORM_BRANCH PLATFORM_COMMIT < <(PYTHONIOENCODING=utf-8 "$python_bin" - "$MANIFEST" <<'PY' | tr -d '\r'
 import json,sys
 d=json.load(open(sys.argv[1],encoding='utf-8'))
 p=[r for r in d['revisions'] if r['repository']=='SmartCorePlatform'][0]
@@ -36,7 +36,7 @@ fetch_repository() {
 }
 
 echo "== fetching the six module repositories from their remotes =="
-"$python_bin" - "$MANIFEST" <<'PY' > "$BUNDLE/repositories.txt"
+PYTHONIOENCODING=utf-8 "$python_bin" - "$MANIFEST" <<'PY' | tr -d '\r' > "$BUNDLE/repositories.txt"
 import json,sys
 d=json.load(open(sys.argv[1],encoding='utf-8'))
 for r in d['revisions']:
@@ -50,7 +50,7 @@ while read -r repository remote commit; do
 done < "$BUNDLE/repositories.txt"
 
 echo "== fetching SmartCorePlatform at the review branch tip =="
-platform_entry=$("$python_bin" - "$MANIFEST" <<'PY'
+platform_entry=$(PYTHONIOENCODING=utf-8 "$python_bin" - "$MANIFEST" <<'PY' | tr -d '\r'
 import json,sys
 d=json.load(open(sys.argv[1],encoding='utf-8'))
 p=[r for r in d['revisions'] if r['repository']=='SmartCorePlatform'][0]

@@ -1,0 +1,109 @@
+name: P01 B3 Linux acceptance (temporary)
+
+# Temporary acceptance lane for D02/B3. It pins every repository to the consumable
+# revision set, then runs the real P01 launcher on a GitHub-hosted Linux runner.
+# Remove this workflow once B3 evidence is recorded in the review report.
+
+on:
+  push:
+    branches:
+      - review/2026-12-08-d01-r2
+  workflow_dispatch:
+
+concurrency:
+  group: p01-b3-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PLATFORM_SHA: d31dff07d06f2d85eb2c5537b8d46b49336a7cd1
+  IDENTITY_SHA: 1006943a64fcdc0127def03f23291a88d0a918e7
+  BUSINESS_SHA: 633457e0fb9e2eff4840dfddb2ffe0348d9f91ec
+  CAPABILITY_SHA: c0447a6efeb641154bd7a15e274134ed2114e625
+  INVENTORY_SHA: 9bd95adac692ff08bf825e34b1299cbabb945e8d
+  GROWTH_SHA: 9e26f95c6c4038424b038c71b9d3d65e9f6c7146
+  ARAZ_SHA: d1a28052723ea6e9430aec1d9fad018adf1249a4
+  P01_POSTGRES_BIN: /usr/lib/postgresql/18/bin
+  P01_POSTGRES_PORT: "55432"
+  SMARTCORE_E2E_PORT_OFFSET: "20000"
+  SMARTCORE_BROWSER_EXECUTABLE: /opt/google/chrome/chrome
+
+jobs:
+  b3-recovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Require a repository token that can read the private sibling repositories
+        env:
+          REPOS_TOKEN: ${{ secrets.SMARTCORE_REPOS_TOKEN }}
+        run: |
+          if [ -z "$REPOS_TOKEN" ]; then
+            echo "::error title=Missing repository token::SMARTCORE_REPOS_TOKEN is not configured. SmartCoreBusiness, SmartCoreBusinessCapability and SmartCoreInventory are private, so P01 cannot restore or provision them with the default GITHUB_TOKEN. B3 was not run."
+            exit 1
+          fi
+
+      - name: Check out the seven pinned repositories into the P01 layout
+        env:
+          REPOS_TOKEN: ${{ secrets.SMARTCORE_REPOS_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p repos
+          fetch() {
+            local repository=$1 commit=$2
+            git init -q "repos/$repository"
+            git -C "repos/$repository" remote add origin "https://x-access-token:${REPOS_TOKEN}@github.com/amirfassadi/${repository}.git"
+            git -C "repos/$repository" fetch -q --depth 1 origin "$commit"
+            git -C "repos/$repository" checkout -q --detach FETCH_HEAD
+            test "$(git -C "repos/$repository" rev-parse HEAD)" = "$commit"
+            echo "$repository -> $commit"
+          }
+          fetch SmartCorePlatform "$PLATFORM_SHA"
+          fetch SmartCoreIdentity "$IDENTITY_SHA"
+          fetch SmartCoreBusiness "$BUSINESS_SHA"
+          fetch SmartCoreBusinessCapability "$CAPABILITY_SHA"
+          fetch SmartCoreInventory "$INVENTORY_SHA"
+          fetch SmartCoreGrowth "$GROWTH_SHA"
+          fetch arazgoldgalery "$ARAZ_SHA"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.100"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install PostgreSQL 18, Python venv support and Chromium
+        run: |
+          set -euo pipefail
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo curl -fsSL -o /usr/share/keyrings/google-chrome.gpg https://dl.google.com/linux/linux_signing_key.pub
+          echo "deb [arch=amd64 signed-by=/usr/share/keyrings/google-chrome.gpg] http://dl.google.com/linux/chrome/deb/ stable main" | sudo tee /etc/apt/sources.list.d/google-chrome.list
+          sudo apt-get update
+          sudo apt-get install -y postgresql-18 postgresql-client-18 python3-venv openssl google-chrome-stable
+          /usr/lib/postgresql/18/bin/psql --version
+          /opt/google/chrome/chrome --version
+
+      - name: P01 doctor on Linux
+        run: node ./repos/SmartCorePlatform/tools/p01/p01.mjs doctor
+
+      - name: Initialize the isolated P01 cluster
+        run: node ./repos/SmartCorePlatform/tools/p01/p01.mjs db-init
+
+      - name: B3 account recovery acceptance (real Identity, BFF, PostgreSQL and Chromium)
+        run: node ./repos/SmartCorePlatform/tools/p01/p01.mjs test-bff-recovery
+
+      - name: Stop the acceptance cluster
+        if: always()
+        run: node ./repos/SmartCorePlatform/tools/p01/p01.mjs db-stop || true
+
+      - name: Collect P01 logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p01-b3-logs
+          path: |
+            ~/SmartCorePlatform/P01/*.log
+            ~/SmartCorePlatform/P01/**/*.log
+          if-no-files-found: ignore
