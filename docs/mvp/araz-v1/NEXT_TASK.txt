@@ -1,26 +1,38 @@
 گام بعدی آراز — پذیرش D02/B3 روی Linux
 تاریخ به‌روزرسانی: 2026-12-08 (Asia/Tehran)
 گزارش اصلی (کپی تاریخی، بدون ویرایش محتوا): evidence/ARAZ_SHARED_PLATFORM_FIRST_RELEASE_2026-12-05.md
-Manifest نسخه‌ها: revision-set/REVISION_SET_2026-12-08.json
+نسخهٔ مصرفی: revision-set/CONSUMABLE_REVISION_SET_2026-12-08.json (baseline تاریخی در REVISION_SET_2026-12-08.json می‌ماند و قابل مصرف نیست)
 ایندکس شواهد: evidence/README.md
 
 وضعیت پذیرفته‌شده (بدون تغییر نسبت به ۱۴۰۵/۰۹/۱۶)
-- D01، D03 و P06: done؛ هفت revision محلی مستقل با SHA کامل در manifest همین پوشه ثبت شده‌اند.
+- D01، D03 و P06: done؛ هفت revision با SHA کامل در manifest مصرفی ثبت شده‌اند.
 - K01/K02/R01: پذیرش‌های قبلی روی ماژول مالک معتبر می‌مانند.
 - P03 روی 6/8 = 75% می‌ماند؛ این درصد، درصد کل MVP یا آمادگی انتشار نیست.
+- D02/B3: **باز**. هنوز هیچ اجرای Linux واقعی برای بازیابی حساب انجام نشده است.
 
-رویدادهای همین دور (2026-12-08)
-- Growth اصلاح شد: تکرار `competingInvitationId` در tests/postgresReferral.integration.test.js رفع شد و پرس‌وجوی شواهد در تراکنش محدوده‌دار RLS اجرا می‌شود (پرس‌وجوی بدون scope صفر ردیف برمی‌گرداند). اجرای واقعی روی PostgreSQL 18.6 ایزوله با نقش runtime محدود: npm test → 10/10 پاس، 0 fail، 0 skip.
-  شاخه بازبینی: review/2026-12-08-growth، SHA: 9e26f95c6c4038424b038c71b9d3d65e9f6c7146 (پوش‌شده و با ls-remote تطبیق داده شد).
-- یازده سند محصول untracked، بسته شواهد ارجاع‌شده و manifest هفت‌مخزنی در همین پوشه نسخه‌دار شدند؛ لینک‌های اسناد از مسیر بیرون‌ریپو (`copilot-reports/`) به `evidence/` اصلاح شد.
+رویدادهای 2026-12-08 (دور دوم)
+1. بازتولید هفت‌مخزنی از remote — انجام و اثبات شد
+   - `arazgoldgalery` تا این دور فقط محلی بود و fetch آن با `upload-pack: not our ref` شکست می‌خورد؛ با push معمولی در `review/2026-12-08-d01` منتشر شد (SHA `d1a28052723ea6e9430aec1d9fad018adf1249a4`).
+   - `tools/verification/reproduce.sh` هفت مخزن را فقط از remote در چیدمان `<bundle>/repos/<repository>` fetch می‌کند، HEAD هر هفت را با manifest تطبیق می‌دهد و یکسانی sha256 همین فایل manifest را با نسخهٔ داخل کامیت بررسی می‌کند. نتیجه: `REPRODUCTION PASSED` و `ALL_HEADS_MATCH`.
+   - نسخهٔ مصرفی دیگر به `Growth@bee4f4f` (SyntaxError) و `Identity@c0ecf82` (بدون migration 010) اشاره نمی‌کند.
+2. مهاجرت و readiness هویت — با runner واقعی پذیرفته شد
+   - `tools/verification/identity-acceptance.sh` کلاستر ایزولهٔ خودش را می‌سازد و مسیر رسمی `--migrate` هر دو برنامه و سپس `BffStore.Migrate`/`EnsureRuntimeReady` را اجرا می‌کند.
+   - دیتابیس تازه: نسخه‌های BFF `{1..7,10}` و اجرای دوبارهٔ migrate بدون خطا (idempotence واقعی runner).
+   - ارتقا از lineage نسخهٔ ۷ همین شاخه: `{1..7}` → `{1..7,10}`.
+   - ارتقا از lineage پیش‌نمایش (`007_protected_preview_runtime` + 008 + 009): `{1..9}` → `{1..9,10}`.
+   - SQL010 در artifact واقعی build موجود است؛ runtime login مالک نیست، superuser/createdb/createrole/bypassrls ندارد و INSERT/UPDATE/DELETE/TRUNCATE روی `preview_reviewers`، `preview_reviewer_audit` و `schema_versions` با 42501 رد می‌شود و SELECT می‌ماند (۲۷ بررسی برای هر سه دیتابیس).
+   - harness کامل Identity/BFF روی دیتابیس آزمون یک‌بارمصرف: ۴۳۴ PASS، بدون خطا.
+3. مسیر Linux در P01 — آماده شد، اجرا نشد
+   - نام فایل‌های اجرایی، کشف PostgreSQL/OpenSSL/dotnet/Python/browser و محیط فرایندهای فرزند به‌صورت platform-aware شد؛ guard سوکت اپراتوری Identity (Linux-only) دست‌نخورده است.
+   - regression ویندوز از همان bundle بازتولیدشده: `doctor` موفق (Node 24.20.0، PostgreSQL 18.6، SDK 10.0.100) و `db-init` کامل موفق (initdb، pg_ctl، pg_isready، ساخت نقش‌ها و دیتابیس‌های آزمون) و `db-stop` موفق.
+4. مانع واقعی B3 روی GitHub Actions
+   - workflow موقت `.github/workflows/p01-b3-linux.yml` در همین شاخه ساخته و اجرا شد: run `48086422532` روی `ca36ed9` با نتیجهٔ **failure** و پیام `SMARTCORE_REPOS_TOKEN is not configured`.
+   - علت دقیق: `SmartCoreBusiness`، `SmartCoreBusinessCapability` و `SmartCoreInventory` خصوصی‌اند و `GITHUB_TOKEN` پیش‌فرض فقط به مخزن جاری دسترسی دارد؛ P01 برای B3 هم آن‌ها را restore و دیتابیس‌هایشان را provision می‌کند.
+   - رفع: یک fine-grained token فقط-خواندنی روی همان سه مخزن به‌عنوان secret با نام `SMARTCORE_REPOS_TOKEN` در SmartCorePlatform ثبت شود، سپس همان workflow با `workflow_dispatch` اجرا شود.
 
 گام اجرایی بعد (باز)
-روی Linux با revision manifest‌شده، P01 ایزوله و دادهٔ آزمون مجزا، B3 بازیابی Identity را از مسیر واقعی HTTP/Chromium اجرا کن:
-`node ./tools/p01/p01.mjs test-bff-recovery`
-Identity عمداً socket اپراتوری را روی Windows فعال نمی‌کند؛ guard را حذف یا دور نزن.
+پس از ثبت secret بالا: `workflow_dispatch` روی `review/2026-12-08-d01-r2` و بررسی artifact `p01-b3-logs`. روی ماشین Linux محلی با PostgreSQL 18، SDK 10.0.100، Node 24 و Chromium، همان مسیر با
+`node ./repos/SmartCorePlatform/tools/p01/p01.mjs db-init` و سپس `node ./repos/SmartCorePlatform/tools/p01/p01.mjs test-bff-recovery` اجرا می‌شود.
+Identity عمداً socket اپراتوری را روی Windows فعال نمی‌کند؛ guard را حذف یا دور نزن. تا اجرای موفق واقعی، B3 را done علامت نزنید.
 
-مانع محیطی ثبت‌شده در 2026-12-08
-- میزبان فعلی Windows است؛ WSL نصب نیست (`wsl.exe -l -v` → "The Windows Subsystem for Linux is not installed") و Docker در دسترس نیست. بنابراین هیچ محیط Linux برای B3 وجود نداشت و این مرحله عمداً done علامت نخورد.
-- P01 هنوز نام فایل اجرایی Windows را ثابت دارد: `pg_ctl.exe`/`pg_isready.exe`/`initdb.exe` و `Scripts/python.exe` در tools/p01/p01.mjs. تا رفع این وابستگی یا اثبات مسیر معتبر Linux، اجرای کورکورانه دستور Linux خطا می‌دهد.
-
-تغییرات فقط در شاخه‌های بازبینی محلی/ریموت هستند؛ original worktrees، شاخه‌های d01 و staged deletion قبلی `SmartCoreIOT` دست‌نخورده ماندند. Development DB، VPS، DNS، deploy و SMS واقعی تغییر نکردند.
+تغییرات فقط در شاخه‌های بازبینی محلی/ریموت هستند؛ original worktrees، شاخه‌های d01 و staged deletion قبلی `SmartCoreIOT` دست‌نخورده ماندند. DB و سرویس Development، VPS، DNS، deploy و SMS واقعی تغییر نکردند.
