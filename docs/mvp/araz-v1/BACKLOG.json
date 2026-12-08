@@ -321,7 +321,7 @@
         "../../../../arazgoldgalery/e2e/owner-flow.mjs",
         "../../../../arazgoldgalery/public/index.html",
         "evidence/D01_ARAZ_OWNER_SLICE.txt",
-        "evidence/test-results/araz-owner-test-bff-final-pass.txt",
+        "evidence/logs/araz-owner-test-bff-final-pass.txt",
         "evidence/ARAZ_FAGHIH_PROGRESS_2026-12-02.md",
         "evidence/ARAZ_INVITATION_ACCEPTANCE_2026-12-05.md",
         "../../../docs/mvp/araz-v1/FOUNDATION_BASELINE.md",
@@ -363,7 +363,7 @@
         "../../../../SmartCoreIdentity/scripts/bff-registration-checks.py",
         "../../../../SmartCoreIdentity/scripts/bff-business-checks.py",
         "evidence/I01_P02.txt",
-        "evidence/test-results/i01-p02-bff-live-final.txt"
+        "evidence/logs/i01-p02-bff-live-final.txt"
       ],
       "verification": {
         "date": "2026-12-02",
@@ -478,8 +478,8 @@
         "../../../../SmartCoreBusiness/tests/postgresRls.integration.test.js",
         "../../../../SmartCoreBusiness/scripts/persistenceProbe.js",
         "evidence/P01.txt",
-        "evidence/test-results/p01-live-test-runs-final.txt",
-        "evidence/test-results/p01-verify-persistence-final.txt",
+        "evidence/logs/p01-live-test-runs-final.txt",
+        "evidence/logs/p01-verify-persistence-final.txt",
         "evidence/ARAZ_FAGHIH_PROGRESS_2026-12-02.md",
         "evidence/DUAL_FRONTEND_BFF_2026-12-02.md",
         "../../../../SmartCoreIdentity/tools/bff_test_ports.py",
@@ -539,7 +539,7 @@
         "../../../../SmartCoreIdentity/scripts/bff-business-checks.py",
         "../../../docs/mvp/araz-v1/IDENTITY_BFF_BUSINESS_CONSUMER.md",
         "evidence/I01_P02.txt",
-        "evidence/test-results/i01-p02-bff-live-final.txt",
+        "evidence/logs/i01-p02-bff-live-final.txt",
         "evidence/ARAZ_FAGHIH_PROGRESS_2026-12-02.md"
       ],
       "verification": {
@@ -684,7 +684,7 @@
         "../../../../SmartCoreIdentity/web/identity/e2e/registration.mjs",
         "../../../docs/mvp/araz-v1/IDENTITY_BFF_BUSINESS_CONSUMER.md",
         "evidence/I01_P02.txt",
-        "evidence/test-results/i01-p02-bff-live-final.txt",
+        "evidence/logs/i01-p02-bff-live-final.txt",
         "evidence/ARAZ_FAGHIH_PROGRESS_2026-12-02.md"
       ],
       "verification": {

@@ -175,7 +175,7 @@ without changing the original D01 baseline or its repository HEADs:
   with PASS output; P01 status independently reported PostgreSQL active,
   Identity ready HTTP 200 and Business ready HTTP 204. Full evidence is in
   `evidence/D01_ARAZ_OWNER_SLICE.txt` and
-  `evidence/test-results/araz-owner-test-bff-final-pass.txt`.
+  `evidence/logs/araz-owner-test-bff-final-pass.txt`.
 
 D01 remains **incomplete**. `arazgoldgalery` has no commit and no usable local
 `origin/main`; this run made no commit. The multi-repository source revisions

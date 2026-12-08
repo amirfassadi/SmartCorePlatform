@@ -1,0 +1,15 @@
+waiting for server to start..... done
+server started
+Preserved smartcore_business_dev
+Preserved smartcore_business_test
+Preserved smartcore_identity_dev
+Preserved smartcore_identity_test
+Provisioned restricted Business and existing Identity database roles.
+Already applied 001_araz_business_foundation.sql
+Already applied 001_araz_business_foundation.sql
+Confirmed existing P01 Business persistence probe.
+waiting for server to shut down.... done
+server stopped
+waiting for server to start.... done
+server started
+Confirmed existing P01 Business persistence probe.
