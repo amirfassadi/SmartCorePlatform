@@ -4,7 +4,9 @@
 # Linux/macOS and Windows (Git Bash) share this script; PostgreSQL binaries come from
 # P01_POSTGRES_BIN or the platform defaults.
 set -euo pipefail
-set -x
+# Command tracing stays off: this script generates passwords and connection strings,
+# and an xtrace log would publish both. The step labels below give the same progress
+# information without the sensitive values.
 
 HERE=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 IDENTITY_ROOT=${IDENTITY_ROOT:?set IDENTITY_ROOT to the SmartCoreIdentity checkout}
@@ -121,7 +123,8 @@ for db in identity_fresh identity_lineage_branch identity_lineage_preview; do
   SMARTCORE_BFF_MIGRATION_DB="${MIGRATOR_CONN}${db}" \
   SMARTCORE_BFF_RUNTIME_DB="${RUNTIME_CONN}${db}" \
   SMARTCORE_BFF_ACCEPTANCE_LABEL="$db" \
-  "$DOTNET" "$TESTS_BIN/SmartCore.Identity.Tests.dll" --bff-migration-acceptance
+  "$DOTNET" "$TESTS_BIN/SmartCore.Identity.Tests.dll" --bff-migration-acceptance \
+    2>&1 | tee "$LOGDIR/bff-acceptance-$db.log"
 done
 
 echo "== identity/BFF harness on the disposable test database =="
@@ -129,6 +132,11 @@ admin -c "CREATE DATABASE smartcore_identity_test OWNER smartcore_identity_migra
 SMARTCORE_TEST_DB="${MIGRATOR_CONN}smartcore_identity_test" \
 SMARTCORE_TEST_RUNTIME_DB="${RUNTIME_CONN}smartcore_identity_test" \
 SMARTCORE_TEST_ALLOW_RESET=yes \
-"$DOTNET" "$TESTS_BIN/SmartCore.Identity.Tests.dll"
+"$DOTNET" "$TESTS_BIN/SmartCore.Identity.Tests.dll" 2>&1 | tee "$LOGDIR/identity-harness.log"
+
+echo "== suite summaries (each taken from its suite's own summary line) =="
+if ! grep -hE '^(RESULT:|BFF migration acceptance passed)' "$LOGDIR"/*.log; then
+  echo "no suite summary line was emitted; these suites do not expose one" >&2
+fi
 
 echo "IDENTITY ACCEPTANCE PASSED"

@@ -1,61 +1,126 @@
-name: P01 B3 Linux acceptance (temporary)
+name: P01 B3 Linux acceptance (review lane)
 
-# Temporary acceptance lane for D02/B3. It pins every repository to the consumable
-# revision set, then runs the real P01 launcher on a GitHub-hosted Linux runner.
+# Acceptance lane for D02/B3. It runs the real P01 launcher on a GitHub-hosted Linux
+# runner; nothing in this file replaces or mocks a test.
+#
+# Pinning model:
+#   * The Platform content consumed by the test is pinned to PLATFORM_SHA, a full external
+#     SHA that predates this file. No commit therefore names its own hash, and the tested
+#     Platform tree stays fixed no matter what the branch that runs the job contains.
+#   * The other six repositories are pinned to the consumable revision set. Every checkout
+#     is compared with its full SHA before any tooling runs.
+#
+# Credential model:
+#   * SmartCorePlatform, SmartCoreIdentity, SmartCoreGrowth and arazgoldgalery are public.
+#     They are fetched with the workflow's own read-only token; no repository secret is
+#     needed for them.
+#   * SmartCoreBusiness, SmartCoreBusinessCapability and SmartCoreInventory are private.
+#     Only those three require secrets.SMARTCORE_REPOS_TOKEN (fine-grained, Contents: read).
+#   * The token is handed to each git command through http.extraheader. It never enters an
+#     origin URL, a git config file, a log line or an uploaded artifact, and it is dropped
+#     with the ephemeral runner.
+#
 # Remove this workflow once B3 evidence is recorded in the review report.
 
 on:
   push:
     branches:
-      - review/2026-12-08-d01-r2
+      - review/2026-12-08-d01-r3
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
   group: p01-b3-${{ github.ref }}
   cancel-in-progress: false
 
+defaults:
+  run:
+    shell: bash
+
 env:
-  PLATFORM_SHA: d31dff07d06f2d85eb2c5537b8d46b49336a7cd1
+  # Platform content consumed by the test: full external SHA, one commit before this file.
+  PLATFORM_SHA: a96212ca2ca0ab58169494f038b5413ed0224c7b
   IDENTITY_SHA: 1006943a64fcdc0127def03f23291a88d0a918e7
   BUSINESS_SHA: 633457e0fb9e2eff4840dfddb2ffe0348d9f91ec
   CAPABILITY_SHA: c0447a6efeb641154bd7a15e274134ed2114e625
   INVENTORY_SHA: 9bd95adac692ff08bf825e34b1299cbabb945e8d
   GROWTH_SHA: 9e26f95c6c4038424b038c71b9d3d65e9f6c7146
   ARAZ_SHA: d1a28052723ea6e9430aec1d9fad018adf1249a4
+  PRIVATE_REPOSITORIES: SmartCoreBusiness SmartCoreBusinessCapability SmartCoreInventory
   P01_POSTGRES_BIN: /usr/lib/postgresql/18/bin
   P01_POSTGRES_PORT: "55432"
   SMARTCORE_E2E_PORT_OFFSET: "20000"
-  SMARTCORE_BROWSER_EXECUTABLE: /opt/google/chrome/chrome
+  P01_LOG_DIR: ${{ runner.temp }}/p01-logs
+  GIT_TERMINAL_PROMPT: "0"
 
 jobs:
   b3-recovery:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
-      - name: Require a repository token that can read the private sibling repositories
-        env:
-          REPOS_TOKEN: ${{ secrets.SMARTCORE_REPOS_TOKEN }}
-        run: |
-          if [ -z "$REPOS_TOKEN" ]; then
-            echo "::error title=Missing repository token::SMARTCORE_REPOS_TOKEN is not configured. SmartCoreBusiness, SmartCoreBusinessCapability and SmartCoreInventory are private, so P01 cannot restore or provision them with the default GITHUB_TOKEN. B3 was not run."
-            exit 1
-          fi
-
-      - name: Check out the seven pinned repositories into the P01 layout
+      - name: Preflight the pinned revisions and the per-repository access
         env:
           REPOS_TOKEN: ${{ secrets.SMARTCORE_REPOS_TOKEN }}
         run: |
           set -euo pipefail
-          mkdir -p repos
+          mkdir -p "$P01_LOG_DIR"
+          if [ -n "${REPOS_TOKEN:-}" ]; then echo "::add-mask::$REPOS_TOKEN"; fi
+
+          # Only the private repositories need a repository secret. The four public ones are
+          # proved readable anonymously here, before any credential is used.
+          for repository in SmartCorePlatform SmartCoreIdentity SmartCoreGrowth arazgoldgalery; do
+            if git ls-remote "https://github.com/amirfassadi/${repository}.git" HEAD >/dev/null 2>&1; then
+              echo "anonymous read ok: $repository (no secret required)"
+            else
+              echo "::error title=Public repository not readable::${repository} is expected to be public and readable without a token."
+              exit 1
+            fi
+          done
+
+          if [ -z "${REPOS_TOKEN:-}" ]; then
+            echo "::error title=Missing read-only token for the three private repositories::SMARTCORE_REPOS_TOKEN is not configured, so SmartCoreBusiness, SmartCoreBusinessCapability and SmartCoreInventory cannot be fetched. P01 provisions a database for every module, so all seven repositories are required for B3. Required: a fine-grained token with Contents: read on exactly those three repositories, stored as the Actions secret SMARTCORE_REPOS_TOKEN in this repository. No test ran in this job."
+            exit 1
+          fi
+          echo "SMARTCORE_REPOS_TOKEN is present; it will be used only for the three private repositories."
+
+      - name: Check out the seven pinned repositories into the P01 layout
+        env:
+          # github.token is not exported into run steps automatically; map it explicitly.
+          GITHUB_TOKEN: ${{ github.token }}
+          REPOS_TOKEN: ${{ secrets.SMARTCORE_REPOS_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -n "${GITHUB_TOKEN:-}" ]; then echo "::add-mask::$GITHUB_TOKEN"; fi
+          if [ -n "${REPOS_TOKEN:-}" ]; then echo "::add-mask::$REPOS_TOKEN"; fi
+
           fetch() {
             local repository=$1 commit=$2
-            git init -q "repos/$repository"
-            git -C "repos/$repository" remote add origin "https://x-access-token:${REPOS_TOKEN}@github.com/amirfassadi/${repository}.git"
-            git -C "repos/$repository" fetch -q --depth 1 origin "$commit"
-            git -C "repos/$repository" checkout -q --detach FETCH_HEAD
-            test "$(git -C "repos/$repository" rev-parse HEAD)" = "$commit"
-            echo "$repository -> $commit"
+            local target="repos/$repository"
+            local token="${GITHUB_TOKEN:-}"
+            case " ${PRIVATE_REPOSITORIES} " in
+              *" $repository "*) token="${REPOS_TOKEN:-}" ;;
+            esac
+            local -a auth=()
+            if [ -n "$token" ]; then
+              auth=(-c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$token" | base64 -w0)")
+            fi
+            mkdir -p "$target"
+            git -C "$target" init -q
+            # The remote URL stays credential-free; the header is scoped to the fetch command.
+            git -C "$target" -c credential.helper= remote add origin "https://github.com/amirfassadi/${repository}.git"
+            git -C "$target" "${auth[@]}" -c credential.helper= fetch -q --depth 1 origin "$commit"
+            git -C "$target" checkout -q --detach FETCH_HEAD
+            local head
+            head=$(git -C "$target" rev-parse HEAD)
+            if [ "$head" != "$commit" ]; then
+              echo "::error title=Pinned revision mismatch::${repository} resolved to ${head} instead of ${commit}."
+              return 1
+            fi
+            echo "$repository pinned to $commit"
           }
+
           fetch SmartCorePlatform "$PLATFORM_SHA"
           fetch SmartCoreIdentity "$IDENTITY_SHA"
           fetch SmartCoreBusiness "$BUSINESS_SHA"
@@ -63,6 +128,15 @@ jobs:
           fetch SmartCoreInventory "$INVENTORY_SHA"
           fetch SmartCoreGrowth "$GROWTH_SHA"
           fetch arazgoldgalery "$ARAZ_SHA"
+
+      - name: Assert that no credential reached a git config
+        run: |
+          set -euo pipefail
+          if grep -RIn --include=config -E 'extraheader|x-access-token|https://[^/@]*@github' repos/*/.git/config; then
+            echo "::error title=Credential persisted in a git config::a token reached a repository config; the job stops before any test."
+            exit 1
+          fi
+          echo "no credential material in repos/*/.git/config"
 
       - uses: actions/setup-dotnet@v4
         with:
@@ -72,38 +146,119 @@ jobs:
         with:
           node-version: "24"
 
-      - name: Install PostgreSQL 18, Python venv support and Chromium
+      - name: Install PostgreSQL 18, Chromium, OpenSSL and Python venv support
         run: |
           set -euo pipefail
-          sudo install -d /usr/share/postgresql-common/pgdg
-          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
-          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
-          sudo curl -fsSL -o /usr/share/keyrings/google-chrome.gpg https://dl.google.com/linux/linux_signing_key.pub
-          echo "deb [arch=amd64 signed-by=/usr/share/keyrings/google-chrome.gpg] http://dl.google.com/linux/chrome/deb/ stable main" | sudo tee /etc/apt/sources.list.d/google-chrome.list
+          sudo install -d /usr/share/postgresql-common/pgdg /usr/share/keyrings
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
+            https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" \
+            | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
+
+          # Google publishes an ASCII-armored key. apt's signed-by keyring referenced as .gpg
+          # must be a binary keyring, so dearmor it instead of writing armored text into .gpg.
+          curl -fsSL -o "$RUNNER_TEMP/google-chrome.pub" https://dl.google.com/linux/linux_signing_key.pub
+          gpg --dearmor < "$RUNNER_TEMP/google-chrome.pub" | sudo tee /usr/share/keyrings/google-chrome.gpg >/dev/null
+          rm -f "$RUNNER_TEMP/google-chrome.pub"
+          echo "deb [arch=amd64 signed-by=/usr/share/keyrings/google-chrome.gpg] https://dl.google.com/linux/chrome/deb/ stable main" \
+            | sudo tee /etc/apt/sources.list.d/google-chrome.list >/dev/null
+
           sudo apt-get update
-          sudo apt-get install -y postgresql-18 postgresql-client-18 python3-venv openssl google-chrome-stable
-          /usr/lib/postgresql/18/bin/psql --version
-          /opt/google/chrome/chrome --version
+          sudo apt-get install -y --no-install-recommends \
+            postgresql-18 postgresql-client-18 python3-venv openssl gpg google-chrome-stable
+
+      - name: Record the real tool versions and browser path
+        run: |
+          set -euo pipefail
+          {
+            echo "runner: $(uname -srm)"
+            echo "node: $(node --version)"
+            echo "npm: $(npm --version)"
+            echo "git: $(git --version)"
+            echo "dotnet: $(command -v dotnet) -> $(dotnet --version)"
+            echo "postgres: $(/usr/lib/postgresql/18/bin/psql --version)"
+            echo "chrome: $(command -v google-chrome) -> $(/opt/google/chrome/chrome --version)"
+            echo "openssl: $(openssl version)"
+            echo "python: $(python3 --version)"
+          } | tee "$P01_LOG_DIR/tool-versions.log"
+          test -x /opt/google/chrome/chrome
 
       - name: P01 doctor on Linux
-        run: node ./repos/SmartCorePlatform/tools/p01/p01.mjs doctor
+        run: |
+          set -euo pipefail
+          node ./repos/SmartCorePlatform/tools/p01/p01.mjs doctor 2>&1 | tee "$P01_LOG_DIR/doctor.log"
+
+      - name: Bootstrap the lockfile dependencies that db-init needs
+        working-directory: repos/SmartCoreBusiness
+        run: |
+          set -euo pipefail
+          # db-init -> provisionDatabases() -> repos/SmartCoreBusiness/scripts/provisionLocalPostgres.js,
+          # which imports `pg`. On a fresh checkout node_modules does not exist, so this install
+          # must happen before db-init. `prepare` is not used here: it provisions databases and
+          # therefore assumes db-init already ran.
+          test -f package-lock.json
+          npm ci --no-audit --no-fund 2>&1 | tee "$P01_LOG_DIR/bootstrap-business.log"
 
       - name: Initialize the isolated P01 cluster
-        run: node ./repos/SmartCorePlatform/tools/p01/p01.mjs db-init
+        run: |
+          set -euo pipefail
+          node ./repos/SmartCorePlatform/tools/p01/p01.mjs db-init 2>&1 | tee "$P01_LOG_DIR/db-init.log"
 
       - name: B3 account recovery acceptance (real Identity, BFF, PostgreSQL and Chromium)
-        run: node ./repos/SmartCorePlatform/tools/p01/p01.mjs test-bff-recovery
+        run: |
+          set -euo pipefail
+          # test-bff-recovery restores its own npm/.NET/Python dependencies and provisions the
+          # module databases; it keeps Identity's Linux-only operator socket guard untouched.
+          node ./repos/SmartCorePlatform/tools/p01/p01.mjs test-bff-recovery 2>&1 | tee "$P01_LOG_DIR/acceptance.log"
 
-      - name: Stop the acceptance cluster
+      - name: Stop the acceptance cluster and record the real result
         if: always()
-        run: node ./repos/SmartCorePlatform/tools/p01/p01.mjs db-stop || true
+        run: |
+          set -o pipefail
+          status=0
+          if node ./repos/SmartCorePlatform/tools/p01/p01.mjs db-stop 2>&1 | tee "$P01_LOG_DIR/db-stop.log"; then
+            echo "db-stop exit status: 0" | tee -a "$P01_LOG_DIR/db-stop.log"
+          else
+            status=${PIPESTATUS[0]}
+            echo "db-stop exit status: ${status}" | tee -a "$P01_LOG_DIR/db-stop.log"
+          fi
+          if ss -ltn 2>/dev/null | grep -q '127\.0\.0\.1:55432'; then
+            echo "::error title=Listener still bound::127.0.0.1:55432 is still listening after db-stop."
+            exit 1
+          fi
+          echo "no listener remained on 127.0.0.1:55432"
+          if [ "$status" -ne 0 ]; then
+            echo "::error title=Cluster stop failed::db-stop exited ${status}."
+            exit "$status"
+          fi
 
-      - name: Collect P01 logs
+      - name: Collect and scrub the acceptance logs
+        if: always()
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          cp -n "$HOME"/SmartCorePlatform/P01/*.log "$P01_LOG_DIR"/ 2>/dev/null || true
+          for file in "$P01_LOG_DIR"/*.log; do
+            sed -E -i \
+              -e 's/([Pp][Gg][Pp][Aa][Ss][Ss][Ww][Oo][Rr][Dd])=[^;[:space:]]*/\1=***/g' \
+              -e 's/([Pp][Aa][Ss][Ss][Ww][Oo][Rr][Dd])=[^;[:space:]]*/\1=***/g' \
+              -e "s/([Pp][Aa][Ss][Ss][Ww][Oo][Rr][Dd]) '[^']*'/\1 '***'/g" \
+              -e 's#([Pp][Oo][Ss][Tt][Gg][Rr][Ee][Ss]([Qq][Ll])?://)[^@/[:space:]]*@#\1***@#g' \
+              -e 's/([Xx]-[Aa][Cc][Cc][Ee][Ss][Ss]-[Tt][Oo][Kk][Ee][Nn]:)[A-Za-z0-9._-]+/\1***/g' \
+              -e 's/([Aa][Uu][Tt][Hh][Oo][Rr][Ii][Zz][Aa][Tt][Ii][Oo][Nn]: [Bb][Aa][Ss][Ii][Cc] )[A-Za-z0-9+/=._-]+/\1***/g' \
+              "$file"
+          done
+          if grep -RIEn 'Password=[A-Za-z0-9]{8,}|PGPASSWORD=[A-Za-z0-9]{8,}|x-access-token:[A-Za-z0-9]{8,}' "$P01_LOG_DIR"; then
+            echo "::error title=Secret material in acceptance logs::the scrubbed logs still contain credential-shaped text; artifacts are not uploaded."
+            exit 1
+          fi
+          echo "logs scrubbed; no credential-shaped text remains"
+
+      - name: Publish the scrubbed acceptance logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: p01-b3-logs
-          path: |
-            ~/SmartCorePlatform/P01/*.log
-            ~/SmartCorePlatform/P01/**/*.log
-          if-no-files-found: ignore
+          name: p01-b3-logs-${{ github.run_id }}
+          path: ${{ runner.temp }}/p01-logs
+          if-no-files-found: warn
+          retention-days: 14

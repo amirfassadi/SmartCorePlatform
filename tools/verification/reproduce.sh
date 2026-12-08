@@ -2,6 +2,10 @@
 # Reproduces the consumable revision set from the remotes only.
 # Layout matches P01: <bundle>/repos/<repository>.
 # Nothing is copied from a local checkout; every repository is fetched from its remote.
+#
+# Pinning: every repository, including SmartCorePlatform, is fetched at a full external SHA
+# from the manifest. The Platform pin therefore does not depend on the branch that carries
+# this script, and no commit has to name its own hash.
 set -euo pipefail
 HERE=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 MANIFEST=${MANIFEST:-$HERE/../../docs/mvp/araz-v1/revision-set/CONSUMABLE_REVISION_SET_2026-12-08.json}
@@ -12,18 +16,24 @@ export GIT_TERMINAL_PROMPT=0
 mkdir -p "$BUNDLE/repos"
 python_bin=${PYTHON:-python}
 
-read -r PLATFORM_BRANCH PLATFORM_COMMIT < <(PYTHONIOENCODING=utf-8 "$python_bin" - "$MANIFEST" <<'PY' | tr -d '\r'
+manifest_field() {
+  # manifest_field <repository> <field>
+  PYTHONIOENCODING=utf-8 "$python_bin" - "$MANIFEST" "$1" "$2" <<'PY' | tr -d '\r'
 import json,sys
 d=json.load(open(sys.argv[1],encoding='utf-8'))
-p=[r for r in d['revisions'] if r['repository']=='SmartCorePlatform'][0]
-print(p['reviewBranch'], p['contentCommit'])
+r=[x for x in d['revisions'] if x['repository']==sys.argv[2]]
+print(r[0][sys.argv[3]] if r and sys.argv[3] in r[0] else '')
 PY
-)
+}
 
 fail=0
 fetch_repository() {
   local repository=$1 remote=$2 ref=$3
   local target="$BUNDLE/repos/$repository"
+  case "$target" in
+    "$BUNDLE"/repos/?*) ;;
+    *) echo "refusing to remove $target (outside $BUNDLE/repos)" >&2; return 1 ;;
+  esac
   rm -rf -- "$target"
   mkdir -p "$target"
   git -C "$target" init -q
@@ -49,33 +59,64 @@ while read -r repository remote commit; do
   [ "$actual" = "$commit" ] || { echo "FAIL $repository HEAD $actual != $commit" >&2; fail=1; }
 done < "$BUNDLE/repositories.txt"
 
-echo "== fetching SmartCorePlatform at the review branch tip =="
-platform_entry=$(PYTHONIOENCODING=utf-8 "$python_bin" - "$MANIFEST" <<'PY' | tr -d '\r'
-import json,sys
-d=json.load(open(sys.argv[1],encoding='utf-8'))
-p=[r for r in d['revisions'] if r['repository']=='SmartCorePlatform'][0]
-print(p['remote'])
-PY
-)
-fetch_repository SmartCorePlatform "$platform_entry" "$PLATFORM_BRANCH"
+echo "== fetching SmartCorePlatform at its pinned full SHA =="
+PLATFORM_PIN=$(manifest_field SmartCorePlatform commit)
+PLATFORM_EARLIER_PIN=$(manifest_field SmartCorePlatform contentCommit)
+PLATFORM_REMOTE=$(manifest_field SmartCorePlatform remote)
+if ! printf '%s' "$PLATFORM_PIN" | grep -Eq '^[0-9a-f]{40}$'; then
+  echo "FAIL SmartCorePlatform must be pinned to a full 40-character SHA; found '${PLATFORM_PIN}'" >&2
+  exit 1
+fi
+fetch_repository SmartCorePlatform "$PLATFORM_REMOTE" "$PLATFORM_PIN"
 PLATFORM_HEAD=$(git -C "$BUNDLE/repos/SmartCorePlatform" rev-parse HEAD)
-echo "platform branch tip: $PLATFORM_HEAD"
+if [ "$PLATFORM_HEAD" != "$PLATFORM_PIN" ]; then
+  echo "FAIL SmartCorePlatform HEAD $PLATFORM_HEAD != pinned $PLATFORM_PIN" >&2
+  fail=1
+else
+  echo "PASS SmartCorePlatform is at the pinned external SHA $PLATFORM_PIN"
+fi
+if [ -n "$PLATFORM_EARLIER_PIN" ]; then
+  echo "NOTE the manifest also records contentCommit $PLATFORM_EARLIER_PIN (the revision that introduced the manifest)"
+fi
 
-echo "== verifying the bundle carries this exact manifest and the pinned content =="
-# Line endings may differ between a Windows working copy and the blob; compare normalised content.
-local_hash=$(tr -d '\r' < "$MANIFEST" | sha256sum | cut -d' ' -f1)
-remote_file=$(git -C "$BUNDLE/repos/SmartCorePlatform" rev-parse "$PLATFORM_HEAD:docs/mvp/araz-v1/revision-set/CONSUMABLE_REVISION_SET_2026-12-08.json" 2>/dev/null || true)
-remote_hash=$(git -C "$BUNDLE/repos/SmartCorePlatform" cat-file blob "$remote_file" 2>/dev/null | tr -d '\r' | sha256sum | cut -d' ' -f1)
-if [ -n "$remote_hash" ] && [ "$remote_hash" = "$local_hash" ]; then
-  echo "PASS bundle manifest sha256 $remote_hash matches the reviewed file"
-else
-  echo "FAIL bundle manifest mismatch: local=$local_hash remote=${remote_hash:-missing}" >&2; fail=1
-fi
-if git -C "$BUNDLE/repos/SmartCorePlatform" cat-file -e "$PLATFORM_COMMIT^{commit}" 2>/dev/null; then
-  echo "PASS platform content commit $PLATFORM_COMMIT is present in the fetched history"
-else
-  echo "NOTE platform content commit $PLATFORM_COMMIT is not reachable from the depth-1 tip; the tip supersedes it"
-fi
+echo "== verifying the manifest carried by the pinned Platform tree =="
+# The pin is external, so the consumed tree cannot contain the revision of the manifest that
+# records it. What is checked instead: the pinned tree carries a manifest, and its six module
+# pins are exactly the pins of the reviewed manifest in this checkout.
+manifest_check=$(PYTHONIOENCODING=utf-8 "$python_bin" - "$MANIFEST" "$BUNDLE/repos/SmartCorePlatform" "$PLATFORM_PIN" <<'PY'
+import hashlib,json,os,sys
+reviewed_path,bundle,platform_pin=sys.argv[1],sys.argv[2],sys.argv[3]
+rel=os.path.join('docs','mvp','araz-v1','revision-set','CONSUMABLE_REVISION_SET_2026-12-08.json')
+fetched=os.path.join(bundle,rel)
+
+def normalised_hash(path):
+    with open(path,'rb') as f:
+        return hashlib.sha256(f.read().replace(b'\r\n',b'\n')).hexdigest()
+
+print(f"reviewed manifest sha256: {normalised_hash(reviewed_path)}")
+if not os.path.exists(fetched):
+    print('FAIL the pinned Platform tree does not carry the consumable manifest')
+    sys.exit(1)
+print(f"manifest in the pinned tree sha256: {normalised_hash(fetched)}")
+
+reviewed=json.load(open(reviewed_path,encoding='utf-8'))
+carried=json.load(open(fetched,encoding='utf-8'))
+reviewed_pins={r['repository']:r.get('commit') for r in reviewed['revisions'] if r['repository']!='SmartCorePlatform'}
+carried_pins={r['repository']:r.get('commit') for r in carried['revisions'] if r['repository']!='SmartCorePlatform'}
+ok=True
+for repository in sorted(reviewed_pins):
+    expected=reviewed_pins[repository]
+    actual=carried_pins.get(repository)
+    match=expected==actual
+    ok=ok and match
+    print(f"{repository}\treviewed={expected}\tcarried={actual}\t{'MATCH' if match else 'MISMATCH'}")
+print(f"platform\treviewed={platform_pin}\tcarried={carried_pins.get('SmartCorePlatform','(absent)')}\toutside the tree by design")
+print('MANIFEST_PINS_MATCH' if ok else 'MANIFEST_PINS_MISMATCH')
+sys.exit(0 if ok else 1)
+PY
+) || fail=1
+printf '%s\n' "$manifest_check"
+grep -q MANIFEST_PINS_MATCH <<<"$manifest_check" || fail=1
 
 echo "== per-repository HEAD verification =="
 "$python_bin" - "$MANIFEST" "$BUNDLE" "$PLATFORM_HEAD" <<'PY' | tee "$BUNDLE/head-verification.txt"

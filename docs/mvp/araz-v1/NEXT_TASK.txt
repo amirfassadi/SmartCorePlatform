@@ -1,5 +1,5 @@
 گام بعدی آراز — پذیرش D02/B3 روی Linux
-تاریخ به‌روزرسانی: 2026-12-08 (Asia/Tehran)
+تاریخ به‌روزرسانی: 2026-12-08 (Asia/Tehran، دور سوم)
 گزارش اصلی (کپی تاریخی، بدون ویرایش محتوا): evidence/ARAZ_SHARED_PLATFORM_FIRST_RELEASE_2026-12-05.md
 نسخهٔ مصرفی: revision-set/CONSUMABLE_REVISION_SET_2026-12-08.json (baseline تاریخی در REVISION_SET_2026-12-08.json می‌ماند و قابل مصرف نیست)
 ایندکس شواهد: evidence/README.md
@@ -12,27 +12,31 @@
 
 رویدادهای 2026-12-08 (دور دوم)
 1. بازتولید هفت‌مخزنی از remote — انجام و اثبات شد
-   - `arazgoldgalery` تا این دور فقط محلی بود و fetch آن با `upload-pack: not our ref` شکست می‌خورد؛ با push معمولی در `review/2026-12-08-d01` منتشر شد (SHA `d1a28052723ea6e9430aec1d9fad018adf1249a4`).
-   - `tools/verification/reproduce.sh` هفت مخزن را فقط از remote در چیدمان `<bundle>/repos/<repository>` fetch می‌کند، HEAD هر هفت را با manifest تطبیق می‌دهد و یکسانی sha256 همین فایل manifest را با نسخهٔ داخل کامیت بررسی می‌کند. نتیجه: `REPRODUCTION PASSED` و `ALL_HEADS_MATCH`.
-   - نسخهٔ مصرفی دیگر به `Growth@bee4f4f` (SyntaxError) و `Identity@c0ecf82` (بدون migration 010) اشاره نمی‌کند.
+   - `arazgoldgalery` تا آن دور فقط محلی بود و fetch آن با `upload-pack: not our ref` شکست می‌خورد؛ با push معمولی در `review/2026-12-08-d01` منتشر شد (SHA `d1a28052723ea6e9430aec1d9fad018adf1249a4`).
+   - `tools/verification/reproduce.sh` هفت مخزن را فقط از remote در چیدمان `<bundle>/repos/<repository>` fetch می‌کند. نتیجه: `REPRODUCTION PASSED` و `ALL_HEADS_MATCH`.
+   - آن اجرا Platform را در `d31dff07d06f2d85eb2c5537b8d46b49336a7cd1` گرفت، نه در نوک اسناد `a96212c`؛ یعنی شاهد بازتولید به کامیت اسناد همان دور اشاره نمی‌کرد.
 2. مهاجرت و readiness هویت — با runner واقعی پذیرفته شد
-   - `tools/verification/identity-acceptance.sh` کلاستر ایزولهٔ خودش را می‌سازد و مسیر رسمی `--migrate` هر دو برنامه و سپس `BffStore.Migrate`/`EnsureRuntimeReady` را اجرا می‌کند.
-   - دیتابیس تازه: نسخه‌های BFF `{1..7,10}` و اجرای دوبارهٔ migrate بدون خطا (idempotence واقعی runner).
-   - ارتقا از lineage نسخهٔ ۷ همین شاخه: `{1..7}` → `{1..7,10}`.
-   - ارتقا از lineage پیش‌نمایش (`007_protected_preview_runtime` + 008 + 009): `{1..9}` → `{1..9,10}`.
-   - SQL010 در artifact واقعی build موجود است؛ runtime login مالک نیست، superuser/createdb/createrole/bypassrls ندارد و INSERT/UPDATE/DELETE/TRUNCATE روی `preview_reviewers`، `preview_reviewer_audit` و `schema_versions` با 42501 رد می‌شود و SELECT می‌ماند (۲۷ بررسی برای هر سه دیتابیس).
-   - harness کامل Identity/BFF روی دیتابیس آزمون یک‌بارمصرف: ۴۳۴ PASS، بدون خطا.
+   - دیتابیس تازه: `bff_schema_versions` = `{1..7,10}` و اجرای دوبارهٔ migrate بدون خطا.
+   - ارتقا از lineage نسخهٔ ۷ همین شاخه: `{1..7}` → `{1..7,10}`؛ از lineage پیش‌نمایش: `{1..9}` → `{1..9,10}`.
+   - runtime login مالک نیست و INSERT/UPDATE/DELETE/TRUNCATE روی `preview_reviewers`، `preview_reviewer_audit` و `schema_versions` با 42501 رد می‌شود و SELECT می‌ماند (۲۷ بررسی برای هر سه دیتابیس).
+   - harness کامل Identity/BFF: خط summary خود suite می‌گوید `RESULT: 323 checks passed`؛ شمار ۴۳۴ فقط تعداد خطوط `PASS:` است (برخی سناریوها برای چند پنجره تکرار شده‌اند) و تعداد آزمون مستقل نیست.
 3. مسیر Linux در P01 — آماده شد، اجرا نشد
-   - نام فایل‌های اجرایی، کشف PostgreSQL/OpenSSL/dotnet/Python/browser و محیط فرایندهای فرزند به‌صورت platform-aware شد؛ guard سوکت اپراتوری Identity (Linux-only) دست‌نخورده است.
-   - regression ویندوز از همان bundle بازتولیدشده: `doctor` موفق (Node 24.20.0، PostgreSQL 18.6، SDK 10.0.100) و `db-init` کامل موفق (initdb، pg_ctl، pg_isready، ساخت نقش‌ها و دیتابیس‌های آزمون) و `db-stop` موفق.
+   - نام فایل‌های اجرایی، کشف PostgreSQL/OpenSSL/dotnet/Python/browser و محیط فرایندهای فرزند platform-aware شد؛ guard سوکت اپراتوری Identity (Linux-only) دست‌نخورده است.
+   - regression ویندوز فقط `doctor`، `db-init` و `db-stop` بود؛ این **پذیرش کامل BFF نیست** و چنین ثبت هم نشده است.
 4. مانع واقعی B3 روی GitHub Actions
-   - workflow موقت `.github/workflows/p01-b3-linux.yml` در همین شاخه ساخته و اجرا شد: run `48086422532` روی `ca36ed9` با نتیجهٔ **failure** و پیام `SMARTCORE_REPOS_TOKEN is not configured`.
-   - علت دقیق: `SmartCoreBusiness`، `SmartCoreBusinessCapability` و `SmartCoreInventory` خصوصی‌اند و `GITHUB_TOKEN` پیش‌فرض فقط به مخزن جاری دسترسی دارد؛ P01 برای B3 هم آن‌ها را restore و دیتابیس‌هایشان را provision می‌کند.
-   - رفع: یک fine-grained token فقط-خواندنی روی همان سه مخزن به‌عنوان secret با نام `SMARTCORE_REPOS_TOKEN` در SmartCorePlatform ثبت شود، سپس همان workflow با `workflow_dispatch` اجرا شود.
+   - run `48086422532` روی `ca36ed9` و run `48087767908` روی `a96212c` هر دو failure و در گام توکن متوقف شدند؛ هیچ آزمونی اجرا نشد.
+
+رویدادهای 2026-12-08 (دور سوم) — CI اصلاح شد، اجرای Linux هنوز انجام نشده
+- شاخهٔ اصلاحی `review/2026-12-08-d01-r3` از `a96212c` ساخته شد؛ هیچ checkout قدیمی بازنویسی نشد.
+- `PLATFORM_SHA` در workflow یک SHA کامل بیرونی است (`a96212ca…`)، نه نوک شاخه؛ `reproduce.sh` هم Platform را با همان SHA کامل از remote می‌گیرد. خودارجاعی SHA لازم نیست و `branch-tip` حذف شد.
+- ترتیب واقعی از روی کد: `doctor` → `npm ci` در `repos/SmartCoreBusiness` → `db-init` → `test-bff-recovery`. دلیل: `db-init` → `provisionDatabases()` → `repos/SmartCoreBusiness/scripts/provisionLocalPostgres.js` که `pg` را import می‌کند. `prepare` پیش از `db-init` اجرا نمی‌شود چون خودش دیتابیس آماده می‌خواهد.
+- کلید ASCII گوگل با `gpg --dearmor` به keyring دودویی تبدیل می‌شود (نوشتن متن armored در فایل `.gpg` معتبر نیست)؛ مرورگر با کشف خودکار P01 از `/usr/bin/google-chrome` استفاده می‌کند.
+- توکن فقط برای سه مخزن خصوصی به کار می‌رود؛ چهار مخزن عمومی با توکن پیش‌فرض/بی‌توکن fetch می‌شوند. credential از طریق `http.extraheader` هر فرمان عبور می‌کند، در URL یا config باقی نمی‌ماند و با اجرای موقت runner پاک می‌شود.
+- `identity-acceptance.sh` دیگر `set -x` ندارد؛ `tools/verification/redact-log.sh` نسخهٔ قابل‌اشتراک می‌سازد و `redact-log-selftest.sh` با داده مصنوعی اثبات می‌کند رمز و connection string بیرون نمی‌زند.
+- اعتبارسنجی محلی واقعی: بازتولید هفت‌مخزنی با پین جدید exit 0 (`MANIFEST_PINS_MATCH`، `ALL_HEADS_MATCH`)؛ همهٔ بلوک‌های `run` در YAML با `bash -n` سالم؛ شبیه‌سازی fetch چهار مخزن عمومی بدون هیچ secret موفق و مخزن خصوصی بدون توکن ناموفق با پیام روشن؛ در config هیچ مخزنی credential نماند.
 
 گام اجرایی بعد (باز)
-پس از ثبت secret بالا: `workflow_dispatch` روی `review/2026-12-08-d01-r2` و بررسی artifact `p01-b3-logs`. روی ماشین Linux محلی با PostgreSQL 18، SDK 10.0.100، Node 24 و Chromium، همان مسیر با
-`node ./repos/SmartCorePlatform/tools/p01/p01.mjs db-init` و سپس `node ./repos/SmartCorePlatform/tools/p01/p01.mjs test-bff-recovery` اجرا می‌شود.
-Identity عمداً socket اپراتوری را روی Windows فعال نمی‌کند؛ guard را حذف یا دور نزن. تا اجرای موفق واقعی، B3 را done علامت نزنید.
+مالک باید یک fine-grained token با `Contents: read` روی `SmartCoreBusiness`، `SmartCoreBusinessCapability` و `SmartCoreInventory` بسازد و آن را در Actions secrets مخزن SmartCorePlatform با نام `SMARTCORE_REPOS_TOKEN` ثبت کند؛ مقدار token نباید در چت یا فایل پروژه نوشته شود. پس از آن، شاخهٔ `review/2026-12-08-d01-r3` منتشر و همان workflow اجرا می‌شود (trigger روی push همان شاخه، یا `workflow_dispatch` اگر روی default branch دیده شود). artifact `p01-b3-logs-<run_id>` فقط پس از موفقیت سناریوهای مثبت و منفی واقعی روی Linux، B3 را می‌بندد.
+تا آن زمان B3 باز است؛ نبود secret با اجرای مکرر CI جایگزین نمی‌شود. Identity عمداً socket اپراتوری را روی Windows فعال نمی‌کند؛ guard را حذف یا دور نزن.
 
 تغییرات فقط در شاخه‌های بازبینی محلی/ریموت هستند؛ original worktrees، شاخه‌های d01 و staged deletion قبلی `SmartCoreIOT` دست‌نخورده ماندند. DB و سرویس Development، VPS، DNS، deploy و SMS واقعی تغییر نکردند.

@@ -69,6 +69,27 @@ user; they are never printed or checked into the repository. Development and
 test use separate persistent databases. P01 also provisions a dedicated
 `smartcore_faghih_bff_dev` database for Faghih's BFF session store.
 
+### Order of the commands from a fresh checkout
+
+`db-init` is not self-contained on a fresh checkout. It provisions the module roles and
+databases through `repos/SmartCoreBusiness/scripts/provisionLocalPostgres.js`, which imports
+`pg`; with no `node_modules` in that repository the first database consumer fails with
+`ERR_MODULE_NOT_FOUND`. Install the locked Business dependencies first, from the Business
+repository itself, and only then initialize:
+
+```bash
+(cd repos/SmartCoreBusiness && npm ci --no-audit --no-fund)
+node ./repos/SmartCorePlatform/tools/p01/p01.mjs doctor
+node ./repos/SmartCorePlatform/tools/p01/p01.mjs db-init
+node ./repos/SmartCorePlatform/tools/p01/p01.mjs test-bff-recovery   # Linux only
+```
+
+`prepare` is not a substitute for that bootstrap: it provisions the same databases and
+therefore already requires `db-init`. `test-bff-recovery` installs its own npm/.NET/Python
+dependencies (Business, BusinessCapability, Inventory, the Identity browser applications and
+Playwright Chromium) and builds them before the journey starts, so the sequence above only
+adds the single install that has to happen before the first database consumer.
+
 ```powershell
 node .\repos\SmartCorePlatform\tools\p01\p01.mjs db-init
 node .\repos\SmartCorePlatform\tools\p01\p01.mjs prepare
