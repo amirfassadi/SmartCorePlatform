@@ -1,0 +1,47 @@
+گزارش اجرای P01 — راه‌اندازی محلی و PostgreSQL چندکسب‌وکاری
+ثبت: 2026-11-30
+Workspace: E:\miranco.project\SmartCorePlatform
+
+وضعیت
+- زیرساخت و آزمون‌های قابل اجرا برای بخش‌های اثبات‌شده آماده است؛ P01 همچنان in_progress/partial می‌ماند و بسته‌شده اعلام نمی‌شود.
+- D01 هنوز ناقص است. این کار هیچ‌یک از وابستگی‌های D01 را تکمیل نمی‌کند.
+- P02 و I01 همچنان partial هستند. اجرای محلی و health check، اتصال کامل نشست/هویت/مجوز یا تکمیل آن دو تسک نیست.
+- BACKLOG فقط برای ثبت شواهد به‌روز شد؛ هیچ وضعیت کلی P01/D01/P02/I01 بسته نشد. هیچ commit، push یا انتشار انجام نشد.
+
+تغییرات
+- Platform: ابزار محلی `repos/SmartCorePlatform/tools/p01/p01.mjs` و راهنمای شروع/نمونه تنظیمات در `tools/p01/` اضافه شد. ابزار فقط loopback را bind می‌کند، تنظیمات و credential محلی را بیرون از ریپو نگه می‌دارد، دیتابیس‌های توسعه/آزمون جدا می‌سازد و دستورهای doctor، prepare، test، restart/persistence، start/status/stop ارائه می‌دهد.
+- SmartCoreBusiness: migration موجود با ledger نسخه/checksum، اجرای تراکنشی و قفل هم‌زمانی تکرارپذیر شد. نقش migrator از runtime جدا است؛ runtime مالک جدول، superuser، BYPASSRLS، CREATEROLE یا CREATEDB نیست. RLS و context تراکنشی به `businessId` و `personId` متکی‌اند؛ `organizationId` جایگزین businessId نیست.
+- SmartCoreBusiness: تست integration واقعی PostgreSQL برای دو کسب‌وکار/مالک، مشتری مشترک، عضویت لغوشده، context مفقود/نادرست، محدودیت runtime و پاک‌سازی context در connection pool پس از موفقیت/خطا/rollback اضافه شد. probe پایایی، دادهٔ مشخص موجود را پیش و پس از restart بررسی می‌کند.
+- SmartCoreIdentity: همان migration و مسیرهای موجود Development/Testing استفاده شدند؛ هویت یا نشست موازی ساخته نشد و release gateها تغییر نکردند. هیچ تغییر Identity برای دور زدن محدودیت‌های انتشار انجام نشد.
+- ابزار تست P01، مسیر SDK انتخاب‌شده از `SmartCoreIdentity/global.json` را به PATH فرایند تست می‌افزاید تا فرایندهای فرزند تست Identity همان `dotnet` را پیدا کنند.
+- تغییرات محلی پیشین در سه ریپو حفظ شد؛ فایل‌های نامرتبط بازنویسی یا پاک نشدند.
+
+محیط و نسخه‌ها
+- Node.js 24.20.0.
+- PostgreSQL server/client 18.6.
+- .NET SDK 10.0.404؛ مطابق `repos/SmartCoreIdentity/global.json` (نسخه پایه 10.0.100 با latestFeature roll-forward).
+- Docker در دسترس نبود؛ به‌جای آن کلاستر مستقل P01 در `%LOCALAPPDATA%\SmartCorePlatform\P01` و فقط روی `127.0.0.1:55432` اجرا شد. سرویس PostgreSQL موجود ویندوز تغییر داده نشد.
+- دیتابیس‌های Business و Identity برای توسعه و آزمون جدا هستند؛ اجرای مجدد/راه‌اندازی مجدد دیتابیس توسعه را پاک نمی‌کند. رمزها/کلیدها به فایل محلی با ACL محدود به کاربر ذخیره شدند و در خروجی یا گزارش ثبت نشدند.
+- `initdb` در locale پیش‌فرض سیستم هشدار نبودن text-search configuration مناسب داد؛ ساخت کلاستر کامل شد و این هشدار در گزارش ثبت می‌شود. برای رفع آن کلاستر موجود دوباره‌سازی نشد.
+
+فرمان‌های اجرا و شواهد
+فرمان‌ها از ریشه workspace اجرا می‌شوند:
+- `node .\repos\SmartCorePlatform\tools\p01\p01.mjs doctor` — موفق؛ نسخه‌های بالا را تشخیص داد.
+- `node .\repos\SmartCorePlatform\tools\p01\p01.mjs prepare` — موفق؛ restore/build موجود Identity، migration مسیر موجود Identity و migration نسخه‌دار Business.
+- `node .\repos\SmartCorePlatform\tools\p01\p01.mjs test` — اجرای نهایی موفق: Business unit و PostgreSQL integration زنده بدون شکست/skip؛ آزمون Identity نیز 303 بررسی موفق داشت.
+- `node .\repos\SmartCorePlatform\tools\p01\p01.mjs verify-persistence` — موفق؛ migration تکراری «Already applied» بود، probe پایگاه توسعه پیش از restart ثبت و پس از stop/start کلاستر همان داده تأیید شد.
+- `node .\repos\SmartCorePlatform\tools\p01\p01.mjs start` و سپس `node .\repos\SmartCorePlatform\tools\p01\p01.mjs status` — Identity live/ready با HTTP 200 و Business ready با HTTP 204. بررسی نهایی پس از restart نیز هر دو host را سالم گزارش کرد.
+- خروجی‌های نهایی در `test-results/p01-doctor-final.txt`، `p01-verify-persistence-final.txt`، `p01-status-final.txt` و `p01-live-test-runs-final.txt` نگهداری شده‌اند. اجرای اولیه ناموفق Identity در `p01-live-test-runs.txt` حفظ شده است؛ شکست پنهان نشده است.
+
+نتایج آزمون نهایی
+- Business unit: 25 پاس، 0 شکست، 0 skip.
+- Business live PostgreSQL/RLS: 2 پاس، 0 شکست، 0 skip. سناریوها شامل دو مالک/فروشگاه، مشتری مشترک، عضویت لغوشده، context نامعتبر/مفقود، نقش محدود runtime و عدم نشت context پس از success/error/rollback هستند.
+- SmartCoreIdentity PostgreSQL Development/Testing: 303 بررسی پاس، 0 شکست. اجرای نخست به‌علت نبود مسیر SDK در PATH برای فرایند فرزند تست شکست خورد؛ پس از اصلاح محیط اجرای P01، همان suite کامل با 303 بررسی پاس شد. خروجی هر دو اجرا موجود است.
+- تکرار migration و حفظ دادهٔ probe پس از restart کلاستر تأیید شد.
+- سلامت واقعی سرویس‌ها پس از راه‌اندازی: Identity `/health/live` و `/health/ready` با 200؛ Business `/health/ready` با 204.
+
+موارد باز و حدود نتیجه
+- D01 ناقص است: مبنای نسخهٔ فرانت‌اند، اثبات سازگاری revision set و workflow امن/auditable ایجاد مالک اولیه هنوز وجود ندارد. پس P01 بسته نیست.
+- P02 هنوز استفادهٔ سرتاسری از context احرازشده برای عملیات حساس نیست؛ RLS زیرساخت تقویتی است و مجوز برنامه/نشست را جایگزین نمی‌کند.
+- I01 هنوز اتصال کامل جریان ورود/نشست وب به Identity نیست. health check صرفاً اجرای host موجود را ثابت می‌کند؛ ثبت‌نام، ورود مرورگر، پیامک واقعی، BFF session integration یا مجوزدهی کامل اثبات نشده‌اند.
+- نه پیاده‌سازی فرانت‌اند انجام شد، نه release gate Identity دور زده شد. هیچ دیتابیس توسعه‌ای پاک نشد.

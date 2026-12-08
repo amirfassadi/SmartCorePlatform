@@ -1,16 +1,26 @@
 گام بعدی آراز — پذیرش D02/B3 روی Linux
-تاریخ به‌روزرسانی: 2026-12-07 (Asia/Tehran)
-گزارش اصلی: ../../../../../../copilot-reports/ARAZ_SHARED_PLATFORM_FIRST_RELEASE_2026-12-05.md
-Manifest نسخه‌ها: ../../../../../../copilot-reports/ARAZ_D01_REVISION_SET_2026-12-07.json
+تاریخ به‌روزرسانی: 2026-12-08 (Asia/Tehran)
+گزارش اصلی (کپی تاریخی، بدون ویرایش محتوا): evidence/ARAZ_SHARED_PLATFORM_FIRST_RELEASE_2026-12-05.md
+Manifest نسخه‌ها: revision-set/REVISION_SET_2026-12-08.json
+ایندکس شواهد: evidence/README.md
 
-وضعیت پذیرفته‌شده
-- D01، D03 و P06: done؛ هفت revision محلی مستقل با SHA کامل ثبت شدند و P01، قرارداد مشترک و مسیر واقعی آراز از checkoutهای همان نسخه‌ها آزموده شدند.
-- K01: معیارهای canonical، ثبات واحد/عیار، runtime rejection و عدم انتقال موجودی/ownership پذیرفته‌اند؛ status همچنان in_progress/partial فقط به‌دلیل B01 و dependencyهای I01/P02/P03 است.
-- K02: قطعه/LOT و مبنای صریح TOTAL_AMOUNT/UNIT_PRICE با Chromium/PostgreSQL پذیرفته‌اند؛ status فقط منتظر K01 است.
-- R01: manual BUY/SELL preview/publish/current/history در Chromium/PostgreSQL پذیرفته است؛ status منتظر K01 و P03 است.
-- P03 روی 6/8 = 75% می‌ماند؛ payment/delivery و P01 استقرار مشترک بازند. این درصد، درصد کل MVP نیست.
+وضعیت پذیرفته‌شده (بدون تغییر نسبت به ۱۴۰۵/۰۹/۱۶)
+- D01، D03 و P06: done؛ هفت revision محلی مستقل با SHA کامل در manifest همین پوشه ثبت شده‌اند.
+- K01/K02/R01: پذیرش‌های قبلی روی ماژول مالک معتبر می‌مانند.
+- P03 روی 6/8 = 75% می‌ماند؛ این درصد، درصد کل MVP یا آمادگی انتشار نیست.
 
-گام اجرایی بعد
-روی Linux با revision manifest‌شده، P01 ایزوله و دادهٔ آزمون مجزا، B3 بازیابی Identity را از مسیر واقعی HTTP/Chromium اجرا کن: `node ./tools/p01/p01.mjs test-bff-recovery`. Identity عمداً socket اپراتوری را روی Windows فعال نمی‌کند؛ guard را حذف یا دور نزن. ثبت‌نام/بازیابی واقعی و ارسال SMS خارج از این پذیرش باقی بمانند.
+رویدادهای همین دور (2026-12-08)
+- Growth اصلاح شد: تکرار `competingInvitationId` در tests/postgresReferral.integration.test.js رفع شد و پرس‌وجوی شواهد در تراکنش محدوده‌دار RLS اجرا می‌شود (پرس‌وجوی بدون scope صفر ردیف برمی‌گرداند). اجرای واقعی روی PostgreSQL 18.6 ایزوله با نقش runtime محدود: npm test → 10/10 پاس، 0 fail، 0 skip.
+  شاخه بازبینی: review/2026-12-08-growth، SHA: 9e26f95c6c4038424b038c71b9d3d65e9f6c7146 (پوش‌شده و با ls-remote تطبیق داده شد).
+- یازده سند محصول untracked، بسته شواهد ارجاع‌شده و manifest هفت‌مخزنی در همین پوشه نسخه‌دار شدند؛ لینک‌های اسناد از مسیر بیرون‌ریپو (`copilot-reports/`) به `evidence/` اصلاح شد.
 
-تغییرات کاندید فقط در شاخه‌های محلی و manifest‌شده‌اند؛ original worktrees و staged deletion قبلی `SmartCoreIOT` دست‌نخورده ماندند. اجرای تازه از P01 DB ایزوله روی پورت 55461 استفاده کرد و پس از آزمون با `db-stop` خاموش و با `pg_ctl status` تأیید شد. Development دست‌نخورده ماند، SMS ارسال نشد، و push/merge/remote CI/deploy/VPS/DNS انجام نشد.
+گام اجرایی بعد (باز)
+روی Linux با revision manifest‌شده، P01 ایزوله و دادهٔ آزمون مجزا، B3 بازیابی Identity را از مسیر واقعی HTTP/Chromium اجرا کن:
+`node ./tools/p01/p01.mjs test-bff-recovery`
+Identity عمداً socket اپراتوری را روی Windows فعال نمی‌کند؛ guard را حذف یا دور نزن.
+
+مانع محیطی ثبت‌شده در 2026-12-08
+- میزبان فعلی Windows است؛ WSL نصب نیست (`wsl.exe -l -v` → "The Windows Subsystem for Linux is not installed") و Docker در دسترس نیست. بنابراین هیچ محیط Linux برای B3 وجود نداشت و این مرحله عمداً done علامت نخورد.
+- P01 هنوز نام فایل اجرایی Windows را ثابت دارد: `pg_ctl.exe`/`pg_isready.exe`/`initdb.exe` و `Scripts/python.exe` در tools/p01/p01.mjs. تا رفع این وابستگی یا اثبات مسیر معتبر Linux، اجرای کورکورانه دستور Linux خطا می‌دهد.
+
+تغییرات فقط در شاخه‌های بازبینی محلی/ریموت هستند؛ original worktrees، شاخه‌های d01 و staged deletion قبلی `SmartCoreIOT` دست‌نخورده ماندند. Development DB، VPS، DNS، deploy و SMS واقعی تغییر نکردند.

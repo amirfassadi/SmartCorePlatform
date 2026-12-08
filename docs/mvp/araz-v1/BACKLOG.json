@@ -11,8 +11,8 @@
   "statusMeaning": "Task status tracks implementation/integration evidence, not scope approval. Scope and defaults are finalized in MVP_FINAL.txt; incomplete evidence or dependencies keep a task open.",
   "latestReview": {
     "date": "2026-12-07",
-    "report": "../../../../../../copilot-reports/ARAZ_SHARED_PLATFORM_FIRST_RELEASE_2026-12-05.md",
-    "scope": "The owner-confirmed K01 lifecycle rule, R01 manual BUY/SELL history and K02/D03 explicit purchase-basis slices remain accepted on their owning modules. D01 pins seven dedicated local branches to full commit IDs in ../../../../../../copilot-reports/ARAZ_D01_REVISION_SET_2026-12-07.json; compatibility checks ran from those checkouts. D01, D03 and P06 are done. K01 remains in_progress only for B01, whose I01/P02/P03 dependencies remain open; K02 depends on K01; R01 depends on K01 and P03. P03 remains 6/8 (75%): price-history is met; payment, delivery and P01 deployment gates remain open.",
+    "report": "evidence/ARAZ_SHARED_PLATFORM_FIRST_RELEASE_2026-12-05.md",
+    "scope": "The owner-confirmed K01 lifecycle rule, R01 manual BUY/SELL history and K02/D03 explicit purchase-basis slices remain accepted on their owning modules. D01 pins seven dedicated local branches to full commit IDs in evidence/ARAZ_D01_REVISION_SET_2026-12-07.json; compatibility checks ran from those checkouts. D01, D03 and P06 are done. K01 remains in_progress only for B01, whose I01/P02/P03 dependencies remain open; K02 depends on K01; R01 depends on K01 and P03. P03 remains 6/8 (75%): price-history is met; payment, delivery and P01 deployment gates remain open.",
     "coverageMethod": "For each of the original eleven tasks, count the explicit, testable acceptance clauses with current evidence and divide by the total, rounded to the nearest whole percent. B01 remains 6/6 based on canonical creation, the Identity/UI flow, retry/rollback, PostgreSQL-process restart readback, and cross-Business denial. P03 uses a separate eight-category operation breakdown; its percentage is neither part of the eleven-task table nor release readiness. Blockers and dependencies are reported separately.",
     "p03Progress": {
       "met": 6,
@@ -273,7 +273,7 @@
         "../../../../SmartCoreBusinessCapability/src/commerce/application/catalogItemService.js",
         "../../../../SmartCoreBusinessCapability/tests/catalogPricingInput.test.js",
         "../../../../SmartCoreBusinessCapability/docs/TRADING_EXACT_PRICING.md",
-        "../../../../../copilot-reports/ARAZ_SHARED_PLATFORM_FIRST_RELEASE_2026-12-05.md"
+        "evidence/ARAZ_SHARED_PLATFORM_FIRST_RELEASE_2026-12-05.md"
       ],
       "latestExecution": {
         "date": "2026-12-07",
@@ -320,12 +320,12 @@
         "../../../../SmartCoreBusiness/scripts/ownerProvisioningPersistenceProbe.js",
         "../../../../arazgoldgalery/e2e/owner-flow.mjs",
         "../../../../arazgoldgalery/public/index.html",
-        "../../../../../copilot-reports/D01_ARAZ_OWNER_SLICE.txt",
-        "../../../../../copilot-reports/test-results/araz-owner-test-bff-final-pass.txt",
-        "../../../../../copilot-reports/ARAZ_FAGHIH_PROGRESS_2026-12-02.md",
-        "../../../../../copilot-reports/ARAZ_INVITATION_ACCEPTANCE_2026-12-05.md",
+        "evidence/D01_ARAZ_OWNER_SLICE.txt",
+        "evidence/test-results/araz-owner-test-bff-final-pass.txt",
+        "evidence/ARAZ_FAGHIH_PROGRESS_2026-12-02.md",
+        "evidence/ARAZ_INVITATION_ACCEPTANCE_2026-12-05.md",
         "../../../docs/mvp/araz-v1/FOUNDATION_BASELINE.md",
-        "../../../../../../copilot-reports/ARAZ_D01_REVISION_SET_2026-12-07.json"
+        "evidence/ARAZ_D01_REVISION_SET_2026-12-07.json"
       ],
       "verification": {
         "date": "2026-12-02",
@@ -341,7 +341,7 @@
           "date": "2026-12-07",
           "result": "Seven dedicated local candidate branches are pinned by full SHA in the revision manifest. Final checkout runs passed P01 unit/PostgreSQL tests, shared-contract tests, full P01 BFF/Chromium acceptance and HTTPS ingress tests. Original dirty worktrees and the staged SmartCoreIOT deletion were preserved; no push, merge, remote CI or deployment was performed.",
           "revisionSetPinned": true,
-          "report": "../../../../../../copilot-reports/ARAZ_SHARED_PLATFORM_FIRST_RELEASE_2026-12-05.md"
+          "report": "evidence/ARAZ_SHARED_PLATFORM_FIRST_RELEASE_2026-12-05.md"
         },
         "completionNote": "Done: ownership boundaries and the Araz frontend repository are respected; seven involved repositories have dedicated local branches pinned to full commit IDs, and compatibility was tested from those checkouts. This is a local revision set, not a deployment or public-release approval."
       }
@@ -362,8 +362,8 @@
       "evidence": [
         "../../../../SmartCoreIdentity/scripts/bff-registration-checks.py",
         "../../../../SmartCoreIdentity/scripts/bff-business-checks.py",
-        "../../../../../copilot-reports/I01_P02.txt",
-        "../../../../../copilot-reports/test-results/i01-p02-bff-live-final.txt"
+        "evidence/I01_P02.txt",
+        "evidence/test-results/i01-p02-bff-live-final.txt"
       ],
       "verification": {
         "date": "2026-12-02",
@@ -397,7 +397,7 @@
         "../../../../SmartCoreBusinessCapability/src/trading/domain/exactPricing.js",
         "../../../../SmartCoreBusinessCapability/tests/exactPricing.test.js",
         "../../../../SmartCoreBusinessCapability/docs/TRADING_EXACT_PRICING.md",
-        "../../../../../copilot-reports/ARAZ_SHARED_PLATFORM_FIRST_RELEASE_2026-12-05.md"
+        "evidence/ARAZ_SHARED_PLATFORM_FIRST_RELEASE_2026-12-05.md"
       ],
       "verification": {
         "date": "2026-12-07",
@@ -477,14 +477,14 @@
         "../../../../SmartCoreBusiness/scripts/migrate.js",
         "../../../../SmartCoreBusiness/tests/postgresRls.integration.test.js",
         "../../../../SmartCoreBusiness/scripts/persistenceProbe.js",
-        "../../../../../copilot-reports/P01.txt",
-        "../../../../../copilot-reports/test-results/p01-live-test-runs-final.txt",
-        "../../../../../copilot-reports/test-results/p01-verify-persistence-final.txt",
-        "../../../../../copilot-reports/ARAZ_FAGHIH_PROGRESS_2026-12-02.md",
-        "../../../../../copilot-reports/DUAL_FRONTEND_BFF_2026-12-02.md",
+        "evidence/P01.txt",
+        "evidence/test-results/p01-live-test-runs-final.txt",
+        "evidence/test-results/p01-verify-persistence-final.txt",
+        "evidence/ARAZ_FAGHIH_PROGRESS_2026-12-02.md",
+        "evidence/DUAL_FRONTEND_BFF_2026-12-02.md",
         "../../../../SmartCoreIdentity/tools/bff_test_ports.py",
         "../../../../SmartCoreIdentity/web/identity/e2e/test-origins.mjs",
-        "../../../../../copilot-reports/DUAL_INVITATION_PROOF_2026-12-02.md"
+        "evidence/DUAL_INVITATION_PROOF_2026-12-02.md"
       ],
       "verification": {
         "date": "2026-12-02",
@@ -538,9 +538,9 @@
         "../../../../SmartCoreBusiness/src/storage/postgresBusinessRepository.js",
         "../../../../SmartCoreIdentity/scripts/bff-business-checks.py",
         "../../../docs/mvp/araz-v1/IDENTITY_BFF_BUSINESS_CONSUMER.md",
-        "../../../../../copilot-reports/I01_P02.txt",
-        "../../../../../copilot-reports/test-results/i01-p02-bff-live-final.txt",
-        "../../../../../copilot-reports/ARAZ_FAGHIH_PROGRESS_2026-12-02.md"
+        "evidence/I01_P02.txt",
+        "evidence/test-results/i01-p02-bff-live-final.txt",
+        "evidence/ARAZ_FAGHIH_PROGRESS_2026-12-02.md"
       ],
       "verification": {
         "date": "2026-12-02",
@@ -648,7 +648,7 @@
         "../../../contracts/araz-v1/README.md",
         "../../../contracts/araz-v1/operation-v1.schema.json",
         "../../../contracts/araz-v1/test/operation-v1.test.mjs",
-        "../../../../../copilot-reports/CODEX_REVIEW_D01_P06.txt"
+        "evidence/CODEX_REVIEW_D01_P06.txt"
       ],
       "verification": {
         "date": "2026-12-07",
@@ -683,9 +683,9 @@
         "../../../../SmartCoreIdentity/web/identity/e2e/account.mjs",
         "../../../../SmartCoreIdentity/web/identity/e2e/registration.mjs",
         "../../../docs/mvp/araz-v1/IDENTITY_BFF_BUSINESS_CONSUMER.md",
-        "../../../../../copilot-reports/I01_P02.txt",
-        "../../../../../copilot-reports/test-results/i01-p02-bff-live-final.txt",
-        "../../../../../copilot-reports/ARAZ_FAGHIH_PROGRESS_2026-12-02.md"
+        "evidence/I01_P02.txt",
+        "evidence/test-results/i01-p02-bff-live-final.txt",
+        "evidence/ARAZ_FAGHIH_PROGRESS_2026-12-02.md"
       ],
       "verification": {
         "date": "2026-12-02",
@@ -757,7 +757,7 @@
         "../../../../arazgoldgalery/e2e/owner-flow.mjs",
         "../../../../arazgoldgalery/public/app.js",
         "../../../../SmartCoreIdentity/scripts/bff-business-checks.py",
-        "../../../../../copilot-reports/DUAL_BUSINESS_INVITATION_2026-12-02.md"
+        "evidence/DUAL_BUSINESS_INVITATION_2026-12-02.md"
       ],
       "verification": {
         "date": "2026-12-02",
@@ -805,9 +805,9 @@
         "../../../../SmartCoreIdentity/contracts/invitation-contact-proof-v1.json",
         "../../../../SmartCoreIdentity/src/SmartCore.Identity.Api/InvitationContactProofs.cs",
         "../../../../SmartCoreIdentity/src/SmartCore.Identity.Bff.Host/BusinessReadHttp.cs",
-        "../../../../../copilot-reports/DUAL_BUSINESS_INVITATION_2026-12-02.md",
-        "../../../../../copilot-reports/DUAL_INVITATION_PROOF_2026-12-02.md",
-        "../../../../../copilot-reports/INVITATION_PROOF_IMPLEMENTATION_2026-12-02.md"
+        "evidence/DUAL_BUSINESS_INVITATION_2026-12-02.md",
+        "evidence/DUAL_INVITATION_PROOF_2026-12-02.md",
+        "evidence/INVITATION_PROOF_IMPLEMENTATION_2026-12-02.md"
       ],
       "verification": {
         "date": "2026-12-02",
@@ -860,8 +860,8 @@
         "../../../../SmartCoreBusiness/tests/internalServiceAuthentication.test.js",
         "../../../../SmartCoreBusiness/tests/postgresRls.integration.test.js",
         "../../../../arazgoldgalery/public/app.js",
-        "../../../../../copilot-reports/INVITATION_PROOF_IMPLEMENTATION_2026-12-02.md",
-        "../../../../../copilot-reports/GROWTH_PHASE1_PROGRESS_2026-12-03.md"
+        "evidence/INVITATION_PROOF_IMPLEMENTATION_2026-12-02.md",
+        "evidence/GROWTH_PHASE1_PROGRESS_2026-12-03.md"
       ],
       "verification": {
         "date": "2026-12-03",
@@ -933,7 +933,7 @@
         "../../../../arazgoldgalery/public/app.js",
         "../../../../arazgoldgalery/e2e/owner-flow.mjs",
         "../../../../SmartCoreBusiness/tests/postgresRls.integration.test.js",
-        "../../../../../copilot-reports/ARAZ_SHARED_PLATFORM_FIRST_RELEASE_2026-12-05.md"
+        "evidence/ARAZ_SHARED_PLATFORM_FIRST_RELEASE_2026-12-05.md"
       ],
       "criteriaEvidence": [
         {
@@ -1075,7 +1075,7 @@
         "../../../../SmartCoreIdentity/deploy/development/https-ingress.mjs",
         "../../../../arazgoldgalery/public/app.js",
         "../../../../arazgoldgalery/e2e/owner-flow.mjs",
-        "../../../../../copilot-reports/ARAZ_SHARED_PLATFORM_FIRST_RELEASE_2026-12-05.md"
+        "evidence/ARAZ_SHARED_PLATFORM_FIRST_RELEASE_2026-12-05.md"
       ],
       "criteriaEvidence": [
         {
@@ -1591,8 +1591,8 @@
         "../../../../arazgoldgalery/public/favicon.svg",
         "../../../../arazgoldgalery/e2e/owner-flow.mjs",
         "../../../tools/sync-design.mjs",
-        "../../../../../copilot-reports/ARAZ_FAGHIH_PROGRESS_2026-12-02.md",
-        "../../../../../copilot-reports/DUAL_FRONTEND_BFF_2026-12-02.md"
+        "evidence/ARAZ_FAGHIH_PROGRESS_2026-12-02.md",
+        "evidence/DUAL_FRONTEND_BFF_2026-12-02.md"
       ],
       "verification": {
         "date": "2026-12-02",
@@ -1636,7 +1636,7 @@
         "../../../../SmartCoreIdentity/src/SmartCore.Identity.Bff.Host/BusinessReadHttp.cs",
         "../../../../SmartCoreBusiness/src/application/businessInvitationAcceptance.js",
         "../../../../SmartCoreBusiness/src/application/businessCustomerIntroducerApproval.js",
-        "../../../../../copilot-reports/ARAZ_INVITATION_ACCEPTANCE_2026-12-05.md"
+        "evidence/ARAZ_INVITATION_ACCEPTANCE_2026-12-05.md"
       ],
       "verification": {
         "date": "2026-12-05",
@@ -1875,7 +1875,7 @@
   },
   "repositoryReview": {
     "date": "2026-12-07",
-    "report": "../../../../../../copilot-reports/ARAZ_D01_REVISION_SET_2026-12-07.json",
+    "report": "evidence/ARAZ_D01_REVISION_SET_2026-12-07.json",
     "frontendRepository": "arazgoldgalery",
     "frontendPath": "repos/arazgoldgalery",
     "frontendCheckoutVerified": true,
@@ -1885,8 +1885,8 @@
   },
   "handoffReview": {
     "date": "2026-12-07",
-    "statusReport": "../../../../../../copilot-reports/ARAZ_SHARED_PLATFORM_FIRST_RELEASE_2026-12-05.md",
-    "nextPrompt": "../../../../../copilot-reports/NEXT_PROMPT_DUAL_FRONTEND_BFF_2026-12-02.txt",
+    "statusReport": "evidence/ARAZ_SHARED_PLATFORM_FIRST_RELEASE_2026-12-05.md",
+    "nextPrompt": "evidence/NEXT_PROMPT_DUAL_FRONTEND_BFF_2026-12-02.txt",
     "nextPackage": "D02 Linux-only B3 recovery HTTP/Chromium acceptance; D01 revision set and D03/P06 status dependencies are closed. Continue I01/P02/P03 only along their remaining valid dependency gates.",
     "implementationStatusesChanged": true,
     "domainAndVpsPending": true,

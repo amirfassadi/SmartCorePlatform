@@ -1,0 +1,635 @@
+{
+  "schemaVersion": 1,
+  "task": "D01",
+  "acceptanceDate": "2026-12-07",
+  "status": "done",
+  "criteria": "5/5",
+  "revisionSetRoot": "E:/miranco.project/SmartCorePlatform/d01-revision-set/repos",
+  "mainReport": "ARAZ_SHARED_PLATFORM_FIRST_RELEASE_2026-12-05.md",
+  "host": "Windows",
+  "runtimeVersions": {
+    "node": "24.20.0",
+    "dotnetSdk": "10.0.100 (SmartCoreIdentity/global.json; local workspace SDK)",
+    "python": "3.14.7",
+    "postgresql": "18.6",
+    "openssl": "3.5.7",
+    "browserAcceptance": "Chromium"
+  },
+  "isolatedTestEnvironment": {
+    "localAppData": "E:/miranco.project/SmartCorePlatform/d01-revision-set/localappdata",
+    "postgresPort": 55461,
+    "e2ePortOffset": 21000,
+    "growthReferralE2E": true,
+    "inventoryWriteE2ESkipped": false,
+    "isolatedTestHostsUsed": true,
+    "preexistingDevelopmentDataOrServicesModified": false,
+    "realSmsSent": false
+  },
+  "revisionSet": [
+    {
+      "repository": "SmartCorePlatform",
+      "branch": "d01/2026-12-07-platform",
+      "sha": "773514240ffbdc1fa3aa8fd2af192f01afdf133c",
+      "baseSha": "423722f054c0f64ace584229f0f8038a3d22eece",
+      "localCommits": [
+        {
+          "sha": "46303365963bc965c0d5b74a67b881b23afb56a8",
+          "subject": "feat(platform): add shared Araz contracts and P01 runner"
+        },
+        {
+          "sha": "bfb2f444b1a204276a5c74b084e8634fb8c3e245",
+          "subject": "test(platform): isolate registration acceptance from Business"
+        },
+        {
+          "sha": "0dd5ab918282a565886653e8c431dd108eacc041",
+          "subject": "docs(platform): record accepted D01 revision set"
+        },
+        {
+          "sha": "2208a7621d75edeaa90a6bc348aeb6ea4a685430",
+          "subject": "docs(platform): refresh final D01 test evidence"
+        },
+        {
+          "sha": "773514240ffbdc1fa3aa8fd2af192f01afdf133c",
+          "subject": "docs(platform): record final D01 ACL acceptance"
+        }
+      ],
+      "candidateStatus": {
+        "indexFiles": 0,
+        "worktreeFiles": 0,
+        "untrackedFiles": 11,
+        "untrackedPaths": [
+          "docs/mvp/araz-v1/BUSINESS_MVP.txt",
+          "docs/mvp/araz-v1/CAPABILITY_MVP.txt",
+          "docs/mvp/araz-v1/COMMUNICATION_MVP.txt",
+          "docs/mvp/araz-v1/FINANCE_MVP.txt",
+          "docs/mvp/araz-v1/FRONTEND_MVP.txt",
+          "docs/mvp/araz-v1/IDENTITY_BFF_BUSINESS_CONSUMER.md",
+          "docs/mvp/araz-v1/IDENTITY_MVP.txt",
+          "docs/mvp/araz-v1/INDEX.txt",
+          "docs/mvp/araz-v1/INVENTORY_MVP.txt",
+          "docs/mvp/araz-v1/MVP_FINAL.txt",
+          "docs/mvp/araz-v1/PLATFORM_MVP.txt"
+        ]
+      },
+      "filesChangedFromBase": [
+        "A contracts/araz-v1/README.md",
+        "A contracts/araz-v1/business-access-v1.json",
+        "A contracts/araz-v1/examples/future-interface-operation-request.json",
+        "A contracts/araz-v1/examples/invalid-operation-request.json",
+        "A contracts/araz-v1/examples/operation-error.json",
+        "A contracts/araz-v1/examples/operation-success.json",
+        "A contracts/araz-v1/examples/web-operation-request.json",
+        "A contracts/araz-v1/openapi.yaml",
+        "A contracts/araz-v1/operation-v1.schema.json",
+        "A contracts/araz-v1/package-lock.json",
+        "A contracts/araz-v1/package.json",
+        "A contracts/araz-v1/test/operation-v1.test.mjs",
+        "A docs/mvp/araz-v1/BACKLOG.json",
+        "A docs/mvp/araz-v1/BACKLOG.txt",
+        "A docs/mvp/araz-v1/FOUNDATION_BASELINE.md",
+        "A docs/mvp/araz-v1/NEXT_TASK.txt",
+        "A tools/p01/.env.example",
+        "A tools/p01/README.md",
+        "A tools/p01/p01.mjs"
+      ]
+    },
+    {
+      "repository": "arazgoldgalery",
+      "branch": "d01/2026-12-07-araz",
+      "sha": "d1a28052723ea6e9430aec1d9fad018adf1249a4",
+      "baseSha": "dbf60dfe9fbf11f4e71ef533385cf2c289b67337",
+      "localCommits": [
+        {
+          "sha": "d1a28052723ea6e9430aec1d9fad018adf1249a4",
+          "subject": "feat(araz): add owner and commerce browser flows"
+        }
+      ],
+      "candidateStatus": {
+        "indexFiles": 0,
+        "worktreeFiles": 0,
+        "untrackedFiles": 0
+      },
+      "filesChangedFromBase": [
+        "M .env.example",
+        "M .gitignore",
+        "M README.md",
+        "A e2e/invitation-flow.mjs",
+        "A e2e/owner-flow.mjs",
+        "M package-lock.json",
+        "M package.json",
+        "A public/app.js",
+        "A public/design-manifest.json",
+        "A public/favicon.svg",
+        "A public/index.html",
+        "A public/smartcore.css",
+        "A public/styles.css"
+      ]
+    },
+    {
+      "repository": "SmartCoreIdentity",
+      "branch": "d01/2026-12-07-identity",
+      "sha": "c0ecf82dd663fb52e2f0ba761ca2515fd3ff66be",
+      "baseSha": "2ac60e4171a76e74730189b2aa5860890ecff28b",
+      "localCommits": [
+        {
+          "sha": "fc108f41884cc044fd2e074844bdd7b113768291",
+          "subject": "feat(identity): connect Araz BFF to Business Commerce and Inventory"
+        },
+        {
+          "sha": "db8b4d2233a32ab2ae5ecaa43aaf37b6dbd05213",
+          "subject": "fix(identity): include protected preview schema migrations"
+        },
+        {
+          "sha": "c0ecf82dd663fb52e2f0ba761ca2515fd3ff66be",
+          "subject": "fix(identity): preserve protected runtime table grants"
+        }
+      ],
+      "candidateStatus": {
+        "indexFiles": 0,
+        "worktreeFiles": 0,
+        "untrackedFiles": 0
+      },
+      "filesChangedFromBase": [
+        "A contracts/bff-browser-business-read.openapi.yaml",
+        "A contracts/invitation-contact-proof-v1.json",
+        "A database/012_growth_attribution_delivery.sql",
+        "A database/013_growth_platform_referrals.sql",
+        "A database/014_restricted_runtime_privileges.sql",
+        "A database/015_protected_preview_reviewers.sql",
+        "A database/016_protected_preview_runtime_restrictions.sql",
+        "M deploy/development/https-ingress.mjs",
+        "M scripts/bff-account-checks.py",
+        "M scripts/bff-account-smoke.py",
+        "A scripts/bff-business-checks.py",
+        "M scripts/bff-host-smoke.py",
+        "M scripts/bff-registration-checks.py",
+        "M src/SmartCore.Identity.Api/AccessTokens.cs",
+        "M src/SmartCore.Identity.Api/AuthenticationService.cs",
+        "M src/SmartCore.Identity.Api/Contracts.cs",
+        "M src/SmartCore.Identity.Api/Database.cs",
+        "A src/SmartCore.Identity.Api/GrowthAttributionDelivery.cs",
+        "A src/SmartCore.Identity.Api/InvitationContactProofs.cs",
+        "A src/SmartCore.Identity.Api/OwnerProvisioningReadiness.cs",
+        "M src/SmartCore.Identity.Api/Program.cs",
+        "M src/SmartCore.Identity.Api/ProvisioningWorker.cs",
+        "M src/SmartCore.Identity.Api/RegistrationService.cs",
+        "A src/SmartCore.Identity.Bff.Host/BrowserBusinessRead.cs",
+        "A src/SmartCore.Identity.Bff.Host/BrowserCommerceCatalog.cs",
+        "M src/SmartCore.Identity.Bff.Host/BrowserGuard.cs",
+        "A src/SmartCore.Identity.Bff.Host/BrowserInventoryWrite.cs",
+        "A src/SmartCore.Identity.Bff.Host/BrowserPlatformReferrals.cs",
+        "M src/SmartCore.Identity.Bff.Host/BrowserRegistration.cs",
+        "A src/SmartCore.Identity.Bff.Host/BusinessReadHttp.cs",
+        "A src/SmartCore.Identity.Bff.Host/CommerceCatalogHttp.cs",
+        "M src/SmartCore.Identity.Bff.Host/HostConfiguration.cs",
+        "M src/SmartCore.Identity.Bff.Host/IdentityAccountHttp.cs",
+        "M src/SmartCore.Identity.Bff.Host/IdentityRegistrationHttp.cs",
+        "A src/SmartCore.Identity.Bff.Host/InventoryWriteHttp.cs",
+        "M src/SmartCore.Identity.Bff.Host/Program.cs",
+        "M src/SmartCore.Identity.Bff/BffStore.cs",
+        "A src/SmartCore.Identity.Bff/bff-database/006_runtime_privileges.sql",
+        "A src/SmartCore.Identity.Bff/bff-database/007_protected_runtime_privileges.sql",
+        "M tests/SmartCore.Identity.Tests/AuthenticationAdmissionChecks.cs",
+        "M tests/SmartCore.Identity.Tests/AuthenticationChecks.cs",
+        "M tests/SmartCore.Identity.Tests/BffProcessPeer.cs",
+        "A tests/SmartCore.Identity.Tests/BffRefreshCheckFailure.cs",
+        "M tests/SmartCore.Identity.Tests/BffRefreshChecks.cs",
+        "M tests/SmartCore.Identity.Tests/BrowserAccountFixture.cs",
+        "M tests/SmartCore.Identity.Tests/BrowserRegistrationFixture.cs",
+        "M tests/SmartCore.Identity.Tests/BrowserSessionFixture.cs",
+        "M tests/SmartCore.Identity.Tests/Program.cs",
+        "M tests/ingress/https-ingress.test.mjs",
+        "A tools/bff_test_ports.py",
+        "M tools/private_stack.py",
+        "M web/identity/e2e/account.mjs",
+        "A web/identity/e2e/platform-referral.mjs",
+        "M web/identity/e2e/registration.mjs",
+        "A web/identity/e2e/test-origins.mjs"
+      ]
+    },
+    {
+      "repository": "SmartCoreBusiness",
+      "branch": "d01/2026-12-07-business",
+      "sha": "633457e0fb9e2eff4840dfddb2ffe0348d9f91ec",
+      "baseSha": "20b0005fe8999e6d8f10e4ad99663dd058c31312",
+      "localCommits": [
+        {
+          "sha": "633457e0fb9e2eff4840dfddb2ffe0348d9f91ec",
+          "subject": "feat(business): add owner, invitation, and commerce authorization flows"
+        }
+      ],
+      "candidateStatus": {
+        "indexFiles": 0,
+        "worktreeFiles": 0,
+        "untrackedFiles": 0
+      },
+      "filesChangedFromBase": [
+        "A database/008_enforce_relationship_column_privileges.sql",
+        "A database/009_customer_introducer_rejection.sql",
+        "A database/010_customer_invitation_permissions.sql",
+        "A database/011_customer_invitation_permission_audit_owner.sql",
+        "A database/012_customer_introducer_rls.sql",
+        "A database/013_customer_introducer_rejection_rls.sql",
+        "A database/014_self_service_business_creation.sql",
+        "A database/015_self_service_creation_audit.sql",
+        "A database/016_business_operation_audit.sql",
+        "M docs/BUSINESS_INVITATIONS.md",
+        "M docs/BUSINESS_VISION.md",
+        "M package.json",
+        "M scripts/ownerProvisioningPersistenceProbe.js",
+        "M scripts/provisionLocalPostgres.js",
+        "M scripts/runGrowthPostgresIntegration.js",
+        "M src/application/businessApplication.js",
+        "A src/application/businessCommerceCatalogAuthorization.js",
+        "A src/application/businessCreation.js",
+        "M src/application/businessCustomerIntroducerApproval.js",
+        "A src/application/businessInventoryAuthorization.js",
+        "M src/application/businessInvitationAcceptance.js",
+        "M src/application/businessInvitationIssuance.js",
+        "M src/domain/business.js",
+        "M src/growth/growthEventOutboxPublisher.js",
+        "A src/http/businessCapabilityConfigurationHandler.js",
+        "A src/http/businessCommerceCatalogAuthorizationHandler.js",
+        "A src/http/businessCreationHandler.js",
+        "A src/http/businessCustomerIntroducerPendingHandler.js",
+        "A src/http/businessCustomerIntroducerRejectionHandler.js",
+        "A src/http/businessCustomerInvitationPermissionHandler.js",
+        "A src/http/businessCustomerRelationshipStatusHandler.js",
+        "A src/http/businessInventoryAuthorizationHandler.js",
+        "M src/http/businessInvitationAcceptanceHandler.js",
+        "A src/http/businessInvitationRevocationHandler.js",
+        "M src/http/businessReadHandler.js",
+        "M src/http/businessReadHost.js",
+        "M src/http/internalServiceAuthentication.js",
+        "M src/identity/invitationContactProofClient.js",
+        "M src/storage/postgresBusinessInvitationRepository.js",
+        "M src/storage/postgresBusinessRepository.js",
+        "M tests/businessAccess.test.js",
+        "M tests/businessAccountFixture.js",
+        "A tests/businessCapabilityConfigurationHandler.test.js",
+        "A tests/businessCommerceCatalogAuthorization.test.js",
+        "A tests/businessCreation.test.js",
+        "M tests/businessCustomerIntroducerApproval.test.js",
+        "A tests/businessCustomerRelationshipStatusHandler.test.js",
+        "A tests/businessInventoryAuthorization.test.js",
+        "M tests/businessInvitationIssuance.test.js",
+        "A tests/growthThreeOwner.integration.test.js",
+        "M tests/internalServiceAuthentication.test.js",
+        "M tests/invitationContactProof.test.js",
+        "M tests/postgresRls.integration.test.js"
+      ]
+    },
+    {
+      "repository": "SmartCoreBusinessCapability",
+      "branch": "d01/2026-12-07-capability",
+      "sha": "c0447a6efeb641154bd7a15e274134ed2114e625",
+      "baseSha": "b9904e53f85be43b269b6ea56f4661982cec0f76",
+      "localCommits": [
+        {
+          "sha": "c75a2dc5b6531235940dea0c1abc5424c89ff09d",
+          "subject": "feat(commerce): add catalog, manual rates, and purchase references"
+        },
+        {
+          "sha": "44f21214fc718106352c421b844ca1b87ce5c916",
+          "subject": "fix(capability): include LegalServices migration runner"
+        },
+        {
+          "sha": "ec5fb5a83d2e7317bb23cb4bb432a476baed057e",
+          "subject": "test(capability): include restricted LegalServices acceptance"
+        },
+        {
+          "sha": "c0447a6efeb641154bd7a15e274134ed2114e625",
+          "subject": "feat(capability): include restricted party assertions"
+        }
+      ],
+      "candidateStatus": {
+        "indexFiles": 0,
+        "worktreeFiles": 0,
+        "untrackedFiles": 0
+      },
+      "filesChangedFromBase": [
+        "A .gitignore",
+        "M README.md",
+        "A database/001_legal_services_party_assertions.sql",
+        "A database/003_commerce_catalog_items.sql",
+        "A database/004_catalog_item_karat_label.sql",
+        "A database/005_catalog_item_supersession.sql",
+        "A database/006_manual_rate_versions.sql",
+        "A database/007_catalog_runtime_read_locks.sql",
+        "A database/008_commerce_purchase_references.sql",
+        "A database/commerce_inventory_item_references.sql",
+        "A docs/TRADING_EXACT_PRICING.md",
+        "A package-lock.json",
+        "M package.json",
+        "A scripts/assertBrowserCatalogProof.js",
+        "A scripts/migrateCommerceInventoryCatalog.js",
+        "A scripts/migrateLegalServices.js",
+        "A scripts/provisionInventoryReferenceTest.js",
+        "A scripts/provisionLocalCommercePostgres.js",
+        "A scripts/provisionLocalPostgres.js",
+        "A scripts/runCommerceCatalogPostgresIntegration.js",
+        "A src/commerce/application/businessCatalogAuthorizationClient.js",
+        "A src/commerce/application/catalogItemService.js",
+        "A src/commerce/application/catalogReferenceService.js",
+        "A src/commerce/domain/catalogItem.js",
+        "A src/commerce/domain/catalogReference.js",
+        "A src/commerce/storage/postgresCatalogItemRepository.js",
+        "A src/commerce/storage/postgresCatalogReferenceRepository.js",
+        "A src/domain/businessCapabilitySelection.js",
+        "A src/http/commerceCatalogBffAuthentication.js",
+        "A src/http/commerceCatalogItemHandler.js",
+        "A src/http/commerceInventoryReferenceHost.js",
+        "A src/legalServices/domain/partyAssertion.js",
+        "A src/legalServices/storage/postgresPartyAssertionRepository.js",
+        "A src/trading/application/manualRateService.js",
+        "A src/trading/domain/catalogPricingInput.js",
+        "A src/trading/domain/exactPricing.js",
+        "A src/trading/domain/manualRate.js",
+        "A src/trading/storage/postgresManualRateRepository.js",
+        "A tests/businessCapabilitySelection.test.js",
+        "A tests/catalogItem.test.js",
+        "A tests/catalogPricingInput.test.js",
+        "A tests/catalogReference.test.js",
+        "A tests/commerceCatalogBffAuthentication.test.js",
+        "A tests/commerceCatalogItemHandler.test.js",
+        "A tests/commerceCatalogPostgres.integration.js",
+        "A tests/exactPricing.test.js",
+        "A tests/legal-services-postgres.integration.js",
+        "A tests/manualRate.test.js",
+        "A tests/partyAssertion.test.js",
+        "A tests/postgresCatalogItemRepository.test.js",
+        "M tests/service.test.js"
+      ]
+    },
+    {
+      "repository": "SmartCoreInventory",
+      "branch": "d01/2026-12-07-inventory",
+      "sha": "9bd95adac692ff08bf825e34b1299cbabb945e8d",
+      "baseSha": "e6b2c9ade6e1235d050805cbe3f51646540d4663",
+      "localCommits": [
+        {
+          "sha": "9bd95adac692ff08bf825e34b1299cbabb945e8d",
+          "subject": "feat(inventory): add canonical item stock ledger"
+        }
+      ],
+      "candidateStatus": {
+        "indexFiles": 0,
+        "worktreeFiles": 0,
+        "untrackedFiles": 0
+      },
+      "filesChangedFromBase": [
+        "A .gitignore",
+        "M README.md",
+        "A database/001_inventory_ledger.sql",
+        "A docs/ARAZ_N01_N02.md",
+        "A package-lock.json",
+        "A package.json",
+        "A scripts/migrate.js",
+        "A scripts/provisionLocalPostgres.js",
+        "A scripts/run-postgres-integration.mjs",
+        "A src/application/inventoryService.js",
+        "A src/domain/errors.js",
+        "A src/domain/inventory.js",
+        "A src/domain/quantity.js",
+        "A src/http/inventoryHandler.js",
+        "A src/http/inventoryHost.js",
+        "A src/index.js",
+        "A src/storage/postgresInventoryRepository.js",
+        "A tests/inventoryOwnerHttpFixture.js",
+        "A tests/postgres.integration.test.js",
+        "A tests/quantity.test.js",
+        "A tests/service-http.test.js"
+      ]
+    },
+    {
+      "repository": "SmartCoreGrowth",
+      "branch": "d01/2026-12-07-growth",
+      "sha": "bee4f4f9e430ba8f1ba8d31b23092e1b858924b4",
+      "baseSha": "ae519960406d4343693a112a3513feed1877e726",
+      "localCommits": [
+        {
+          "sha": "bee4f4f9e430ba8f1ba8d31b23092e1b858924b4",
+          "subject": "feat(growth): persist platform referral attribution delivery"
+        }
+      ],
+      "candidateStatus": {
+        "indexFiles": 0,
+        "worktreeFiles": 0,
+        "untrackedFiles": 0
+      },
+      "filesChangedFromBase": [
+        "A database/003_platform_referral_capabilities.sql",
+        "M docs/INTEGRATION.md",
+        "M docs/ROADMAP.md",
+        "A scripts/assertPlatformReferralAttribution.js",
+        "A scripts/provisionLocalPostgres.js",
+        "A scripts/setPlatformReferralExpiry.js",
+        "M src/application/referralAttributionService.js",
+        "M src/http/growthEventHost.js",
+        "A src/http/platformReferralHandler.js",
+        "M src/storage/postgresReferralAttributionRepository.js",
+        "A tests/platformReferralHandler.test.js",
+        "M tests/postgresReferral.integration.test.js"
+      ]
+    }
+  ],
+  "originalRepositorySnapshots": [
+    {
+      "repository": "SmartCorePlatform",
+      "branch": "codex/unified-console",
+      "head": "423722f054c0f64ace584229f0f8038a3d22eece",
+      "indexFiles": 1,
+      "worktreeFiles": 11,
+      "untrackedFiles": 67,
+      "stagedPath": "D SmartCoreIOT"
+    },
+    {
+      "repository": "arazgoldgalery",
+      "branch": "feat/araz-auth-business-shell",
+      "head": "dbf60dfe9fbf11f4e71ef533385cf2c289b67337",
+      "indexFiles": 0,
+      "worktreeFiles": 5,
+      "untrackedFiles": 29
+    },
+    {
+      "repository": "SmartCoreIdentity",
+      "branch": "codex/unified-identity-ui",
+      "head": "2ac60e4171a76e74730189b2aa5860890ecff28b",
+      "indexFiles": 0,
+      "worktreeFiles": 43,
+      "untrackedFiles": 62
+    },
+    {
+      "repository": "SmartCoreBusiness",
+      "branch": "codex/business-domain-validation",
+      "head": "20b0005fe8999e6d8f10e4ad99663dd058c31312",
+      "indexFiles": 0,
+      "worktreeFiles": 26,
+      "untrackedFiles": 29
+    },
+    {
+      "repository": "SmartCoreBusinessCapability",
+      "branch": "codex/business-capability-validation",
+      "head": "b9904e53f85be43b269b6ea56f4661982cec0f76",
+      "indexFiles": 0,
+      "worktreeFiles": 3,
+      "untrackedFiles": 191
+    },
+    {
+      "repository": "SmartCoreInventory",
+      "branch": "main",
+      "head": "e6b2c9ade6e1235d050805cbe3f51646540d4663",
+      "indexFiles": 0,
+      "worktreeFiles": 1,
+      "untrackedFiles": 21
+    },
+    {
+      "repository": "SmartCoreGrowth",
+      "branch": "main",
+      "head": "ae519960406d4343693a112a3513feed1877e726",
+      "indexFiles": 0,
+      "worktreeFiles": 6,
+      "untrackedFiles": 6
+    }
+  ],
+  "validation": [
+    {
+      "command": "node .\\tools\\p01\\p01.mjs test",
+      "checkout": "SmartCorePlatform@773514240ffbdc1fa3aa8fd2af192f01afdf133c plus SmartCoreIdentity@c0ecf82dd663fb52e2f0ba761ca2515fd3ff66be and the other pinned dependencies",
+      "result": "PASS",
+      "exitCode": 0,
+      "details": [
+        "Identity: 323 checks passed",
+        "Business unit: 66/66",
+        "Business PostgreSQL: 8/8",
+        "BusinessCapability unit: 48/48",
+        "LegalServices restricted PostgreSQL integration passed",
+        "zero failures and zero skips"
+      ]
+    },
+    {
+      "command": "node .\\tools\\p01\\p01.mjs test-bff",
+      "checkout": "SmartCorePlatform@773514240ffbdc1fa3aa8fd2af192f01afdf133c plus all six pinned dependent repositories; SmartCoreIdentity@c0ecf82dd663fb52e2f0ba761ca2515fd3ff66be",
+      "result": "PASS",
+      "exitCode": 0,
+      "details": [
+        "Inventory write E2E skip was unset; the full Inventory slice ran",
+        "B1 and B2 live HTTP and real Chromium acceptance passed",
+        "Commerce catalog, manual-rate and purchase-reference flows and Inventory HTTP/PostgreSQL checks passed",
+        "Business/Identity authorization, cross-Business isolation and PostgreSQL restart persistence passed",
+        "Growth/PostgreSQL and Araz Chromium referral acceptance passed",
+        "Development inbox only; no real SMS; zero skips"
+      ]
+    },
+    {
+      "command": "Read-only PostgreSQL ACL verification on P01 smartcore_identity_test",
+      "checkout": "SmartCoreIdentity@c0ecf82dd663fb52e2f0ba761ca2515fd3ff66be",
+      "result": "PASS",
+      "exitCode": 0,
+      "details": [
+        "BFF schema version 7 was applied",
+        "Runtime INSERT/UPDATE/DELETE privileges were false for preview_reviewers, preview_reviewer_audit and schema_versions"
+      ]
+    },
+    {
+      "command": "npm.cmd test",
+      "checkout": "SmartCorePlatform@773514240ffbdc1fa3aa8fd2af192f01afdf133c/contracts/araz-v1",
+      "result": "PASS",
+      "exitCode": 0,
+      "details": [
+        "10/10 contract tests passed",
+        "zero failures and zero skips"
+      ]
+    },
+    {
+      "command": "node --test .\\tests\\ingress\\https-ingress.test.mjs",
+      "checkout": "SmartCoreIdentity@c0ecf82dd663fb52e2f0ba761ca2515fd3ff66be",
+      "result": "PASS",
+      "exitCode": 0,
+      "details": [
+        "1/1 test passed",
+        "OpenSSL was available through a process-local PATH containing Git for Windows; no global PATH change"
+      ]
+    },
+    {
+      "command": "node --check .\\tools\\p01\\p01.mjs",
+      "checkout": "SmartCorePlatform@773514240ffbdc1fa3aa8fd2af192f01afdf133c",
+      "result": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "failuresAndCorrections": [
+    {
+      "attempt": "Initial full test-bff run",
+      "result": "FAIL",
+      "evidence": "B2 second-referrer-login returned 403 CSRF_REJECTED because unrelated Business E2E configuration leaked into the B2 process.",
+      "correction": "Commit bfb2f444b1a204276a5c74b084e8634fb8c3e245 isolates B2 from Business E2E configuration.",
+      "verification": "The final full test-bff run on Platform SHA 773514240ffbdc1fa3aa8fd2af192f01afdf133c and Identity SHA c0ecf82dd663fb52e2f0ba761ca2515fd3ff66be exited 0 with B1/B2 and Inventory enabled."
+    },
+    {
+      "attempt": "Initial standalone ingress invocation",
+      "result": "NOT RUN",
+      "evidence": "The first P01 ingress command was not a supported command; a direct test attempt then failed before assertions with spawnSync openssl ENOENT.",
+      "correction": "Used node --test and a process-local PATH containing D:\\Program Files\\Git\\usr\\bin.",
+      "verification": "The final ingress test on Identity SHA c0ecf82dd663fb52e2f0ba761ca2515fd3ff66be passed 1/1."
+    },
+    {
+      "attempt": "First post-test db-stop invocation",
+      "result": "FAIL",
+      "evidence": "The fresh shell used the workspace root rather than the candidate checkout and could not resolve tools/p01/p01.mjs.",
+      "correction": "Repeated with an explicit candidate checkout location and the isolated LOCALAPPDATA path.",
+      "verification": "P01 db-stop exited 0; pg_ctl status returned expected exit 3 and reported no server running."
+    },
+    {
+      "attempt": "First pg_ctl status configuration lookup",
+      "result": "FAIL",
+      "evidence": "The optional tools/p01/.env.local file did not exist in the candidate checkout.",
+      "correction": "Resolved only P01_POSTGRES_BIN from the private isolated P01 credentials file without printing or recording secrets.",
+      "verification": "pg_ctl status confirmed the isolated PostgreSQL cluster was stopped."
+    },
+    {
+      "attempt": "P01 test after Platform metadata refresh and before Identity ACL correction",
+      "result": "FAIL",
+      "evidence": "AuthenticationAdmissionChecks failed because BFF migration 006 had re-granted runtime DML on preview_reviewers, preview_reviewer_audit and schema_versions after Identity migration 016; a PostgreSQL ACL query confirmed the grants.",
+      "correction": "Identity commit c0ecf82 adds BFF migration 007 to re-apply the protected-table restrictions, requires BFF schema version 7 for readiness, and requires Identity migration 016 for Identity runtime readiness.",
+      "verification": "Final P01 test/test-bff passed on Platform 773514240ffbdc1fa3aa8fd2af192f01afdf133c plus Identity c0ecf82dd663fb52e2f0ba761ca2515fd3ff66be; a direct read-only query confirmed schema version 7 and false runtime DML privileges."
+    },
+    {
+      "attempt": "First P01 test after Identity ACL correction",
+      "result": "FAIL",
+      "evidence": "PasswordResetChecks failed its existing timing-distribution assertion; real initiation p90 was 344.95 ms against the 300 ms ceiling. The rest of the checks reached this phase successfully.",
+      "correction": "No code or acceptance threshold was changed; the full isolated P01 test was rerun.",
+      "verification": "The rerun and final-revision P01 test each passed 323 checks with zero skips."
+    }
+  ],
+  "cleanup": {
+    "isolatedDatabaseStopped": true,
+    "dbStopExitCode": 0,
+    "pgCtlStatus": "no server running",
+    "pgCtlStatusExitCode": 3,
+    "isolatedTestDirectoryRemoved": true,
+    "temporaryTestOutputFilesRemoved": true,
+    "preexistingDevelopmentServicesModified": false,
+    "originalWorktreesChanged": false,
+    "originalSmartCoreIotDeletionPreserved": true
+  },
+  "taskStatus": {
+    "D01": "done: 5/5; pinned revisions and integrated acceptance verified",
+    "D03": "done; its D01 dependency is satisfied",
+    "P06": "done; contract suite passed 10/10",
+    "K01": "accepted criteria remain in_progress/partial only on B01 and its I01/P02/P03 dependencies",
+    "K02": "accepted implementation remains gated by K01",
+    "R01": "accepted implementation remains gated by K01 and P03",
+    "P03": "6/8 = 75%; payment and delivery history and shared-deployment gate remain open"
+  },
+  "nextAction": "Run node ./tools/p01/p01.mjs test-bff-recovery on Linux against an isolated P01 database; do not bypass the Identity Linux-only operator-socket guard.",
+  "prohibitedOperationsNotPerformed": [
+    "push",
+    "merge",
+    "remote CI",
+    "deploy",
+    "VPS connection",
+    "DNS change",
+    "real SMS or other external message"
+  ]
+}

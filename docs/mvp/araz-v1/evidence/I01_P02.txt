@@ -1,0 +1,66 @@
+گزارش اجرای محلی D02 / I01 / بخش خواندن P02
+Workspace: E:\miranco.project\SmartCorePlatform
+دامنه: اتصال مسیر موجود SmartCoreIdentity → BFF → SmartCoreBusiness در Development/Testing
+
+نتیجه
+- پذیرش زنده نهایی با فرمان test-bff موفق شد؛ B1 و B2 در HTTP و Chromium واقعی پاس شدند.
+- I01 و P02 همچنان partial هستند. D02 نیز فقط برای مسیرهای آزموده‌شده شواهد دارد و کامل نیست.
+- D01 هنوز ناقص است؛ این تغییر و نتایجش هیچ‌یک از پیش‌نیازهای D01 را تکمیل نمی‌کند.
+- P01 بسته نیست. اجرای محلی و موفق این بسته، تکمیل P01/P02/I01 را به‌طور کلی اثبات نمی‌کند.
+- هیچ commit، push، انتشار، ارسال SMS واقعی یا تغییر در دیتابیس Development انجام نشد.
+
+تغییرات مرتبط
+- Platform: دستور test-bff در tools/p01 اجرای Release buildها و آزمون‌های زنده را هماهنگ می‌کند. build خصوصی مرورگر فقط برای harness آزمون، feature flagهای موجود حساب و ثبت‌نام را روشن می‌کند و حالت test را علامت می‌زند؛ source config و release gateهای Production تغییر نکرده‌اند.
+- SmartCoreBusiness: fixture آزمون اکنون Personهای آماده را از دیتابیس موجود Identity می‌گیرد و برای پارامترهای format در SQL نوع text را صریح می‌کند. این مورد خطای PostgreSQL با کد 42P18 را رفع کرد؛ fixture هویت یا مسیر ایجاد مالک جدید نمی‌سازد.
+- SmartCoreIdentity: فیلد organizationId در پاسخ BFF برای مشتری که مقدار ندارد حذف می‌شود؛ owner همچنان مقدار مجاز خود را می‌گیرد. fixture انقضای Identity به‌جای تغییر ستون‌های immutable، نشست آزمون را با وضعیت Expired می‌بندد.
+- آزمون‌های زنده موجود پوشش مرورگر/HTTP برای ورود و نشست، وضعیت pending، OTP تأیید تماس از inbox توسعه‌ای، خواندن Business و لغو دسترسی را اجرا می‌کنند.
+- راهنمای مصرف front-end در docs/mvp/araz-v1/IDENTITY_BFF_BUSINESS_CONSUMER.md endpointها، شکل پاسخ، credentials، cookie/CSRF، pending و خطاها را شرح می‌دهد.
+
+فرمان‌ها و خروجی
+فرمان پذیرش نهایی، اجراشده از repos\SmartCorePlatform:
+  node .\tools\p01\p01.mjs test-bff
+
+فرمان بازتولید از ریشه Workspace:
+  node .\repos\SmartCorePlatform\tools\p01\p01.mjs test-bff
+
+نسخه‌های محیط گزارش‌شده در اجرای P01: Node.js 24.20.0، PostgreSQL 18.6،
+.NET SDK 10.0.404، Python 3.14.7؛ پذیرش مرورگر با Chrome نصب‌شده اجرا شد.
+
+اعتبارسنجی syntax پیش از اجرای نهایی:
+  node --check .\tools\p01\p01.mjs
+  node --check ..\SmartCoreBusiness\tests\businessAccountFixture.js
+  node --check ..\SmartCoreIdentity\web\identity\e2e\account.mjs
+  python -m py_compile ..\SmartCoreIdentity\scripts\bff-business-checks.py ..\SmartCoreIdentity\scripts\bff-account-checks.py ..\SmartCoreIdentity\scripts\bff-registration-checks.py
+
+نتیجه اجرای نهایی:
+- command exit code: 0.
+- سه .NET Release build (Identity API، BFF Host، test fixtures): هرکدام 0 warning و 0 error.
+- Next.js production build و TypeScript: موفق.
+- npm ci و audit در وابستگی‌های آزمون: موفق، 0 vulnerability. npm به‌طور جداگانه هشدار داد install scriptهای @parcel/watcher و @swc/core در allowScripts تأیید نشده‌اند؛ build موفق ماند و سیاست مجوزدهی تغییر نکرد.
+- B1 HTTP: موفق؛ دو مالک/دو فروشگاه/مشتری مشترک، نشست مفقود/نامعتبر/منقضی، جعل role/PersonId/businessId، جداسازی مالک، projection محدود مشتری، لغو عضویت در نشست فعال، انقضای Identity، logout و رد cookie قبلی، خطای کنترل‌شده هنگام قطع Business و احراز سرویس loopback.
+- B1 Chromium: موفق؛ ورود واقعی، cookie HttpOnly، Business مجاز، رد خواندن پس از logout، CSP/SSR، زبان فارسی/انگلیسی، RTL موبایل، logout بین tabها و رد پاسخ دیررس نشست.
+- B2 HTTP: موفق؛ ثبت‌نام و OTP در inbox توسعه‌ای، رد ورود حساب pending، ورود موبایل+رمز پس از Ready، logout، درخواست‌های Origin/CSRF ناسازگار، سناریوهای resend/انقضا و کنترل پاسخ‌های خطا.
+- B2 Chromium: موفق؛ مسیر ثبت‌نام localized، pending/Ready و ورود مستقل.
+- B1/B2 اجراشده skip نداشتند؛ پیام‌های PASS هر بخش در لاگ نهایی ثبت شده‌اند.
+- پس از آزمون، P01 status سلامت PostgreSQL را روی 127.0.0.1:55432، Identity Development را با HTTP 200 و Business Development را با HTTP 204 تأیید کرد.
+
+سناریوها و محدودیت‌های آزموده‌نشده
+- OTP فقط از inbox محافظت‌شده Development/Testing خوانده شد؛ پیامک واقعی ارسال نشد و این آزمون، I02/C01 را تکمیل نمی‌کند.
+- این بسته بازیابی کامل حساب/رمز، مسیر انتشار عمومی یا release gateهای Identity را تأیید نمی‌کند. D02 و I01 به همین دلیل partial باقی می‌مانند.
+- P02 فقط مسیر خواندن Business را پوشش می‌دهد؛ سایر عملیات حساس و مجوزهای دامنه‌ای در این بسته پیاده‌سازی یا تأیید نشدند.
+- صفحهٔ مستقل برند آراز در arazgoldgalery ساخته یا آزموده نشد. آزمون Chromium مربوط به وب Identity موجود است.
+- آزمون قطع سرویس Business انجام شد؛ آزمون قطع login دیتابیس پس از مشاهدهٔ ناپایداری موقت در recovery، از اجرای نهایی حذف شد و در نتیجه ادعای بازیابی از outage دیتابیس مطرح نمی‌شود.
+- اجرای نهایی سبز است؛ تلاش‌های قبلی و خطاهای تکراری harness در فایل‌های جداگانهٔ i01-p02-bff-live-*.txt حفظ شده‌اند و با نتیجه نهایی اشتباه گرفته نشوند.
+- D01 ناقص باقی می‌ماند؛ P01، D02، P02 و I01 بسته اعلام نمی‌شوند.
+
+فایل‌های شواهد
+- test-results/i01-p02-bff-live-final.txt
+- test-results/i01-p02-p01-status.txt
+- test-results/i01-p02-bff-live-*.txt (تلاش‌های قبلی و خروجی‌های شکست/تشخیص حفظ شده‌اند)
+
+الحاقیه 2026-12-01 — رابط مستقل مالک آراز
+- وضعیت قبلی این گزارش دربارهٔ نبود رابط برند آراز، در زمان اجرای قبلی درست بود؛ پس از آن رابط مستقل در `repos/arazgoldgalery` افزوده شد. تغییرات تاریخی و شواهد B1/B2 قبلی حذف نشده‌اند.
+- پذیرش جدید با Chromium واقعی مسیر ورود مالک موبایل/رمز، نمایش فروشگاه مجاز از مسیر BFF، رد دستکاری URL/businessId/role، cookie امن، نبود token در browser storage و خروج/رد نشست قبلی را گذراند.
+- CLI عملیاتی Business روی Person آماده‌شدهٔ موجود Identity آزموده شد: ایجاد، replay بدون رکورد تکراری، رد تعارض و audit موفق/ناموفق؛ رکوردها و audit پس از restart PostgreSQL و migration تکراری ماندند. آزمون فقط در دیتابیس Business test انجام شد.
+- فرمان: از ریشه workspace `node .\repos\SmartCorePlatform\tools\p01\p01.mjs test-bff`. خروجی جدید در `test-results/araz-owner-test-bff-final-pass.txt` و شرح کامل در `D01_ARAZ_OWNER_SLICE.txt` است.
+- این الحاقیه D01 را کامل نمی‌کند: frontend هنوز commit قابل pin ندارد و سازگاری revision set کامل اثبات نشده است. P01/P02/I01 باز می‌مانند؛ SMS واقعی، انتشار، recovery کامل و provisioning مالک واقعی اجرا نشده‌اند.

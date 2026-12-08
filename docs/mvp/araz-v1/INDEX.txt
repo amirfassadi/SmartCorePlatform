@@ -1,0 +1,18 @@
+فایل‌های نهایی MVP آراز — نسخه 1.0
+
+MVP_FINAL.txt — مرجع یکپارچه دامنه، تصمیم‌ها، مالکیت و پذیرش
+BACKLOG.json — وظایف، وابستگی‌ها و معیار پذیرش قابل پردازش
+BACKLOG.txt — نمای خواندنی همان وظایف
+
+PLATFORM_MVP.txt — SmartCorePlatform
+IDENTITY_MVP.txt — SmartCoreIdentity
+BUSINESS_MVP.txt — SmartCoreBusiness
+CAPABILITY_MVP.txt — SmartCoreBusinessCapability / Trading
+INVENTORY_MVP.txt — SmartCoreInventory
+FINANCE_MVP.txt — SmartCoreFinance
+COMMUNICATION_MVP.txt — SmartCoreCommunication
+FRONTEND_MVP.txt — arazgoldgalery
+
+شروع اجرا: پایه چندکسب‌وکاری و قراردادها، سپس Identity/Business و مسیر دعوت.
+نام مخزن فرانت‌اند: https://github.com/amirfassadi/arazgoldgalery
+اسناد قدیمی review-repos تاریخی هستند؛ این پوشه مرجع جدید است.

@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "task": "D01",
+  "revisionSetDate": "2026-12-07",
+  "recordedDate": "2026-12-08",
+  "status": "local revision set, review branches only; not a release, merge or deployment approval",
+  "provenance": {
+    "source": "copilot-reports/ARAZ_D01_REVISION_SET_2026-12-07.json (now docs/mvp/araz-v1/evidence/ARAZ_D01_REVISION_SET_2026-12-07.json)",
+    "commits": "commit values are the D01 local branch heads pinned on 2026-12-07; they were re-verified with git rev-parse on 2026-12-08",
+    "branches": "review/* entries were created on 2026-12-08 as review snapshots; the d01/* branches were not rewritten"
+  },
+  "revisions": [
+    {
+      "repository": "SmartCorePlatform",
+      "role": "shared contracts, P01 runner, product documents",
+      "remote": "https://github.com/amirfassadi/SmartCorePlatform.git",
+      "branch": "d01/2026-12-07-platform",
+      "commit": "773514240ffbdc1fa3aa8fd2af192f01afdf133c",
+      "baseCommit": "423722f054c0f64ace584229f0f8038a3d22eece"
+    },
+    {
+      "repository": "arazgoldgalery",
+      "role": "Araz brand frontend shell",
+      "remote": "https://github.com/amirfassadi/arazgoldgalery.git",
+      "branch": "d01/2026-12-07-araz",
+      "commit": "d1a28052723ea6e9430aec1d9fad018adf1249a4",
+      "baseCommit": "dbf60dfe9fbf11f4e71ef533385cf2c289b67337"
+    },
+    {
+      "repository": "SmartCoreIdentity",
+      "role": "identity, person, session and BFF",
+      "remote": "https://github.com/amirfassadi/SmartCoreIdentity.git",
+      "branch": "d01/2026-12-07-identity",
+      "commit": "c0ecf82dd663fb52e2f0ba761ca2515fd3ff66be",
+      "baseCommit": "2ac60e4171a76e74730189b2aa5860890ecff28b"
+    },
+    {
+      "repository": "SmartCoreBusiness",
+      "role": "business, membership, invitations",
+      "remote": "https://github.com/amirfassadi/SmartCoreBusiness.git",
+      "branch": "d01/2026-12-07-business",
+      "commit": "633457e0fb9e2eff4840dfddb2ffe0348d9f91ec",
+      "baseCommit": "20b0005fe8999e6d8f10e4ad99663dd058c31312"
+    },
+    {
+      "repository": "SmartCoreBusinessCapability",
+      "role": "commerce catalog and trading rules",
+      "remote": "https://github.com/amirfassadi/SmartCoreBusinessCapability.git",
+      "branch": "d01/2026-12-07-capability",
+      "commit": "c0447a6efeb641154bd7a15e274134ed2114e625",
+      "baseCommit": "b9904e53f85be43b269b6ea56f4661982cec0f76"
+    },
+    {
+      "repository": "SmartCoreInventory",
+      "role": "inventory ledger and ownership",
+      "remote": "https://github.com/amirfassadi/SmartCoreInventory.git",
+      "branch": "d01/2026-12-07-inventory",
+      "commit": "9bd95adac692ff08bf825e34b1299cbabb945e8d",
+      "baseCommit": "e6b2c9ade6e1235d050805cbe3f51646540d4663"
+    },
+    {
+      "repository": "SmartCoreGrowth",
+      "role": "referral attribution and introducer evidence",
+      "remote": "https://github.com/amirfassadi/SmartCoreGrowth.git",
+      "branch": "d01/2026-12-07-growth",
+      "commit": "bee4f4f9e430ba8f1ba8d31b23092e1b858924b4",
+      "baseCommit": "ae519960406d4343693a112a3513feed1877e726"
+    }
+  ],
+  "reviewBranches": [
+    {
+      "repository": "SmartCoreBusiness",
+      "branch": "review/2026-12-08-d01",
+      "commit": "633457e0fb9e2eff4840dfddb2ffe0348d9f91ec",
+      "state": "pushed-and-verified"
+    },
+    {
+      "repository": "SmartCoreBusinessCapability",
+      "branch": "review/2026-12-08-d01",
+      "commit": "c0447a6efeb641154bd7a15e274134ed2114e625",
+      "state": "pushed-and-verified"
+    },
+    {
+      "repository": "SmartCoreInventory",
+      "branch": "review/2026-12-08-d01",
+      "commit": "9bd95adac692ff08bf825e34b1299cbabb945e8d",
+      "state": "pushed-and-verified"
+    },
+    {
+      "repository": "SmartCoreGrowth",
+      "branch": "review/2026-12-08-growth",
+      "commit": "9e26f95c6c4038424b038c71b9d3d65e9f6c7146",
+      "state": "pushed-and-verified",
+      "note": "bee4f4f plus the PostgreSQL integration fix; the earlier SyntaxError blocked every Growth test run"
+    },
+    {
+      "repository": "SmartCorePlatform",
+      "branch": "review/2026-12-08-d01-r2",
+      "commit": "see commit",
+      "state": "pushed-with-this-commit",
+      "note": "adds the eleven untracked product documents, the evidence bundle and this manifest"
+    },
+    {
+      "repository": "SmartCoreIdentity",
+      "branch": "review/2026-12-08-d01",
+      "commit": "c0ecf82dd663fb52e2f0ba761ca2515fd3ff66be",
+      "state": "local-only"
+    },
+    {
+      "repository": "arazgoldgalery",
+      "branch": "review/2026-12-08-d01",
+      "commit": "d1a28052723ea6e9430aec1d9fad018adf1249a4",
+      "state": "local-only"
+    }
+  ],
+  "consumption": {
+    "clone": "clone each repository at its review/commit pair; SmartCorePlatform is the entry point because it carries the contracts, the P01 runner and these documents",
+    "limit": "a clone of SmartCorePlatform alone does not provide the other six repositories; cross-repository links in the documents stay relative to a sibling checkout layout"
+  },
+  "notIncluded": [
+    "node_modules, build output and any real environment file",
+    "development database contents, credentials, operator secrets or SMS payloads"
+  ]
+}

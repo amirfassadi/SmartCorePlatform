@@ -5,7 +5,7 @@
 - Product authority: `MVP_FINAL.txt` version 1.0.
 - D01's reviewed local revision set is accepted; exact repository branches and
   full commit IDs are recorded in
-  [`ARAZ_D01_REVISION_SET_2026-12-07.json`](../../../../../../copilot-reports/ARAZ_D01_REVISION_SET_2026-12-07.json).
+  [`ARAZ_D01_REVISION_SET_2026-12-07.json`](evidence/ARAZ_D01_REVISION_SET_2026-12-07.json).
 - The pinned repositories are SmartCorePlatform, arazgoldgalery,
   SmartCoreIdentity, SmartCoreBusiness, SmartCoreBusinessCapability,
   SmartCoreInventory and SmartCoreGrowth. Their dedicated `d01/2026-12-07-*`
@@ -174,8 +174,8 @@ without changing the original D01 baseline or its repository HEADs:
 - B1 live HTTP/Chromium, owner persistence, and B2 live HTTP/Chromium completed
   with PASS output; P01 status independently reported PostgreSQL active,
   Identity ready HTTP 200 and Business ready HTTP 204. Full evidence is in
-  `copilot-reports/D01_ARAZ_OWNER_SLICE.txt` and
-  `copilot-reports/test-results/araz-owner-test-bff-final-pass.txt`.
+  `evidence/D01_ARAZ_OWNER_SLICE.txt` and
+  `evidence/test-results/araz-owner-test-bff-final-pass.txt`.
 
 D01 remains **incomplete**. `arazgoldgalery` has no commit and no usable local
 `origin/main`; this run made no commit. The multi-repository source revisions
@@ -224,7 +224,7 @@ PostgreSQL assertion. Therefore:
 No branch, HEAD, index or pre-existing change was reset, staged or committed by
 this review. The exact candidate file groups and proposed commit order for
 review are recorded in
-[`ARAZ_INVITATION_ACCEPTANCE_2026-12-05.md`](../../../../../copilot-reports/ARAZ_INVITATION_ACCEPTANCE_2026-12-05.md).
+[`ARAZ_INVITATION_ACCEPTANCE_2026-12-05.md`](evidence/ARAZ_INVITATION_ACCEPTANCE_2026-12-05.md).
 The suggested order is Business producer/schema first, Identity/BFF consumer
 second, Araz browser third, and Platform execution/backlog/baseline tooling last.
 Mixed-purpose files require hunk-level separation; this list is not permission
@@ -251,7 +251,7 @@ historical G10 attribution assertion failure was not reproduced and its root
 cause remains unconfirmed. The actual BusinessCapability transaction endpoint
 is still absent, real SMS was not sent, and Linux-only B3 was not bypassed.
 Detailed test outcomes and the acceptance-coverage method are in
-[`ARAZ_INVITATION_G10_FOLLOWUP_2026-12-05.md`](../../../../../copilot-reports/ARAZ_INVITATION_G10_FOLLOWUP_2026-12-05.md).
+[`ARAZ_INVITATION_G10_FOLLOWUP_2026-12-05.md`](evidence/ARAZ_INVITATION_G10_FOLLOWUP_2026-12-05.md).
 
 ## D01 — pinned local revision set acceptance (2026-12-07)
 
@@ -260,7 +260,7 @@ commit, that only dirty working trees had been tested, or that D01 remained
 open. The manifest is the source of truth for full SHAs, candidate branches,
 original repository snapshots, exact local commits, commands, results, and
 intermediate failures:
-[`ARAZ_D01_REVISION_SET_2026-12-07.json`](../../../../../../copilot-reports/ARAZ_D01_REVISION_SET_2026-12-07.json).
+[`ARAZ_D01_REVISION_SET_2026-12-07.json`](evidence/ARAZ_D01_REVISION_SET_2026-12-07.json).
 
 Seven dedicated local branches now pin SmartCorePlatform, arazgoldgalery,
 SmartCoreIdentity, SmartCoreBusiness, SmartCoreBusinessCapability,

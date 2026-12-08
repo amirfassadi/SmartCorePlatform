@@ -1,0 +1,59 @@
+پیاده‌سازی مسیر مالک و رابط آراز — گزارش تکمیلی
+تاریخ اجرا: 2026-12-01
+ریشه workspace: E:\miranco.project\SmartCorePlatform
+
+نتیجه
+- مسیر محلی «provisioning امن مالک → ورود موبایل/رمز در رابط فارسی آراز → نمایش فروشگاه مجاز از مسیر Identity → BFF → Business → خروج» با PostgreSQL آزمون و Chromium واقعی اجرا شد.
+- provisioning تکراری، تعارض مالکیت، رد Person آماده‌نشده، audit موفق/ناموفق و ماندگاری audit و رکوردها بعد از restart PostgreSQL و migration تکراری آزموده شدند.
+- این شواهد فقط همین مسیر Development/Testing را پوشش می‌دهند. D01 هنوز ناقص است، چون فرانت‌اند arazgoldgalery commit قابل pin ندارد و سازگاری revision set کامل اثبات نشده است. رفع این slice به‌معنی تکمیل dependency D01 یا بستن D01/P01/P02/I01 نیست.
+- هیچ commit، push، انتشار، پیامک واقعی، تغییر مالک واقعی یا پاک‌سازی دیتابیس Development انجام نشد. سرویس‌های محلی P01 موجود خاموش نشدند؛ درخواست خاموش‌کردن کل سیستم نیز لغو شد.
+
+مبنای ریپوها و تغییرات محلی
+- SmartCorePlatform: branch `codex/unified-console`, HEAD `ced09c3bf78d35cb259c2f74ef4243b673f366ac`.
+- SmartCoreIdentity: branch `codex/unified-identity-ui`, HEAD `dee9693985fb586c3bbc99841a10b57a41c64d7c`.
+- SmartCoreBusiness: branch `codex/business-domain-validation`, HEAD `193353848bcd427195bb71529f0cd8b0ce1a3493`.
+- arazgoldgalery: branch `main`, بدون commit؛ `origin/main` در clone محلی موجود نیست.
+- سه ریپوی دامنه/Platform تغییرات محلی قبلی و فایل‌های tracked/untracked قبلی خود را حفظ کرده‌اند. تغییرات این گزارش commit نشده‌اند؛ بنابراین HEADهای بالا مبنای نسخهٔ کد جدید نیستند.
+
+پیاده‌سازی provisioning مالک
+- مسیر مالک در SmartCoreBusiness باقی مانده است: `scripts/provisionOwner.js` از application service موجود استفاده می‌کند و مستقیماً جداول خصوصی Identity را نمی‌نویسد.
+- شرط آمادگی Person از endpoint خصوصی Identity گرفته می‌شود: Person باید Ready و فعال باشد و وضعیت credential، contact verification، Organization و رابطه مالک فعال بررسی شوند؛ داشتن PersonId به‌تنهایی کافی نیست.
+- endpoint فقط loopback و کلید اختصاصی عملیاتی Identity را می‌پذیرد. اجرای CLI محدود به Development/Testing و allowlist اپراتور فعلی ویندوز است؛ شماره موبایل، role یا PersonId مرورگر اختیار provisioning ایجاد نمی‌کند.
+- Business مالک ثبت Business، عضویت و audit است. درخواست یکسان idempotent است؛ replay رکورد تکراری نمی‌سازد. تغییر payload، شناسهٔ Business متعارض یا جایگزینی مالک با خطای مشخص رد می‌شود.
+- audit شامل اپراتور، Person، Business، زمان، request/operation ID و نتیجه است. رد Person نامعتبر نیز ثبت می‌شود و پس از restart حفظ شد. مقادیر حساس و credentialها در این گزارش نیامده‌اند.
+- probe آزمون فقط fixtureهای `smartcore_business_test` را بررسی و سپس پاک می‌کند؛ `smartcore_business_dev` دست‌نخورده باقی ماند.
+
+رابط آراز و اتصال BFF
+- رابط مستقل در `repos/arazgoldgalery/public` است؛ زبان فارسی، `dir=rtl` و layout موبایل دارد. قابلیت همین slice: ورود موبایل/رمز، بازیابی وضعیت نشست، فهرست و جزئیات فروشگاه مجاز و خروج.
+- مرورگر فقط از BFF هم‌مبدأ استفاده می‌کند. نشست از cookie موجود `__Host-smartcore-session` با `Secure`, `HttpOnly`, `SameSite=Lax`, `Path=/` و بدون `Domain` می‌آید؛ توکن یا رمز در localStorage/sessionStorage ذخیره نمی‌شود.
+- فهرست فروشگاه با `POST /bff/business/list` و جزئیات با `POST /bff/business/read` گرفته می‌شود. دستکاری URL، businessId و role مجوز ایجاد نمی‌کند؛ سرور Business را برای هر درخواست دوباره بررسی می‌کند.
+- endpointهای static آراز فقط با ArazWebRoot صریح و در Development/Testing فعال‌اند. HTTPS ingress محلی مسیر root و assetها را به BFF دارای همان web root هدایت می‌کند. test harness از پورت‌های اختصاصی BFF `5271,5272` استفاده می‌کند تا با نمونه‌های توسعهٔ در حال اجرا تداخل نکند.
+- harness پس از انقضای نشست یا logout، قبل از درخواست anonymous بعدی CSRF تازه می‌گیرد؛ این ترتیب الزامی CSRF را حفظ می‌کند و کنترل امنیتی تضعیف نشده است.
+
+فرمان‌های بازتولید
+از ریشه `E:\miranco.project\SmartCorePlatform`:
+
+```powershell
+node .\repos\SmartCorePlatform\tools\p01\p01.mjs doctor
+node .\repos\SmartCorePlatform\tools\p01\p01.mjs test-bff
+node .\repos\SmartCorePlatform\tools\p01\p01.mjs status
+```
+
+نسخه‌های همین محیط با `p01 doctor` تأیید شدند: Node.js 24.20.0، PostgreSQL 18.6 و .NET SDK 10.0.404 مطابق `SmartCoreIdentity/global.json`. Chromium پذیرش با Chrome نصب‌شده اجرا شد.
+آدرس رابط محلی پس از `p01 start`: `https://localhost:7443/`.
+خروجی اجرای کامل test-bff در `copilot-reports/test-results/araz-owner-test-bff-final-pass.txt` نگهداری شده است. آخرین اجرا B1 HTTP/Chromium، probe ماندگاری restart و migration تکراری، پاک‌سازی محدود fixture آزمون، و B2 HTTP/Chromium و outage را با پیام‌های PASS تکمیل کرد. پس از پیام B2 OUTAGE هیچ traceback یا پیام شکست آزمون ثبت نشد؛ wrapper پاورشل نشانگر نهایی exit code را چاپ نکرد، بنابراین کد خروجی کل runner در این گزارش ادعا نشده است.
+
+بررسی مستقل پس از آزمون
+- `node .\repos\SmartCorePlatform\tools\p01\p01.mjs status`: PostgreSQL محلی روی loopback فعال؛ Identity Development health=HTTP 200؛ Business Development health=HTTP 204.
+- `node --check` برای `web/identity/e2e/account.mjs` و `arazgoldgalery/e2e/owner-flow.mjs`: موفق.
+- `python -m py_compile` برای `bff-account-smoke.py` و `bff-business-checks.py`: موفق.
+- buildهای Release Identity API، BFF Host و test fixtures در لاگ test-bff با صفر warning و صفر error گزارش شدند؛ build مرورگر Identity و audit وابستگی‌های آزمون نیز موفق/صفر آسیب‌پذیری بود.
+- PASSهای آخرین خروجی: `ARAZ CHROMIUM PASS`, `BFF BUSINESS HTTP PASS`, `B1 CHROMIUM PASS`, `BFF ACCOUNT HTTP PASS`, `OWNER PROVISIONING RESTART PASS`, `B2 MOBILE HTTP PASS`, `B2 HTTP PASS`, `B2 CHROMIUM PASS`, `B2 OUTAGE PASS`.
+
+کارهای باز و محدودیت
+- D01: فرانت‌اند commit ندارد، source pin نشده و سازگاری تمام revisionهای چندریپویی اثبات نشده است؛ D01 را نبندید.
+- P01: با وجود شواهد زیرساخت و تست‌بندی، تا تکمیل dependency D01 و کل معیارهای P01 باز می‌ماند.
+- P02: شواهد این بسته مسیر خواندن Business را پوشش می‌دهد، نه همه عملیات حساس.
+- I01/D02: Development/Testing و inbox OTP آزمایشی‌اند؛ SMS واقعی، بازیابی کامل و release gateهای Identity در این کار تأیید نشده‌اند.
+- اجرای provisioning واقعی برای یک مالک واقعی یا انتشار عمومی انجام نشد. دادهٔ آزمون جای این عملیات را نمی‌گیرد.
+- سرویس‌های Development موجود در انتهای کار سالم بودند و عمداً متوقف نشدند. هیچ عملیات خاموش‌کردن سیستم انجام نشد.
