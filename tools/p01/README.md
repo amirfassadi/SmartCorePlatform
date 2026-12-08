@@ -6,9 +6,26 @@ hosts and HTTPS loopback ingress for Araz, Faghihyar, or both. It does not add a
 Person/session/Business authority, send real SMS, or bypass Identity release
 gates. Domain source and migrations stay in their owning repositories.
 
+## Supported hosts
+
+The launcher runs on Windows and on Linux. Every executable it resolves is platform-suffixed
+(`initdb`, `pg_ctl`, `pg_isready`, `psql`, `dotnet`, the Python venv interpreter, `openssl`), and the
+PostgreSQL, OpenSSL, .NET and browser candidates include the usual Linux locations. Overrides:
+
+- `P01_POSTGRES_BIN` (searched first; Linux examples: `/usr/lib/postgresql/18/bin`, `/usr/pgsql-18/bin`)
+- `SMARTCORE_DOTNET` (for example `~/.dotnet/dotnet`)
+- `P01_OPENSSL_BIN`, `PYTHON`, `SMARTCORE_BROWSER_EXECUTABLE`
+
+`test-bff-recovery` still refuses to start outside Linux: Identity's private recovery operator socket
+is a Unix socket by design, and the host guard is not removed to make a test pass.
+
+The acceptance launcher always needs all seven sibling repositories under `repos/`, including for
+`test-bff-recovery`, because it restores Business, Capability, Inventory and Growth dependencies and
+provisions their test databases before the Identity/BFF journey runs.
+
 ## Prerequisites
 
-- Windows PowerShell 5.1 or newer.
+- Windows PowerShell 5.1 or newer, or a Linux shell.
 - Node.js 24.
 - Python 3.11+ (the acceptance runner creates a private venv under the P01 local
   data directory and installs the pinned Identity development requirements).

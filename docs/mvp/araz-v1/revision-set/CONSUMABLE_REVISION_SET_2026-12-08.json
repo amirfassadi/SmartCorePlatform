@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "task": "D01",
+  "document": "consumable revision set",
+  "revisionSetDate": "2026-12-08",
+  "status": "review branches only; not a release, merge or deployment approval",
+  "baseline": {
+    "file": "REVISION_SET_2026-12-08.json",
+    "role": "historical D01 baseline recorded on 2026-12-07",
+    "consumable": false,
+    "reason": "Growth@bee4f4f fails with a SyntaxError and Identity@c0ecf82 has no version 10 runtime-privilege migration; both are superseded by the review commits below"
+  },
+  "layout": {
+    "root": "<bundle>/repos/<repository>",
+    "reason": "the P01 launcher resolves workspaceRoot from tools/p01 and then reads repos/<repository>; the seven repositories must be siblings under the same root",
+    "script": "tools/verification/reproduce.sh"
+  },
+  "revisions": [
+    {
+      "repository": "SmartCorePlatform",
+      "role": "shared contracts, P01 runner, product documents and this manifest",
+      "remote": "https://github.com/amirfassadi/SmartCorePlatform.git",
+      "reviewBranch": "review/2026-12-08-d01-r2",
+      "contentCommit": "d13bb0efca4c5f2ec76b24c3d2f1f789276b3fa5",
+      "commit": "branch-tip",
+      "baseCommit": "773514240ffbdc1fa3aa8fd2af192f01afdf133c",
+      "resolve": "git fetch origin review/2026-12-08-d01-r2; the tip must contain a byte-identical copy of this file (sha256 checked by reproduce.sh)",
+      "note": "the package commit cannot name its own SHA inside itself; the publication SHA is recorded in maintenance/review-2026-12-08-round2/README.fa.txt and checked by the reproduction script"
+    },
+    {
+      "repository": "SmartCoreIdentity",
+      "role": "identity, person, session, BFF and the version 10 runtime ACL migration",
+      "remote": "https://github.com/amirfassadi/SmartCoreIdentity.git",
+      "reviewBranch": "review/2026-12-08-identity-runtime-acl",
+      "commit": "1006943a64fcdc0127def03f23291a88d0a918e7",
+      "baseCommit": "c0ecf82dd663fb52e2f0ba761ca2515fd3ff66be",
+      "note": "adds bff-database/010_protected_runtime_privileges_enforcement.sql, readiness on version 10, and the test-only BFF migration acceptance mode"
+    },
+    {
+      "repository": "SmartCoreBusiness",
+      "role": "business, membership, invitations",
+      "remote": "https://github.com/amirfassadi/SmartCoreBusiness.git",
+      "reviewBranch": "review/2026-12-08-d01",
+      "commit": "633457e0fb9e2eff4840dfddb2ffe0348d9f91ec",
+      "baseCommit": "20b0005fe8999e6d8f10e4ad99663dd058c31312"
+    },
+    {
+      "repository": "SmartCoreBusinessCapability",
+      "role": "commerce catalog and trading rules",
+      "remote": "https://github.com/amirfassadi/SmartCoreBusinessCapability.git",
+      "reviewBranch": "review/2026-12-08-d01",
+      "commit": "c0447a6efeb641154bd7a15e274134ed2114e625",
+      "baseCommit": "b9904e53f85be43b269b6ea56f4661982cec0f76"
+    },
+    {
+      "repository": "SmartCoreInventory",
+      "role": "inventory ledger and ownership",
+      "remote": "https://github.com/amirfassadi/SmartCoreInventory.git",
+      "reviewBranch": "review/2026-12-08-d01",
+      "commit": "9bd95adac692ff08bf825e34b1299cbabb945e8d",
+      "baseCommit": "e6b2c9ade6e1235d050805cbe3f51646540d4663"
+    },
+    {
+      "repository": "SmartCoreGrowth",
+      "role": "referral attribution and introducer evidence",
+      "remote": "https://github.com/amirfassadi/SmartCoreGrowth.git",
+      "reviewBranch": "review/2026-12-08-growth",
+      "commit": "9e26f95c6c4038424b038c71b9d3d65e9f6c7146",
+      "baseCommit": "bee4f4f9e430ba8f1ba8d31b23092e1b858924b4",
+      "note": "bee4f4f plus the PostgreSQL integration fix; the earlier SyntaxError blocked every Growth test run"
+    },
+    {
+      "repository": "arazgoldgalery",
+      "role": "Araz brand frontend shell",
+      "remote": "https://github.com/amirfassadi/arazgoldgalery.git",
+      "reviewBranch": "review/2026-12-08-d01",
+      "commit": "d1a28052723ea6e9430aec1d9fad018adf1249a4",
+      "baseCommit": "dbf60dfe9fbf11f4e71ef533385cf2c289b67337",
+      "note": "pushed from the local D01 branch on 2026-12-08; before that the SHA existed only locally (upload-pack: not our ref)"
+    }
+  ],
+  "consumption": {
+    "fetch": "git fetch origin <commit> && git checkout --detach FETCH_HEAD (or run reproduce.sh, which does this for all seven repositories from the remotes only)",
+    "entryPoint": "SmartCorePlatform; it carries the contracts, the P01 launcher and these documents",
+    "command": "node ./repos/SmartCorePlatform/tools/p01/p01.mjs doctor",
+    "limit": "a clone of SmartCorePlatform alone does not provide the other six repositories; the documents' cross-repository links assume the sibling layout described in layout.root"
+  },
+  "notIncluded": [
+    "node_modules, build output and any real environment file",
+    "development database contents, credentials, operator secrets or SMS payloads"
+  ]
+}

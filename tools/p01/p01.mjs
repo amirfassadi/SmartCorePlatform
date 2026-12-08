@@ -34,6 +34,11 @@ const port = Number(process.env.P01_POSTGRES_PORT ?? localConfig.P01_POSTGRES_PO
 const postgresBin = process.env.P01_POSTGRES_BIN ?? localConfig.P01_POSTGRES_BIN
   ?? storedConfig.P01_POSTGRES_BIN ?? findPostgresBin();
 const command = process.argv[2] ?? "doctor";
+// PostgreSQL, .NET and Python binaries are platform-suffixed; the launcher keeps one suffix.
+const executableSuffix = process.platform === "win32" ? ".exe" : "";
+function postgresExecutable(name) {
+  return path.join(postgresBin, `${name}${executableSuffix}`);
+}
 
 function parseEnv(text) {
   const values = {};
@@ -108,21 +113,34 @@ function ensureBffLocalMaterial(state) {
 
 function findPostgresBin() {
   const candidates = [
+    process.env.P01_POSTGRES_BIN,
+    localConfig.P01_POSTGRES_BIN,
+    "/usr/lib/postgresql/18/bin",
+    "/usr/local/pgsql/18/bin",
+    "/usr/local/pgsql/bin",
+    "/usr/pgsql-18/bin",
+    "/opt/homebrew/opt/postgresql@18/bin",
+    "/usr/local/opt/postgresql@18/bin",
     "C:\\Program Files\\PostgreSQL\\18\\bin",
     "D:\\Program Files\\PostgreSQL\\18\\bin",
-  ];
-  return candidates.find((candidate) => existsSync(path.join(candidate, "initdb.exe"))) ?? "";
+  ].filter(Boolean);
+  const suffix = process.platform === "win32" ? ".exe" : "";
+  return candidates.find((candidate) => existsSync(path.join(candidate, `initdb${suffix}`))) ?? "";
 }
 
 function findOpenSslBin() {
   const candidates = [
     process.env.P01_OPENSSL_BIN,
     localConfig.P01_OPENSSL_BIN,
+    "/usr/bin",
+    "/usr/local/bin",
+    "/opt/homebrew/bin",
     path.join(process.env.ProgramFiles ?? "C:\\Program Files", "Git", "usr", "bin"),
     "C:\\Program Files (x86)\\Git\\usr\\bin",
     "D:\\Program Files\\Git\\usr\\bin",
   ].filter(Boolean);
-  return candidates.find((candidate) => existsSync(path.join(candidate, "openssl.exe"))) ?? "";
+  const suffix = process.platform === "win32" ? ".exe" : "";
+  return candidates.find((candidate) => existsSync(path.join(candidate, `openssl${suffix}`))) ?? "";
 }
 
 function findBrowser() {
@@ -132,6 +150,13 @@ function findBrowser() {
     path.join(process.env["ProgramFiles(x86)"] ?? "C:\\Program Files (x86)", "Microsoft", "Edge", "Application", "msedge.exe"),
     path.join(process.env.LOCALAPPDATA ?? "", "Google", "Chrome", "Application", "chrome.exe"),
     "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
+    "/usr/bin/google-chrome",
+    "/usr/bin/google-chrome-stable",
+    "/usr/bin/microsoft-edge",
+    "/snap/bin/chromium",
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
   ].filter(Boolean);
   return candidates.find((candidate) => existsSync(candidate)) ?? "";
 }
@@ -423,7 +448,7 @@ function ownerProvisionerUrl(state, database) {
 
 function runPostgresBinary(name, args, options = {}) {
   if (!postgresBin) throw new Error("Set P01_POSTGRES_BIN to the PostgreSQL 18 bin directory in tools/p01/.env.local.");
-  return exec(path.join(postgresBin, `${name}.exe`), args, options);
+  return exec(postgresExecutable(name), args, options);
 }
 
 function runAdminSql(state, statement, label) {
@@ -485,7 +510,7 @@ function archiveStaleServices() {
 }
 
 function databaseIsRunning() {
-  const result = spawnSync(path.join(postgresBin, "pg_ctl.exe"), ["status", "-D", dataDirectory], {
+  const result = spawnSync(postgresExecutable("pg_ctl"), ["status", "-D", dataDirectory], {
     encoding: "utf8",
     stdio: "ignore",
   });
@@ -500,7 +525,7 @@ async function startDatabase() {
     "-o", `-h 127.0.0.1 -p ${port} -c listen_addresses=127.0.0.1`,
   ], { label: "P01 PostgreSQL start" });
   for (let attempt = 0; attempt < 30; attempt++) {
-    const ready = spawnSync(path.join(postgresBin, "pg_isready.exe"), [
+    const ready = spawnSync(postgresExecutable("pg_isready"), [
       "-h", "127.0.0.1", "-p", String(port), "-d", "postgres",
     ], { stdio: "ignore" });
     if (ready.status === 0) return;
@@ -572,6 +597,8 @@ function protectedProcessEnvironment(values) {
   const allowed = [
     "PATH", "SYSTEMROOT", "WINDIR", "HOMEDRIVE", "HOMEPATH", "USERPROFILE",
     "LOCALAPPDATA", "APPDATA", "TEMP", "TMP", "DOTNET_ROOT",
+    "HOME", "USER", "LOGNAME", "SHELL", "TMPDIR", "XDG_RUNTIME_DIR", "XDG_DATA_HOME",
+    "ASPNETCORE_URLS", "DOTNET_CLI_HOME", "LANG", "LC_ALL",
   ];
   return Object.fromEntries([
     ...allowed.filter((key) => process.env[key]).map((key) => [key, process.env[key]]),
@@ -680,12 +707,12 @@ function runBffMigration(state, database = "smartcore_identity_dev") {
 function resolveDotnet() {
   const configured = process.env.SMARTCORE_DOTNET;
   if (configured && existsSync(configured)) return configured;
-  const workspaceLocal = path.join(workspaceRoot, ".dotnet", "dotnet.exe");
+  const executable = process.platform === "win32" ? "dotnet.exe" : "dotnet";
+  const workspaceLocal = path.join(workspaceRoot, ".dotnet", executable);
   if (existsSync(workspaceLocal)) return workspaceLocal;
-  const local = path.join(process.env.USERPROFILE ?? process.env.HOME, ".dotnet", "dotnet.exe");
+  const local = path.join(process.env.USERPROFILE ?? process.env.HOME, ".dotnet", executable);
   if (existsSync(local)) return local;
-  const candidate = process.platform === "win32" ? "dotnet.exe" : "dotnet";
-  return candidate;
+  return executable;
 }
 
 function currentOperatorId() {
@@ -758,9 +785,11 @@ function prepare(state) {
 
 function pythonEnvironment() {
   const directory = path.join(localRoot, "identity-bff-venv");
-  const python = path.join(directory, "Scripts", "python.exe");
+  const python = process.platform === "win32"
+    ? path.join(directory, "Scripts", "python.exe")
+    : path.join(directory, "bin", "python");
   if (!existsSync(python)) {
-    exec(process.env.PYTHON ?? "python", ["-m", "venv", directory], {
+    exec(process.env.PYTHON ?? (process.platform === "win32" ? "python" : "python3"), ["-m", "venv", directory], {
       label: "Create private Identity acceptance Python environment",
     });
   }
@@ -1217,10 +1246,10 @@ async function main() {
     const nodeMajor = Number(process.versions.node.split(".")[0]);
     if (nodeMajor !== 24) throw new Error(`Node.js 24 required; found ${process.versions.node}.`);
     console.log(`Node.js ${process.versions.node}`);
-    if (!postgresBin || !existsSync(path.join(postgresBin, "initdb.exe"))) {
+    if (!postgresBin || !existsSync(postgresExecutable("initdb"))) {
       throw new Error("PostgreSQL 18 binaries not found; configure P01_POSTGRES_BIN in .env.local.");
     }
-    exec(path.join(postgresBin, "psql.exe"), ["--version"]);
+    exec(postgresExecutable("psql"), ["--version"]);
     const sdk = exec(resolveDotnet(), ["--version"], {
       cwd: identityRoot, label: ".NET SDK check", capture: true,
     });
