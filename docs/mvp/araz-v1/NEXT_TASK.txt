@@ -28,7 +28,7 @@
 
 رویدادهای 2026-12-08 (دور سوم) — CI اصلاح شد، اجرای Linux هنوز انجام نشده
 - شاخهٔ اصلاحی `review/2026-12-08-d01-r3` از `a96212c` ساخته شد؛ هیچ checkout قدیمی بازنویسی نشد.
-- `PLATFORM_SHA` در workflow یک SHA کامل بیرونی است (`a96212ca…`)، نه نوک شاخه؛ `reproduce.sh` هم Platform را با همان SHA کامل از remote می‌گیرد. خودارجاعی SHA لازم نیست و `branch-tip` حذف شد.
+- `PLATFORM_SHA` در workflow اکنون به کامیت اصلاح npm روی Linux (`bea5dcae…`) pin شده است؛ manifest مصرفی هم همان SHA را دارد. `reproduce.sh` Platform را با همان SHA کامل از remote می‌گیرد. خودارجاعی SHA لازم نیست و `branch-tip` حذف شد.
 - ترتیب واقعی از روی کد: `doctor` → `npm ci` در `repos/SmartCoreBusiness` → `db-init` → `test-bff-recovery`. دلیل: `db-init` → `provisionDatabases()` → `repos/SmartCoreBusiness/scripts/provisionLocalPostgres.js` که `pg` را import می‌کند. `prepare` پیش از `db-init` اجرا نمی‌شود چون خودش دیتابیس آماده می‌خواهد.
 - کلید ASCII گوگل با `gpg --dearmor` به keyring دودویی تبدیل می‌شود (نوشتن متن armored در فایل `.gpg` معتبر نیست)؛ مرورگر با کشف خودکار P01 از `/usr/bin/google-chrome` استفاده می‌کند.
 - توکن فقط برای سه مخزن خصوصی به کار می‌رود؛ چهار مخزن عمومی با توکن پیش‌فرض/بی‌توکن fetch می‌شوند. credential از طریق `http.extraheader` هر فرمان عبور می‌کند، در URL یا config باقی نمی‌ماند و با اجرای موقت runner پاک می‌شود.
