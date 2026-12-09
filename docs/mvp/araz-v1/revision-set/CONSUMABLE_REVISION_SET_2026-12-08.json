@@ -20,8 +20,8 @@
       "repository": "SmartCorePlatform",
       "role": "shared contracts, P01 runner, product documents and this manifest",
       "remote": "https://github.com/amirfassadi/SmartCorePlatform.git",
-      "reviewBranch": "review/2026-12-08-d01-r2",
-      "commit": "a96212ca2ca0ab58169494f038b5413ed0224c7b",
+      "reviewBranch": "review/2026-12-08-d01-r3",
+      "commit": "bea5dcae2dc79edcf00c778616fb578ba52730eb",
       "baseCommit": "773514240ffbdc1fa3aa8fd2af192f01afdf133c",
       "resolve": "git fetch origin <commit>; the Platform content consumed by P01 is this external full SHA, one commit before the review lane that pins it",
       "note": "no self-referential SHA: the pin is an earlier commit, so this manifest can name it without the commit naming itself. A branch tip is not a pin: a later push would silently change the consumed code, so `branch-tip` was replaced by this fixed commit. `.github/workflows/p01-b3-linux.yml` pins the same SHA as PLATFORM_SHA."

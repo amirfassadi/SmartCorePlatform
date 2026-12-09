@@ -41,7 +41,7 @@ defaults:
 
 env:
   # Platform content consumed by the test: full external SHA, one commit before this file.
-  PLATFORM_SHA: a96212ca2ca0ab58169494f038b5413ed0224c7b
+  PLATFORM_SHA: bea5dcae2dc79edcf00c778616fb578ba52730eb
   IDENTITY_SHA: 1006943a64fcdc0127def03f23291a88d0a918e7
   BUSINESS_SHA: 633457e0fb9e2eff4840dfddb2ffe0348d9f91ec
   CAPABILITY_SHA: c0447a6efeb641154bd7a15e274134ed2114e625
@@ -233,12 +233,21 @@ jobs:
           fi
 
       - name: Collect and scrub the acceptance logs
+        id: scrub-logs
         if: always()
         run: |
           set -euo pipefail
           shopt -s nullglob
+          SCRUBBED_DIR="$RUNNER_TEMP/p01-logs-scrubbed"
+          rm -rf "$SCRUBBED_DIR"
+          mkdir -p "$SCRUBBED_DIR"
           cp -n "$HOME"/SmartCorePlatform/P01/*.log "$P01_LOG_DIR"/ 2>/dev/null || true
           for file in "$P01_LOG_DIR"/*.log; do
+            [ -f "$file" ] || continue
+            cp -p "$file" "$SCRUBBED_DIR/$(basename "$file")"
+          done
+          for file in "$SCRUBBED_DIR"/*.log; do
+            [ -f "$file" ] || continue
             sed -E -i \
               -e 's/([Pp][Gg][Pp][Aa][Ss][Ss][Ww][Oo][Rr][Dd])=[^;[:space:]]*/\1=***/g' \
               -e 's/([Pp][Aa][Ss][Ss][Ww][Oo][Rr][Dd])=[^;[:space:]]*/\1=***/g' \
@@ -248,17 +257,18 @@ jobs:
               -e 's/([Aa][Uu][Tt][Hh][Oo][Rr][Ii][Zz][Aa][Tt][Ii][Oo][Nn]: [Bb][Aa][Ss][Ii][Cc] )[A-Za-z0-9+/=._-]+/\1***/g' \
               "$file"
           done
-          if grep -RIEn 'Password=[A-Za-z0-9]{8,}|PGPASSWORD=[A-Za-z0-9]{8,}|x-access-token:[A-Za-z0-9]{8,}' "$P01_LOG_DIR"; then
+          # Quiet final check: never print the matched value.
+          if grep -RIqE 'Password=[A-Za-z0-9]{8,}|PGPASSWORD=[A-Za-z0-9]{8,}|x-access-token:[A-Za-z0-9]{8,}' "$SCRUBBED_DIR"; then
             echo "::error title=Secret material in acceptance logs::the scrubbed logs still contain credential-shaped text; artifacts are not uploaded."
             exit 1
           fi
           echo "logs scrubbed; no credential-shaped text remains"
 
       - name: Publish the scrubbed acceptance logs
-        if: always()
+        if: steps.scrub-logs.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: p01-b3-logs-${{ github.run_id }}
-          path: ${{ runner.temp }}/p01-logs
+          path: ${{ runner.temp }}/p01-logs-scrubbed
           if-no-files-found: warn
           retention-days: 14
