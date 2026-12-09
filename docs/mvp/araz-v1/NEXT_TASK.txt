@@ -40,3 +40,16 @@
 تا آن زمان B3 باز است؛ نبود secret با اجرای مکرر CI جایگزین نمی‌شود. Identity عمداً socket اپراتوری را روی Windows فعال نمی‌کند؛ guard را حذف یا دور نزن.
 
 تغییرات فقط در شاخه‌های بازبینی محلی/ریموت هستند؛ original worktrees، شاخه‌های d01 و staged deletion قبلی `SmartCoreIOT` دست‌نخورده ماندند. DB و سرویس Development، VPS، DNS، deploy و SMS واقعی تغییر نکردند.
+
+رویدادهای 2026-12-09 (دور چهارم/پنجم) — اصلاح‌های مستقل CI کامل شد، دسترسی secret تأیید نشد
+- شاخهٔ محلی: `review/2026-12-08-d01-r3`، HEAD `5fb68a8c020ebd14148b84fd725ecbb7c1872e4f`؛ روی remote نیست.
+- کد مصرفی Platform: `bea5dcae2dc79edcf00c778616fb578ba52730eb` (تغییر نکرد؛ فقط workflow/docs تغییر کرد، پس pin کد نیاز به تغییر ندارد).
+- SHA اجرای workflow: هنوز اجرا نشده (`workflowRunSha=null`).
+- `.github/workflows/p01-b3-linux.yml`:
+  - upload artifact: `if: ${{ always() && steps.scrub-logs.outcome == 'success' }}`.
+  - بررسی credential در git config با `grep -RIqE` quiet شد؛ مقدار تطبیق چاپ نمی‌شود.
+  - cleanup برای شکست پیش از checkout/db-init و شکست وسط acceptance مقاوم شد؛ نبود credentials.env به‌معنی نبود cluster این اجراست، نه شکست stop.
+  - db-stop فقط cluster همین اجرا (data directory + credentials) را متوقف می‌کند.
+- اثبات منطق انتشار لاگ (دادهٔ مصنوعی): acceptance ناموفق + scrub موفق → انتشار مجاز؛ scrub ناموفق → انتشار مسدود.
+- بررسی دسترسی با GitHub integration: مخازن خصوصی `SmartCoreBusiness`، `SmartCoreBusinessCapability` و `SmartCoreInventory` خواندنی‌اند، اما secret `SMARTCORE_REPOS_TOKEN` در `SmartCorePlatform` وجود ندارد (`total_count=0`). token ساخته/منتقل نشد.
+- B3 همچنان باز است. مالک باید fine-grained token با `Contents: read` روی سه مخزن خصوصی بسازد و در Actions secrets مخزن SmartCorePlatform با نام `SMARTCORE_REPOS_TOKEN` ثبت کند؛ مقدار در چت/فایل/log نوشته نشود. پس از آن شاخه منتشر و workflow اجرا شود.

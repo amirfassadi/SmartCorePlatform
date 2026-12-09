@@ -132,7 +132,7 @@ jobs:
       - name: Assert that no credential reached a git config
         run: |
           set -euo pipefail
-          if grep -RIn --include=config -E 'extraheader|x-access-token|https://[^/@]*@github' repos/*/.git/config; then
+          if grep -RIqE --include=config 'extraheader|x-access-token|https://[^/@]*@github' repos/*/.git/config; then
             echo "::error title=Credential persisted in a git config::a token reached a repository config; the job stops before any test."
             exit 1
           fi
@@ -215,12 +215,20 @@ jobs:
         if: always()
         run: |
           set -o pipefail
+          mkdir -p "$P01_LOG_DIR"
           status=0
-          if node ./repos/SmartCorePlatform/tools/p01/p01.mjs db-stop 2>&1 | tee "$P01_LOG_DIR/db-stop.log"; then
-            echo "db-stop exit status: 0" | tee -a "$P01_LOG_DIR/db-stop.log"
+          # A failure before checkout or db-init leaves no P01 cluster behind; in that case
+          # the launcher is absent or has no cluster to stop, and that is not a stop failure.
+          # db-stop itself only stops the cluster recorded for this P01 data directory.
+          if [ ! -f ./repos/SmartCorePlatform/tools/p01/p01.mjs ] || [ ! -f "$HOME/SmartCorePlatform/P01/credentials.env" ]; then
+            echo "P01 cluster was not initialized in this run; nothing to stop."
           else
-            status=${PIPESTATUS[0]}
-            echo "db-stop exit status: ${status}" | tee -a "$P01_LOG_DIR/db-stop.log"
+            if node ./repos/SmartCorePlatform/tools/p01/p01.mjs db-stop 2>&1 | tee "$P01_LOG_DIR/db-stop.log"; then
+              echo "db-stop exit status: 0" | tee -a "$P01_LOG_DIR/db-stop.log"
+            else
+              status=${PIPESTATUS[0]}
+              echo "db-stop exit status: ${status}" | tee -a "$P01_LOG_DIR/db-stop.log"
+            fi
           fi
           if ss -ltn 2>/dev/null | grep -q '127\.0\.0\.1:55432'; then
             echo "::error title=Listener still bound::127.0.0.1:55432 is still listening after db-stop."
@@ -265,7 +273,7 @@ jobs:
           echo "logs scrubbed; no credential-shaped text remains"
 
       - name: Publish the scrubbed acceptance logs
-        if: steps.scrub-logs.outcome == 'success'
+        if: ${{ always() && steps.scrub-logs.outcome == 'success' }}
         uses: actions/upload-artifact@v4
         with:
           name: p01-b3-logs-${{ github.run_id }}
