@@ -9,6 +9,8 @@ name: P01 B3 Linux acceptance (review lane)
 #     Platform tree stays fixed no matter what the branch that runs the job contains.
 #   * The other six repositories are pinned to the consumable revision set. Every checkout
 #     is compared with its full SHA before any tooling runs.
+#   * The `runner` context is not available in the workflow-level `env` map, so P01_LOG_DIR
+#     is computed inside every step from RUNNER_TEMP instead of being declared there.
 #
 # Credential model:
 #   * SmartCorePlatform, SmartCoreIdentity, SmartCoreGrowth and arazgoldgalery are public.
@@ -52,7 +54,6 @@ env:
   P01_POSTGRES_BIN: /usr/lib/postgresql/18/bin
   P01_POSTGRES_PORT: "55432"
   SMARTCORE_E2E_PORT_OFFSET: "20000"
-  P01_LOG_DIR: ${{ runner.temp }}/p01-logs
   GIT_TERMINAL_PROMPT: "0"
 
 jobs:
@@ -65,6 +66,7 @@ jobs:
           REPOS_TOKEN: ${{ secrets.SMARTCORE_REPOS_TOKEN }}
         run: |
           set -euo pipefail
+          P01_LOG_DIR="${RUNNER_TEMP}/p01-logs"
           mkdir -p "$P01_LOG_DIR"
           if [ -n "${REPOS_TOKEN:-}" ]; then echo "::add-mask::$REPOS_TOKEN"; fi
 
@@ -170,6 +172,7 @@ jobs:
       - name: Record the real tool versions and browser path
         run: |
           set -euo pipefail
+          P01_LOG_DIR="${RUNNER_TEMP}/p01-logs"
           {
             echo "runner: $(uname -srm)"
             echo "node: $(node --version)"
@@ -186,12 +189,14 @@ jobs:
       - name: P01 doctor on Linux
         run: |
           set -euo pipefail
+          P01_LOG_DIR="${RUNNER_TEMP}/p01-logs"
           node ./repos/SmartCorePlatform/tools/p01/p01.mjs doctor 2>&1 | tee "$P01_LOG_DIR/doctor.log"
 
       - name: Bootstrap the lockfile dependencies that db-init needs
         working-directory: repos/SmartCoreBusiness
         run: |
           set -euo pipefail
+          P01_LOG_DIR="${RUNNER_TEMP}/p01-logs"
           # db-init -> provisionDatabases() -> repos/SmartCoreBusiness/scripts/provisionLocalPostgres.js,
           # which imports `pg`. On a fresh checkout node_modules does not exist, so this install
           # must happen before db-init. `prepare` is not used here: it provisions databases and
@@ -202,11 +207,13 @@ jobs:
       - name: Initialize the isolated P01 cluster
         run: |
           set -euo pipefail
+          P01_LOG_DIR="${RUNNER_TEMP}/p01-logs"
           node ./repos/SmartCorePlatform/tools/p01/p01.mjs db-init 2>&1 | tee "$P01_LOG_DIR/db-init.log"
 
       - name: B3 account recovery acceptance (real Identity, BFF, PostgreSQL and Chromium)
         run: |
           set -euo pipefail
+          P01_LOG_DIR="${RUNNER_TEMP}/p01-logs"
           # test-bff-recovery restores its own npm/.NET/Python dependencies and provisions the
           # module databases; it keeps Identity's Linux-only operator socket guard untouched.
           node ./repos/SmartCorePlatform/tools/p01/p01.mjs test-bff-recovery 2>&1 | tee "$P01_LOG_DIR/acceptance.log"
@@ -215,6 +222,7 @@ jobs:
         if: always()
         run: |
           set -o pipefail
+          P01_LOG_DIR="${RUNNER_TEMP}/p01-logs"
           mkdir -p "$P01_LOG_DIR"
           status=0
           # A failure before checkout or db-init leaves no P01 cluster behind; in that case
@@ -241,10 +249,11 @@ jobs:
           fi
 
       - name: Collect and scrub the acceptance logs
-        id: scrub-logs
+        id: scrub_logs
         if: always()
         run: |
           set -euo pipefail
+          P01_LOG_DIR="${RUNNER_TEMP}/p01-logs"
           shopt -s nullglob
           SCRUBBED_DIR="$RUNNER_TEMP/p01-logs-scrubbed"
           rm -rf "$SCRUBBED_DIR"
@@ -273,7 +282,7 @@ jobs:
           echo "logs scrubbed; no credential-shaped text remains"
 
       - name: Publish the scrubbed acceptance logs
-        if: ${{ always() && steps.scrub-logs.outcome == 'success' }}
+        if: ${{ always() && steps.scrub_logs.outcome == 'success' }}
         uses: actions/upload-artifact@v4
         with:
           name: p01-b3-logs-${{ github.run_id }}
