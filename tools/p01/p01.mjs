@@ -731,9 +731,26 @@ function currentOperatorId() {
 }
 
 function npmCli() {
-  const entry = path.join(path.dirname(process.execPath), "node_modules", "npm", "bin", "npm-cli.js");
-  if (!existsSync(entry)) throw new Error("npm's JavaScript CLI entrypoint was not found beside Node.js.");
-  return entry;
+  // Node and npm ship in different relative locations depending on the platform and the
+  // installer: Windows keeps node_modules/npm beside node.exe, while a standard Unix
+  // install keeps npm under <prefix>/lib/node_modules/npm. Try the layouts that belong to
+  // the running Node, plus any explicit override, and verify the entrypoint exists.
+  const nodeDirectory = path.dirname(process.execPath);
+  const candidates = [
+    process.env.P01_NPM_CLI,
+    process.env.npm_execpath,
+    path.join(nodeDirectory, "node_modules", "npm", "bin", "npm-cli.js"),
+    path.join(nodeDirectory, "..", "lib", "node_modules", "npm", "bin", "npm-cli.js"),
+    path.join(nodeDirectory, "..", "..", "lib", "node_modules", "npm", "bin", "npm-cli.js"),
+  ].filter(Boolean);
+  const checked = [];
+  for (const candidate of candidates) {
+    const resolved = path.resolve(candidate);
+    if (checked.includes(resolved)) continue;
+    checked.push(resolved);
+    if (existsSync(resolved)) return resolved;
+  }
+  throw new Error(`npm's JavaScript CLI entrypoint was not found beside Node.js. Checked: ${checked.join(", ")}`);
 }
 
 function prepare(state) {
@@ -1246,6 +1263,14 @@ async function main() {
     const nodeMajor = Number(process.versions.node.split(".")[0]);
     if (nodeMajor !== 24) throw new Error(`Node.js 24 required; found ${process.versions.node}.`);
     console.log(`Node.js ${process.versions.node}`);
+    const npmEntry = npmCli();
+    console.log(`npm CLI ${npmEntry}`);
+    const npmVersion = exec(process.execPath, [npmEntry, "--version"], {
+      cwd: platformRoot,
+      label: "npm version check",
+      capture: true,
+    });
+    console.log(`npm ${npmVersion}`);
     if (!postgresBin || !existsSync(postgresExecutable("initdb"))) {
       throw new Error("PostgreSQL 18 binaries not found; configure P01_POSTGRES_BIN in .env.local.");
     }
