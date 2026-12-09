@@ -55,3 +55,15 @@
 - B3 همچنان باز است. مالک باید fine-grained token با `Contents: read` روی سه مخزن خصوصی بسازد و در Actions secrets مخزن SmartCorePlatform با نام `SMARTCORE_REPOS_TOKEN` ثبت کند؛ مقدار در چت/فایل/log نوشته نشود. پس از آن شاخه منتشر و workflow اجرا شود.
 
 - Commit of these independent fixes: 97d86f44318505f0026dad9d3a2b39f65172fb50.
+
+رویدادهای 2026-12-09 (دور ششم) — شاخه منتشر شد، اجرای Linux واقعی انجام شد، B3 به‌دلیل نبود secret باز است
+- شاخهٔ `review/2026-12-08-d01-r3` با push معمولی (بدون force) منتشر شد. HEAD مورد انتظار `a8f212a28546b864fd6cc5b84b4e981dc07ef7d1` پیش از انتشار بررسی و تأیید شد و همان SHA روی remote نشست.
+- اجرای `48243058967` روی `a8f212a`: هیچ job ساخته نشد. علت واقعی: در `env` سطح workflow از context `runner` استفاده شده بود و GitHub کل فایل را نامعتبر می‌داند؛ اجرا در همان ثانیه failure شد، job و artifact صفر. این یک ایراد معتبر در فایل CI بود، نه نبود secret.
+- اصلاح `9427bcdc612d7fc90d1e04216f308477d28ca240` (`ci(p01): keep P01_LOG_DIR out of the workflow env map`): `P01_LOG_DIR` داخل هر step از `RUNNER_TEMP` ساخته می‌شود و شناسهٔ step به `scrub_logs` تغییر کرد. pinها و `PLATFORM_SHA` تغییر نکردند؛ guard امنیتی، آزمون‌های منفی و پالایش لاگ دست‌نخورده‌اند. هر بلوک `run` با `bash -n` بررسی شد.
+- اجرای `48244119423` روی `9427bcd`: این بار workflow معتبر شناخته شد و یک job واقعی `b3-recovery` روی `ubuntu-24.04` ساخته شد. step «Preflight» شکست خورد و بقیهٔ مراحل skip شدند. متن annotation: `SMARTCORE_REPOS_TOKEN is not configured … No test ran in this job.` هیچ آزمون B3 اجرا نشد و هیچ artifact منتشر نشد (`artifacts=0`).
+- بررسی مستقل secret: `GITHUB_LIST_REPOSITORY_SECRETS` برای `SmartCorePlatform` و `arazgoldgalery` مقدار `total_count=0` می‌دهد و environment هم وجود ندارد؛ یعنی ادعای «secret تنظیم شده است» با شواهد GitHub سازگار نیست. در این ماشین هم `SMARTCORE_REPOS_TOKEN` به‌صورت متغیر محیطی یافت نشد. مقدار token ساخته، حدس زده یا منتقل نشد.
+- SHA اجرای workflow: `9427bcdc612d7fc90d1e04216f308477d28ca240` (این SHA فقط فایل CI و docs را عوض می‌کند).
+- SHA کد مصرفی Platform (بدون تغییر): `bea5dcae2dc79edcf00c778616fb578ba52730eb` (`PLATFORM_SHA` در workflow و manifest مصرفی).
+- سخت‌گیری artifact: گام scrub حالا اگر هیچ logی تولید نشده باشد با خطا متوقف می‌شود، تا artifact خالی هرگز به‌عنوان شاهد B3 منتشر نشود.
+- D02/B3 همچنان باز است. شرط بستن: (۱) ثبت secret با نام `SMARTCORE_REPOS_TOKEN` و `Contents: read` روی سه مخزن خصوصی، (۲) اجرای واقعی workflow روی `review/2026-12-08-d01-r3`، (۳) موفقیت سناریوهای مثبت و منفی، (۴) بررسی artifact پالایش‌شده و بدون credential، (۵) تأیید cleanup (بدون listener روی 127.0.0.1:55432). هیچ‌یک از این پنج مورد تا این دور برای B3 رخ نداده است.
+- merge، force push، deploy، پیامک واقعی و تغییر سرویس/دیتابیس Development انجام نشد.
