@@ -263,6 +263,12 @@ jobs:
             [ -f "$file" ] || continue
             cp -p "$file" "$SCRUBBED_DIR/$(basename "$file")"
           done
+          # An empty artifact is not evidence. When no step wrote a log, the run stopped
+          # before the acceptance phase, and nothing may be published as B3 proof.
+          if [ -z "$(ls -A "$SCRUBBED_DIR" 2>/dev/null)" ]; then
+            echo "::error title=No acceptance logs to publish::no step wrote a log in this run, so the acceptance phase did not run and there is no scrubbed evidence to upload."
+            exit 1
+          fi
           for file in "$SCRUBBED_DIR"/*.log; do
             [ -f "$file" ] || continue
             sed -E -i \
