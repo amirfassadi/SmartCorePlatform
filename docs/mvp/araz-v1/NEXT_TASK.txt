@@ -53,3 +53,5 @@
 - اثبات منطق انتشار لاگ (دادهٔ مصنوعی): acceptance ناموفق + scrub موفق → انتشار مجاز؛ scrub ناموفق → انتشار مسدود.
 - بررسی دسترسی با GitHub integration: مخازن خصوصی `SmartCoreBusiness`، `SmartCoreBusinessCapability` و `SmartCoreInventory` خواندنی‌اند، اما secret `SMARTCORE_REPOS_TOKEN` در `SmartCorePlatform` وجود ندارد (`total_count=0`). token ساخته/منتقل نشد.
 - B3 همچنان باز است. مالک باید fine-grained token با `Contents: read` روی سه مخزن خصوصی بسازد و در Actions secrets مخزن SmartCorePlatform با نام `SMARTCORE_REPOS_TOKEN` ثبت کند؛ مقدار در چت/فایل/log نوشته نشود. پس از آن شاخه منتشر و workflow اجرا شود.
+
+- Commit of these independent fixes: 97d86f44318505f0026dad9d3a2b39f65172fb50.
