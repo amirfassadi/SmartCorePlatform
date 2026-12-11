@@ -1,0 +1,48 @@
+{
+  "slice": "araz-w01-b04-k03-2026-12-11",
+  "generatedAt": "2026-12-11",
+  "repositories": {
+    "SmartCoreBusiness": {
+      "branch": "review/2026-12-11-b04",
+      "commit": "4d4f044819320019550b10bf7da48336ba503092",
+      "baseCommit": "633457e0fb9e2eff4840dfddb2ffe0348d9f91ec",
+      "document": "docs/mvp/B04_CUSTOMER_TRADE_ACCESS.md"
+    },
+    "SmartCoreBusinessCapability": {
+      "branch": "review/2026-12-11-k03",
+      "commit": "2ca5c844d7df611133601c4f905776ddbcab42ba",
+      "baseCommit": "c0447a6efeb641154bd7a15e274134ed2114e625",
+      "document": "docs/mvp/K03_PURCHASE_DOCUMENTS.md"
+    },
+    "SmartCoreIdentity": {
+      "branch": "review/2026-12-11-bff",
+      "commit": "a5caccb02a17226cde166a1d5ddb39df385c84c1",
+      "baseCommit": "d1a28052723ea6e9430aec1d9fad018adf1249a4",
+      "document": "docs/mvp/BFF_B04_K03_ROUTES.md"
+    },
+    "arazgoldgalery": {
+      "branch": "review/2026-12-11-w01",
+      "commit": "05226b9bf080552411cb0f1ef2375f531282e0c0",
+      "baseCommit": "d1a28052723ea6e9430aec1d9fad018adf1249a4",
+      "document": "docs/W01_UI_SLICE.md"
+    }
+  },
+  "compatibleRevisions": {
+    "SmartCoreInventory": "9bd95adac692ff08bf825e34b1299cbabb945e8d",
+    "SmartCorePlatform": "bea5dcae2dc79edcf00c778616fb578ba52730eb"
+  },
+  "openDependencies": [
+    "I01",
+    "P02",
+    "P03",
+    "B01",
+    "real trade endpoint (B04 enforcement not provable)",
+    "K03 inventory connection not built"
+  ],
+  "integrationAcceptance": {
+    "ownerUnitTests": "Business 70/70, Capability 56/56",
+    "ownerPostgresIsolated": "B04 10/10, K03 10/10 on a temporary initdb cluster",
+    "bffBuild": "0 warnings, 0 errors",
+    "browserToBff": "not accepted: test-bff B1 stopped at introducer self-approval (503 instead of 409); new routes were not exercised in a browser session"
+  }
+}

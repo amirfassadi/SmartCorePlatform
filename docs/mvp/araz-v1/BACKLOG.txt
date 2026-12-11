@@ -1,0 +1,517 @@
+بک‌لاگ نهایی MVP آراز — نسخه 1.0
+مرجع: MVP_FINAL.txt | آخرین بررسی: 2026-12-07
+بازبینی 2026-12-02: پذیرش اتصال دوفرانت ثبت شد؛ هیچ تسکی کامل اعلام نشد. بسته بعد D01/revision alignment و گیت بازیابی Linux-only است؛ مرجع: ../../../../../copilot-reports/DUAL_FRONTEND_BFF_2026-12-02.md.
+60 تسک الزامی و 2 تسک مشروط API نرخ.
+آخرین پیگیری مسیر B1 در 2026-12-06 علت اجرای قبلی HTTP 503 را در BFF BrowserGuard مشخص کرد: feature gate مستقل read-only معرفی‌ها در harness خاموش بود؛ درخواست پیش از رسیدن به Business رد می‌شد. تنظیم BFF read از approval وابسته به Growth جدا شد. آزمون هدفمند بدون Growth، `node .\tools\p01\p01.mjs test-bff-introductions`، exit 0 شد؛ read مجاز Pending، رد نشست/CSRF/Origin/نقش و Business متقاطع، و بسته‌ماندن approval بدون Growth با حفظ Pending را آزمود.
+در اجرای کامل نهایی 2026-12-06 با `$env:P01_GROWTH_REFERRAL_E2E='yes'` و `P01_SKIP_INVENTORY_WRITE_E2E` unset، `node .\tools\p01\p01.mjs test-bff`، exit 0 شد؛ Growth receiver/PostgreSQL واقعی، Inventory بدون skip، B1/B2 Chromium و restart/readback را پوشش داد. مسیر capability نیز از Araz UI/HTTPS ingress/BFF تا PostgreSQL و audit actor/Business تأیید شد. اجرای میانی با timeout Growth پس از بازاجرای مستقل موفق و اجرای کامل نهایی exit 0 شد؛ این نتیجه‌ها جدا ثبت شده‌اند. مرجع: ../../../../../copilot-reports/ARAZ_SHARED_PLATFORM_FIRST_RELEASE_2026-12-05.md.
+پیگیری پذیرش 2026-12-07: علت سه شکست قبلی مشخص و اصلاح شد؛ test بدون Growth، approval را عمداً خاموش می‌کرد و پاسخ 503 می‌داد؛ outbox چهار رخداد TEST-ONLY پلتفرم دیگر را به‌علت claim بدون targetPlatformId می‌گرفت؛ runner حقوقی migrationهای Commerce را با نقش capability انتخاب می‌کرد و به SET ROLE مجاز نبود. اصلاح‌ها به‌ترتیب flag/fixture و آزمون B1، فیلتر publisher و migration-selection محدود شدند. یک نشت ACL مستقل Identity/BFF نیز با current_schema() و migration مجدد per-table رفع شد. P01 `test` exit 0 (Identity 335 checks، Business unit 65/65 و PG 8/8، Capability 37/37، LegalServices PG PASS) و full `test-bff` با Growth/PostgreSQL واقعی و Inventory بدون skip exit 0 شدند. `test-bff-introductions` بدون Growth نیز exit 0 شد: فهرست مجاز بود، approval ناممکن ماند و رابطه Pending شد. `npm test` در Inventory: unit 13/13 و PostgreSQL 11/11، بدون skip؛ PRODUCT canonical caller در مسیر واقعی BFF پذیرفته شد و LOT حفظ شد. ریزنتایج و فایل‌ها در گزارش اصلی.
+شکست‌های ثبت‌شده در بندهای قدیمی پایین‌تر تاریخچهٔ اجراهای پیشین‌اند؛ وضعیت جاری در این به‌روزرسانی 2026-12-07 ثبت شده است. Inventory PRODUCT consumer و مسیر کاربرمحور کاتالوگ اکنون با P01 پذیرفته‌اند. مالک تغییرناپذیری واحد/عیار پس از مصرف و ساخت item canonical جایگزین با ارجاع به قبلی را قطعی کرده است. K01 همچنان in_progress/partial و بدون درصد است؛ وابستگی‌های B01/D03/P06 بازند. جدول 11 تسک و مخرج آن تغییر نکردند.
+پذیرش تازهٔ کاتالوگ K01 در 2026-12-07: مسیر Araz UI→Identity-session BFF→مجوز owner+COMMERCE در Business→Commerce→PostgreSQL با Chromium پذیرفته شد. کالاهای 18/750 و 24/999.9 ایجاد و خوانده شدند؛ DB به‌ترتیب 750000 و 999900، actor معتبر و دقیقاً یک audit و idempotency برای هرکدام را نشان داد. Replay طبق قرارداد 200/replayed=true است و conflict برابر 409؛ دقت 999.9999 رد شد. نشست/نقش غیرمجاز، CSRF/Origin، actor جعلی و Business متقاطع نیز رد شدند. دو اجرای میانی فقط به‌خاطر انتظار اشتباه تست (201 برای replay) شکست خوردند؛ assertion به قرارداد درست 200 تغییر یافت و اجرای کامل آخر `$env:P01_GROWTH_REFERRAL_E2E='yes'; node ..\SmartCorePlatform\tools\p01\p01.mjs test-bff`، با Inventory بدون skip و Growth/PostgreSQL واقعی، exit 0 شد؛ B1/B2، restart/readback و Inventory PRODUCT caller هم PASS شدند. owner مقیاس integer millionths، نمایش label عیار جدا از خلوص دقیق و عدم گردکردن را تأیید کرده است. گزارش اصلی فرمان و جزئیات را دارد.
+پذیرش نهایی این برش: runtime PostgreSQL تغییر واحد و عیار یا حذف جزئیات را با SQLSTATE 42501 رد کرد؛ item/audit snapshot تاریخی همان عیار را نگه داشت. مسیر Chromium کالا را در Inventory ثبت و دریافت کرد، سپس item canonical جایگزین با مرجع به قبلی ساخت؛ خواندن مستقیم PostgreSQL نشان داد موجودی فیزیکی/مالکیت روی item قدیمی ماند و به جایگزین منتقل نشد. در این checkout مدل مستقل تعهدات/commitments وجود ندارد؛ انتقال تعهد جداگانه ادعا یا آزموده نشده است. هیچ endpoint ویرایش یا بازنویسی سند تاریخی افزوده نشد.
+R01 دستی اکنون در مسیر واقعی Araz UI→Identity/BFF→Business authorization→Commerce/Trading→PostgreSQL پذیرفته است: preview، انتشار BUY/SELL، جایگزینی نسخه 2 و خواندن current/history. چهار نسخه با مبالغ دقیق 90,000,000/95,000,000/91,000,000/96,000,000 IRR و displayToman متناظر از DB خوانده شدند؛ actor، item/unit/assay، source MANUAL، زمان سرور، validity، request/idempotency و snapshot ذخیره شدند. Preview اثری در DB نداشت؛ نسخه‌های قبلی بازنویسی نشدند. آزمون PG جداگانه replay/conflict/concurrency/rollback/cross-Business/expiry/inactive را نیز پذیرفت.
+D03 exact pricing و مبنای صریح خرید محموله را با snapshot پایدار به K02 وصل کرده و اکنون تمام معیارهای پیاده‌سازی مستقیمش آزموده شده‌اند؛ status آن فقط به‌دلیل D01 (revision set ثابت و سازگار) in_progress می‌ماند. K02 قطعه یکتا/LOT وزنی و snapshotهای مستقل TOTAL_AMOUNT و UNIT_PRICE را با Chromium و PostgreSQL واقعی پذیرفته؛ status آن فقط به‌دلیل وابستگی‌های K01 و D03 باز است. Regression تازهٔ `npm run test:unit` در BusinessCapability برابر 51/51 و `npm run test:commerce-postgres` PASS؛ `npm test` در SmartCoreInventory نیز unit 13/13 و PostgreSQL 11/11، بدون failure/skip، PASS شد. P03 همچنان 6/8 = 75% است؛ price-history پذیرفته شد و payment/delivery بازند. هیچ درصد کل MVP محاسبه نشده است. stage/commit/push/merge/deploy انجام نشد و staged deletion SmartCoreIOT و تغییرهای محلی حفظ شدند.
+درصدها مربوط به همان 11 تسک و پوشش معیار هستند، نه آمادگی انتشار. معیار B01 از 4 به 6 بند آزمون‌پذیر اصلاح شد: مسیر عادی Business از Identity/UI و readback رکورد self-service پس از restart واقعی PostgreSQL صریح شدند. اجرای نهایی P01 هر شش بند را پوشش داد؛ B01 از 4/4 قبلی به 6/6 (100%) رسید. این درصد آمادگی انتشار نیست و status به‌دلیل وابستگی‌های I01/P02/P03 همچنان in_progress است. سایر درصدها تغییر نکردند و هیچ تسکی done نشد.
+پیشرفت P03 جدا از جدول 11 تسک محاسبه می‌شود: اکنون 6/8 = 75%؛ این درصد نه پیشرفت کل MVP است و نه آمادگی انتشار. پنج دستهٔ قبلی و تاریخچهٔ نرخ R01 اکنون شاهد دارند؛ پرداخت و تحویل بازند. P01 به‌علت revision set ثابت و هدف استقرار مشترک همچنان باز است. مخرج و روش قبلی ثابت‌اند؛ درصدهای جدول 11 تسک تغییر نکردند.
+برش K01 اولیه در 2026-12-07: مدل canonical Commerce، مشخصات تخصصی Trading، ایجاد/خواندن خصوصی، audit/idempotency اتمیک و مرز مقدار server-resolved به D03 پیاده و آزمون شد. Commerce PostgreSQL، HTTP resolver واقعی محصول و آزمون مجوز owner/COMMERCE در PostgreSQL اختصاصی PASS شدند؛ در آن اجرای اولیه Inventory PRODUCT caller هنوز از P01 نگذشته بود. Full Business PostgreSQL برابر 7/8 شد و assertion Growth outbox شکست خورد؛ P01 `test` در runner حقوقی با SQLSTATE 42501 متوقف شد و `test-bff` پیش از Inventory در self-approval شکست خورد. علت‌ها و نتایج رفع‌شده در پیگیری بعدی ثبت شده‌اند. در این برش اولیه، PPM فرضی بود و مسیر UI/BFF کاتالوگ وجود نداشت؛ هر دو نکته در پذیرش تازهٔ بالا به‌روزرسانی شده‌اند. این بند تاریخی را به‌عنوان وضعیت جاری نخوانید.
+| تسک | معیار انجام‌شده/کل | پوشش | باز/وابستگی اصلی |
+|---|---:|---:|---|
+| D01 | 4/5 | 80% | revision set ثابت؛ تغییرات محلی commit‌نشده |
+| D02 | 2/3 | 67% | B3 و release gates؛ Linux socket و SMS واقعی |
+| P01 | 3/4 | 75% | استقرار مشترک و همهٔ مصرف‌کنندگان؛ D01/P02/I01 |
+| P02 | 3/4 | 75% | endpoint واقعی معامله و مجوز همهٔ عملیات؛ I01/P06 |
+| P06 | 2/2 | 100% | بند باز ندارد؛ D01 وابستگی بستن status است |
+| I01 | 3/4 | 75% | SMS، B3 و release gates؛ P01/P06/D02 |
+| B01 | 6/6 | 100% | معیارها شاهد دارند؛ I01/P02/P03 همچنان dependency مسدودکنندهٔ status هستند |
+| B02 | 4/4 | 100% | بند باز ندارد در شمارش فعلی؛ B01/D01 |
+| B03 | 5/6 | 83% | رد روی endpoint واقعی معامله؛ B02/I02 |
+| W01 | 5/6 | 83% | پوستهٔ عمومی/مشتری/مدیر کامل؛ B01/I01 |
+| W02 | 4/4 | 100% | بند باز ندارد در شمارش فعلی؛ W01/B03/I03/endpoint |
+روش: بندهای صریح و قابل‌آزمون report قبلی؛ بندهای دارای شاهد ÷ کل بندها، گرد‌شده به درصد صحیح. وابستگی‌ها جدا گزارش می‌شوند؛ 100% معادل `done` یا آمادگی انتشار نیست.
+بازبینی جاری 2026-12-02: regression دوفرانت/BFF با Chromium واقعی و پورت ایزوله پاس شد؛ این شاهد دعوت یا تکمیل هیچ تسکی نیست؛ ../../../../../copilot-reports/DUAL_INVITATION_PROOF_2026-12-02.md.
+برش proof دعوت 2026-12-02: issuer/verifier Identity، پذیرش Business و مسیر BFF پیاده شده؛ آزمون واحد Business برابر 36/36 پاس شد. PostgreSQL، .NET/BFF زنده و Chromium پذیرش این نوبت اجرا نشدند؛ جزئیات: ../../../../../copilot-reports/INVITATION_PROOF_IMPLEMENTATION_2026-12-02.md.
+بستهٔ Business آراز/فقیه 2026-12-02: B01/F-B01 و B02/F-B02 فقط partial با شاهد تست Business/PostgreSQL؛ جزئیات و گیت‌های باز در ../../../../../copilot-reports/DUAL_BUSINESS_INVITATION_2026-12-02.md.
+پیگیری 2026-12-05: ثبت‌نام تازه از لینک دعوت، OTP inbox، پذیرش با همان Person، PendingApproval، idempotency و revoke پس از ثبت‌نام در Chromium واقعی PASS شدند. G10 در اجرای کامل با receiver/PostgreSQL واقعی PASS است؛ خطای تاریخی G10 بازتولید نشد و علتش اثبات نشده. گزارش: ../../../../../copilot-reports/ARAZ_INVITATION_G10_FOLLOWUP_2026-12-05.md.
+پذیرش Inventory/preview در 2026-12-05: علت 200 مجاز بودن Person نبود؛ fixture، مشتری فعال همان Business را cross-Business توصیف می‌کرد. assertionهای Person نامرتبط و Business خارجی 403 و بدون اثر را حفظ کردند؛ مالکیت stock برای مشتری فعال همان Business صریحاً PASS شد. Business unit 54/54، PostgreSQL 5/5، Identity 322، Inventory unit 13/13 و PostgreSQL 11/11 PASS.
+اجرای کامل `P01_GROWTH_REFERRAL_E2E=yes node .\tools\p01\p01.mjs test-bff` با حذف `P01_SKIP_INVENTORY_WRITE_E2E` exit 0 شد؛ Inventory، مالک/دعوت Chromium، ثبت‌نام تازه، Identity/BFF و G10/PostgreSQL واقعی PASS شدند. این اجرا جایگزین نتیجهٔ قبلی skipشده است، نه ادغام آن با PASS مرحله‌ای.
+پیش‌نمایش محدود آماده نیست: artifact مستقل `deploy/static-review-20261205` فقط static و BFF-disabled است، Nginx نمونه HTTP/loopback و فاقد احراز هویت reviewer است و Identity/BFF Production را رد می‌کنند. آزمون activation لینوکسی روی Windows skip شد؛ endpoint واقعی معامله در BusinessCapability وجود ندارد. D01 revision set ثابت ندارد؛ هیچ taskی done نشد. گزارش follow-up: ../../../../../copilot-reports/ARAZ_PROTECTED_PREVIEW_2026-12-05.md.
+W02 پوشش معیار 4/4 است، اما به‌دلیل W01/B03/I03 و نبود endpoint معامله همچنان in_progress/partial می‌ماند. B02 4/4 و B03 5/6 معیار دارند، ولی dependencyها بازند. گزارش پذیرش Inventory: ../../../../../copilot-reports/ARAZ_PREVIEW_READINESS_2026-12-05.md؛ گزارش follow-up پیش‌نمایش: ../../../../../copilot-reports/ARAZ_PROTECTED_PREVIEW_2026-12-05.md.
+علامت [x] فقط تکمیل دارای شاهد است؛ [ ] یعنی تسک هنوز بسته نشده است.
+P06: پیاده‌سازی قرارداد پذیرفته شده؛ بسته‌شدن نهایی منتظر D01 است.
+در اجرای جامع P01 قبلی همان روز، `p01.mjs test` شامل Business unit 54/54، PostgreSQL 5/5، Identity 322 و LegalServices unit/PostgreSQL پاس شد. Inventory unit 13/13 و PostgreSQL 11/11 نیز PASS بود. این شمارش تاریخی است؛ اجرای تازهٔ `test-bff` و PostgreSQL Business در گزارش بالای همین فایل ثبت شده‌اند. P01 همچنان partial است: استقرار هدف و dependencyهای P02/I01/D01 بازند.
+SDK محلی `.dotnet\dotnet.exe` نسخه 10.0.100 مطابق global.json بود؛ Release buildهای Identity API/BFF/tests بدون warning/error پاس شدند. تست package برابر 4 PASS و 1 SKIP بود؛ skip برای symlink activation لینوکسی است و preview را نمی‌پذیرد.
+پاکسازی آزمون: کلاستر اختصاصی P01 پس از `status` متوقف و آفلاین بودنش با pg_ctl/pg_isready تأیید شد؛ سپس فقط دایرکتوری P01 مختص همین اجرا، شامل DB و credentialهای آزمون، حذف شد. هیچ سرویس Identity/Business ثبت‌شده‌ای باقی نبود؛ cacheهای دیگر TEMP و Development دست‌نخورده ماندند.
+backup/restore محدود `smartcore_business_test`: `pg_dump -Fc` و `pg_restore --exit-on-error` PASS؛ 13 schema version و یک synthetic marker در restore برابر بود. source ردیف Business/invitation/permission نداشت. DB/schema marker/archive probe پاک شدند؛ این تست backup رمزگذاری/offsite یا rollback migration را ثابت نمی‌کند.
+PasswordResetChecks: اجرای اول P01 test به‌علت عبور نمونه‌های initiation-real و initiation-suppressed از حد 300ms شکست خورد (حداکثرهای گزارش‌شده 368ms/445ms)؛ تکرار کامل با همان حد و بدون تغییر assertion، 322 بررسی Identity و زمان‌بندی/replay/cooldown را گذراند (حداکثر 221–234ms، صفر overrun). علت شکست اول اثبات نشده و باز می‌ماند.
+گام اجرایی بعد: D01 — پس از مجازشدن ثبت نسخه‌ها، revisionهای دقیق و سازگار مخازن درگیر را بازبینی و به‌صورت immutable ثبت کن. K02/D03 مبنای صریح محموله را با unit، PostgreSQL و Chromium پذیرفته‌اند؛ stage/commit برای pin کردن ممنوع است، بنابراین D01 و taskهای وابسته باز می‌مانند. R02 درصد/تابلو، معامله، پرداخت و تحویل خارج از این slice هستند.
+بسته محلی D02/I01/P02: B1/B2 HTTP و Chromium پاس شدند؛ PostgreSQL Identity recovery checks پاس شدند، اما B3 HTTP/Chromium به علت socket اپراتوری Linux-only در Windows اجرا نشد. هیچ‌یک از D01/P01/D02/I01/P02 بسته نیستند.
+W01: دستورهای dev/doctor/status و integration، تنظیمات نمونهٔ بی‌اسرار و snapshot طراحی مشترک افزوده و بررسی شدند؛ برش مالک و اتصال HTTPS/BFF دوفرانت در Chromium واقعی پاس است. کل پوسته و وابستگی‌های B01/I01 بازند.
+مسیر مالک و دعوت آراز از طریق BFF و دیتابیس آزمون دوباره پذیرفته شد؛ provisioning/audit و ماندگاری فقط دادهٔ آزمون‌اند. فرانت اکنون HEAD محلی دارد، اما اپ جاری و flow دعوت در working tree است و در revision set ثابت pin نشده؛ D01 و وابستگی‌های نهایی بازند.
+
+[ ] D01 — ثبت و کنترل مبنای معماری و نسخه‌های اجرا
+مالک اصلی: SmartCorePlatform
+اولویت: required | وضعیت: in_progress | پیاده‌سازی: completed
+وابستگی: ندارد
+معیار پذیرش: مرزهای نهایی MVP_FINAL.txt اجرا شوند: فرانت‌اند arazgoldgalery مستقل، Platform مشترک، دامنه‌ها در ریپوی مالک و Trading در BusinessCapability؛ شاخه/کامیت‌های سازگار و قراردادها پیش از تغییر کد ثبت شوند. مالک اولیه امن و ثبت‌شده است؛ هویت و Business موازی ایجاد نشود. ریپوی برند آراز repos/arazgoldgalery است و ریپوی برند فقیه repos/faghihyar مستقل می‌ماند؛ ثبت نسخه‌ها و سازگاری مصرف‌کنندگان مشترک جای کپی هویت یا بک‌اند برند را نمی‌گیرد.
+  [x] ثبت مبنای شاخه‌ها، commitهای موجود و مرز مالکیت در FOUNDATION_BASELINE.md.
+  [x] رابط مستقل آراز، مسیر اپراتوری provisioning مالک موجود Identity و audit تکرارپذیر Business؛ دو مالک مستقل و آزمون persistence پس از restart بررسی شدند.
+  [ ] مبنای commit فرانت‌اند و اثبات سازگاری revision set هنوز وجود ندارد؛ D01 ناقص می‌ماند.
+
+[ ] D02 — اعمال روش ورود نهایی نسخه اول
+مالک اصلی: SmartCorePlatform
+اولویت: required | وضعیت: in_progress | پیاده‌سازی: partial
+وابستگی: D01
+معیار پذیرش: مسیر موجود Identity با موبایل+رمز و OTP تأیید تماس مبناست؛ بازیابی و نشست تکمیل شوند؛ OTP-only جزو MVP نیست و تأیید تماس با ورود یکی فرض نشود.
+  [x] مسیر موجود تأیید تماس با OTP توسعه‌ای و ورود مستقل موبایل+رمز، شامل رد حساب pending، در HTTP زنده آزموده شد.
+  [x] نشست BFF، refresh هم‌زمان، انقضا، logout و رد استفادهٔ دوباره از cookie در HTTP/Chromium بررسی شدند.
+  [x] آزمون‌های دیتابیسی Identity برای enrollment کد بازیابی، هر دو عامل reset، fencing و مصرف تک‌باره پاس شدند.
+  [ ] B3 زندهٔ BFF/Chromium اجرا نشد: Identity به socket خصوصی Linux نیاز دارد؛ release gate، SMS واقعی و D01 بازند.
+
+[ ] D03 — اعمال قرارداد نهایی واحد، دقت و مبنای قیمت
+مالک اصلی: SmartCorePlatform
+اولویت: required | وضعیت: in_progress | پیاده‌سازی: completed
+وابستگی: D01
+معیار پذیرش: IRR ارز تسویه و تومان نمایش پیش‌فرض با تبدیل دقیق 10 است؛ گردکردن نصف به بالا تا یک تومان، وزن دقیق تا 6 رقم و گام پیش‌فرض 0.001 گرم، تعداد صحیح اسکناس و مبنای خرید محموله مشخص اعمال شوند. ورودی نامعتبر رد و محاسبات در snapshot ثبت شوند؛ قواعد بندهای 10 تا 12 سند مرجعند.
+
+  [x] برش محاسبات دامنه در BusinessCapability: IRR/تومان دقیق، وزن تا شش رقم، گام مقدار، تعداد صحیح، تطابق واحد و HALF_UP نهایی؛ snapshot قابل JSON در حافظه.
+  [x] npm test در SmartCoreBusinessCapability: 24/24 PASS؛ هفت گروه جدید شامل 10000 حالت گردکردن. مستند: docs/TRADING_EXACT_PRICING.md در همان ریپو.
+  [x] برش K01 canonical در Commerce: واحد و گام از item ذخیره‌شده برای مرز D03 می‌آیند؛ هویت item و تطابق عیار/ارز جدا از تطابق واحد بررسی می‌شود.
+  [x] مالک معنای integer purity PPM را تأیید کرد؛ R01 از exactPricing استفاده می‌کند و PostgreSQL snapshot دقیق نرخ را نگه می‌دارد.
+  [x] مبنای صریح TOTAL_AMOUNT یا UNIT_PRICE در IRR، محاسبهٔ دقیق با exactPricing و ثبت snapshot مستقل و پایدار در عملیات واقعی K02؛ بدون تبدیل خاموش مبنا.
+  [ ] status D03 فقط به‌دلیل D01 باز است: revision set ثابت و سازگار باید پس از review تصویب و ثبت شود. محاسبهٔ درصد متعلق به R02 و خارج از این معیار است.
+
+[ ] D04 — اعمال سیاست نهایی زمان، لغو، امانت و تحویل
+مالک اصلی: SmartCorePlatform
+اولویت: required | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: D01
+معیار پذیرش: پیشنهاد پیش‌فرض 5 دقیقه، کهنگی تابلو 60 دقیقه و اقدام مالی 30 دقیقه، قابل تنظیم و روشن پیش از توافق باشند؛ سررسید پس از توافق نیازمند بررسی است. اضافه/کم/دیرپرداخت، لغو بعد از اجرا، مالکیت و تحویل طبق بندهای 14 تا 21 سند و بدون حذف مانده اجرا شوند.
+
+[ ] D05 — انتخاب منبع API قیمت و قواعد استفاده
+مالک اصلی: SmartCorePlatform
+اولویت: conditional | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: D01
+معیار پذیرش: مالک منبع، نوع نرخ، واحد/ارز، دسترسی، دوره دریافت و معیار کهنگی را مشخص کند؛ تا آن زمان مسیر دستی مستقل بماند.
+
+[ ] P01 — آماده‌سازی ساختار اجرا و پایگاه داده
+مالک اصلی: SmartCorePlatform
+اولویت: required | وضعیت: in_progress | پیاده‌سازی: partial
+وابستگی: D01
+معیار پذیرش: اجرای محلی و آزمایشی تکرارپذیر، تنظیمات مستقل محیط و migration نسخه‌دار وجود داشته باشد؛ شروع برنامه دیتابیس را پاک نکند. مدل داده از ابتدا چندکسب‌وکاری است؛ رکوردهای عملیاتی businessId دارند و ارتباط‌ها و محدودیت‌های یکتا در محدوده کسب‌وکار معتبرند؛ organizationId جایگزین businessId فرض نمی‌شود. مبنای داده PostgreSQL مشترک با مالکیت جدول/طرح‌واره دامنه‌ها و RLS عملیاتی است؛ نقش runtime محدود و نقش migration جدا، زمینه تراکنش و عدم نشت context در pool آزموده شوند.
+  [x] ابزار محلی قابل بازتولید، نمونه تنظیمات بدون اسرار، نسخه‌های Node/PostgreSQL/.NET و دستورهای شروع/سلامت ثبت شدند.
+  [x] دیتابیس توسعه/آزمون جدا و migration نسخه‌دار Business با ledger/checksum، قفل و اجرای تکرارپذیر؛ اجرای مجدد «Already applied» بود.
+  [x] runtime محدود و جدا از migrator؛ آزمون زنده RLS و context تراکنشی Person/Business، با businessId و نه organizationId.
+  [x] PostgreSQL integration تازه: 3 پاس، 0 شکست؛ RLS، دو مالک/مشتری مشترک، revocation، cleanup pool و provisioning مالک.
+  [x] آزمون واحد تازه: 29 پاس، 0 شکست؛ آزمون Identity شامل enrollment/reset دیتابیسی نیز پاس شد.
+  [x] probe توسعه پس از restart کلاستر همان داده را تأیید کرد؛ Identity health=200 و Business health=204.
+  [x] آزمون BFF دوفرانت با PostgreSQL موجود و بدون restart پاس شد؛ ورود/خروج، CSRF، رد origin متقاطع و جدایی cookie/session دو host در Chromium بررسی شدند.
+  [ ] بستن P01: استقرار هدف و اتصال همهٔ مصرف‌کنندگان هنوز کامل نیست و dependencyهای D01/P02/I01 بازند. آزمون جاری persistence مالک را پس از restart سنجید، اما اجرای زیرساخت به‌تنهایی P02/I01 یا preview امن را کامل نمی‌کند.
+
+[ ] P02 — اعمال هویت معتبر و دسترسی هر کسب‌وکار
+مالک اصلی: SmartCorePlatform
+اولویت: required | وضعیت: in_progress | پیاده‌سازی: partial
+وابستگی: I01, P06
+معیار پذیرش: همهٔ عملیات حساس از context معتبر Person/Organization/Business استفاده کنند؛ شماره، شناسهٔ URL و انتخاب مرورگر اختیار ایجاد نکنند؛ مشتری فقط داده‌های مجاز خود را ببیند. شناسه کسب‌وکار ارسالی از فرانت‌اند مجوز محسوب نمی‌شود؛ سرور عضویت و نقش را بررسی می‌کند و دسترسی دیتابیس نیز جداسازی کسب‌وکارها را تقویت می‌کند.
+  [x] مسیر BFF→Business خواندن با هویت معتبر Identity و عضویت فعال در هر درخواست؛ دو مالک/فروشگاه و مشتری مشترک آزموده شدند.
+  [x] جعل role/PersonId، درخواست فروشگاه غیرمجاز، لغو عضویت نشست فعال، projection مشتری و read/logout واقعی مرورگر رد/تأیید شدند.
+  [x] رابط آراز در Chromium فروشگاه مالک مجاز را نمایش داد و دسترسی مالک دوم را از مسیر URL/body/role رد کرد.
+  [ ] P02 فقط برای مسیر خواندن شواهد دارد؛ عملیات حساس دیگر هنوز پیاده‌سازی/آزموده نشده‌اند.
+
+[ ] P03 — ثبت تاریخچهٔ عملیات حساس
+مالک اصلی: SmartCorePlatform
+اولویت: required | وضعیت: in_progress | پیاده‌سازی: partial
+وابستگی: P01
+معیار پذیرش: تغییر قیمت، موجودی، مالک امانت، پرداخت و تحویل با زمان، ثبت‌کننده، دلیل و مرجع قابل پیگیری باشند؛ اطلاعات محرمانه وارد لاگ نشوند.
+  روش شمارش جداگانه: 8 دستهٔ عملیات زیر؛ اکنون 6/8 = 75%. audit، ledger و outbox یکسان شمرده نمی‌شوند؛ این درصد پیشرفت کل MVP نیست.
+  [x] ایجاد خودسرویس Business/مالک اولیه: audit مستقل از idempotency، زمان سرور، actor Person، Business، BUSINESS_CREATED، request reference، دلیل ثابت SELF_SERVICE_REQUEST و capabilityهای انتخاب‌شده؛ درج اتمیک با ایجاد Business.
+  [x] تغییر capabilityهای Business: audit موجود `business_operation_audit`؛ actor Identity، Business، زمان DB، before/after، request reference، دلیل قراردادی و fingerprint در همان تراکنش. replay بدون رخداد تکراری، کلید با payload متفاوت conflict، no-op دارای رویداد مشخص، concurrency سریالی، شکست audit با rollback، RLS و runtime بدون UPDATE/DELETE؛ unit/PG و مسیر Araz Chromium/BFF تا PostgreSQL پذیرفته شدند.
+  [x] دعوت و رابطهٔ معرف: audit موجود برای ایجاد/ابطال/مصرف دعوت، اعطا/لغو اجازهٔ دعوت و تأیید/رد معرف؛ آزمون‌های PostgreSQL موجود.
+  [x] تغییر موجودی فیزیکی: Inventory.events ledger تغییرات، actor، دلیل، مرجع و زمان سرور را append-only نگه می‌دارد؛ idempotency جدا و اثر balance اتمیک است.
+  [x] انتساب/انتقال مالکیت کالا: رویدادهای ledger مالکیت و آزمون‌های PostgreSQL موجودند؛ این مورد workflow امانت/consignment را تعریف نمی‌کند.
+  [x] تاریخچهٔ نرخ خرید/فروش فروشگاه (R01): Araz Chromium preview/publish/current/history را روی canonical K01 طی کرد؛ PostgreSQL چهار نسخهٔ BUY/SELL، request/idempotency، actor، IRR، unit/assay، زمان/اعتبار و snapshot دقیق را تأیید کرد. Preview بدون write ماند؛ replay/conflict/concurrency/rollback/cross-Business/expired/inactive در آزمون PostgreSQL پوشش داده شدند. فقط برش دستی R01؛ R02/تابلو/معامله خارج است.
+  [ ] پرداخت: SmartCoreFinance در این checkout فقط مستندات طراحی دارد و کد اجرایی Payment ندارد.
+  [ ] تحویل: endpoint/operation اجرایی در checkout پیدا نشد.
+  وابستگی مسدودکننده: P01 به‌علت revision set ثابت و هدف استقرار مشترک باز است؛ P03 همچنان in_progress است. پرداخت و تحویل تا وجود عملیات واقعی در ماژول مالک و پذیرش مستقل باز می‌مانند.
+
+[ ] P04 — ذخیره و دسترسی امن رسید و ضمیمه
+مالک اصلی: SmartCorePlatform
+اولویت: required | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: P01, P02
+معیار پذیرش: آپلود محدود و معتبر، شناسه مستقل از تلگرام و خواندن فایل فقط توسط طرف مجاز برقرار باشد؛ لینک قابل حدس دسترسی ندهد. آپلود، دانلود و مجوز مشاهده فایل و رسید به همان کسب‌وکار و مخاطب مجاز محدود است.
+
+[ ] P05 — زیرساخت عملیات تک‌اثری و پیام‌های ماندگار
+مالک اصلی: SmartCorePlatform
+اولویت: required | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: P01, P03, P06
+معیار پذیرش: کلید تکرار به درخواست/بازیگر/کسب‌وکار مقید باشد؛ تغییر داده و ثبت پیام موردنیاز با الگوی تراکنشی مشخص انجام شود؛ restart ثبت دوباره یا ارسال کور ایجاد نکند. محدوده کسب‌وکار در پیام‌های صف، کارهای پس‌زمینه، کلیدهای کش و کنترل تکرار عملیات حفظ می‌شود.
+
+[ ] P06 — تعریف قرارداد مشترک وب و رابط‌های آینده
+مالک اصلی: SmartCorePlatform
+اولویت: required | وضعیت: in_progress | پیاده‌سازی: completed
+وابستگی: D01
+معیار پذیرش: قرارداد عملیات، ورودی/خروجی، خطا، شناسه و نسخه مستند باشد؛ منطق کاربردی به صفحهٔ وب، aiogram یا file ID تلگرام وابسته نباشد.
+  [x] تعریف قرارداد و نمونه‌ها و اصلاح تاریخ RFC3339؛ بازبینی پذیرفته شده، آزمون مجدد 10 پاس / 0 شکست / 0 skip.
+  [ ] تکمیل وابستگی D01 و بستن نهایی تسک.
+
+[ ] I01 — اتصال به پیاده‌سازی موجود SmartCoreIdentity
+مالک اصلی: SmartCoreIdentity
+اولویت: required | وضعیت: in_progress | پیاده‌سازی: partial
+وابستگی: P01, P06, D02
+معیار پذیرش: ثبت‌نام/ورود/نشست روی نسخهٔ سازگار SCI مصرف شود، هویت تکراری ساخته نشود و context سمت سرور معتبر باشد؛ دادهٔ pending حساب کامل معرفی نشود. موبایل+رمز مبناست؛ محدودیت محیط و release gate فعلی Identity پیش از مصرف واقعی حل شوند و دور زده نشوند.
+  [x] مسیر موجود SmartCoreIdentity و cookie نشست opaque در BFF به Business زنده وصل شد؛ هویت یا نشست موازی ساخته نشد.
+  [x] B1/B2 HTTP و Chromium: ورود، ثبت‌نام، pending/Ready، ورود موبایل+رمز، Business مجاز، logout، انقضا و outage کنترل‌شده.
+  [x] رابط فارسی آراز: ورود مالک، نشست BFF، فروشگاه مجاز، رد دستکاری مقصد و logout/replay در Chromium واقعی.
+  [x] B1/B2 تازه در HTTP/Chromium؛ cookie امن، logout و رد نشست قدیمی؛ OTP فقط inbox توسعه‌ای و بدون ارسال SMS.
+  [ ] B3 مرورگری روی Windows اجرا نشد؛ SMS واقعی، VPS/private acceptance و release gateها بازند.
+
+[ ] I02 — تکمیل تأیید موبایل با مسیر واقعی پیامک
+مالک اصلی: SmartCoreIdentity
+اولویت: required | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: I01, C01
+معیار پذیرش: ایجاد/تأیید/انقضا/محدودیت تلاش OTP روی Identity کار کند؛ پیامک‌رسیدن به‌تنهایی تأیید تماس نباشد؛ آزمون آزمایشی از ارسال واقعی جدا باشد.
+
+[ ] I03 — تکمیل خروج، بازیابی و چرخهٔ نشست
+مالک اصلی: SmartCoreIdentity
+اولویت: required | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: I02
+معیار پذیرش: خروج و انقضا دسترسی قبلی را قطع کنند؛ بازیابی مطابق روش ورود انتخاب‌شده کار کند؛ شرط Development-only بدون تکمیل مسیر لازم برای کاربران واقعی حذف نشود.
+
+[ ] B01 — ثبت طلافروشی و صاحب کسب‌وکار با ذخیره‌سازی پایدار
+مالک اصلی: SmartCoreBusiness
+اولویت: required | وضعیت: in_progress | پیاده‌سازی: partial
+وابستگی: I01, P02, P03
+معیار پذیرش: Business canonical با مشخصات، زبان و ارتباط سازمان/مالک معتبر ذخیره شود؛ رکورد ایجادشده از مسیر عادی محصول پس از restart واقعی PostgreSQL برای همان Person مجاز بازیابی شود؛ رابط اولیه یک فروشگاه را پوشش دهد. فروشگاه دوم با ایجاد Business، تعیین مالک و تنظیمات روی همان بک‌اند قابل راه‌اندازی است؛ Person واجد شرایط Identity بتواند از UI محصول Business جدید با قابلیت‌های مشترک ایجاد کند؛ هویت مشترک مشتری باعث اشتراک پرونده تجاری او نمی‌شود.
+  [x] P01 PostgreSQL: fixtureهای جداگانه TEST-ONLY برای فروشگاه آراز و مؤسسه فقیه، مالک‌های متفاوت، replay واحد، audit و رد خواندن متقاطع؛ 32 تست واحد Business و 4 تست PostgreSQL پاس.
+  [x] مسیر عادی Identity → BFF → UI آراز برای ایجاد Business با SERVICE، COMMERCE و ترکیبشان؛ actor/مالک سمت سرور resolve شد و شناسه/نقش جعلی، TRADING، CSRF/Origin نامعتبر و دسترسی متقاطع رد شدند.
+  [x] `node --test tests/businessCreation.test.js`: 3/3؛ P01 Business PostgreSQL suite: 6/6، شامل idempotency و rollback شکست میانی.
+  [x] اجرای کامل P01 `test-bff` exit 0: سه Business ساخته‌شده در Chromium پس از stop/start واقعی PostgreSQL از طریق repository و نقش runtime برای همان Person خوانده شدند؛ خواندن cross-Business با `NOT_FOUND` رد شد.
+  [x] پاکسازی اجرا: فقط P01 با `db-stop` متوقف شد؛ `pg_isready -h 127.0.0.1 -p 55432` پاسخ نداد؛ Development دست‌نخورده ماند.
+  [ ] بستن status هنوز ممکن نیست: dependencyهای I01/P02/P03 بازند. درصد 100 پوشش بندهای B01 است، نه آمادگی release یا مجوز معامله.
+
+[ ] B02 — ساخت و مدیریت لینک دعوت
+مالک اصلی: SmartCoreBusiness
+اولویت: required | وضعیت: in_progress | پیاده‌سازی: partial
+وابستگی: B01, D01
+معیار پذیرش: دعوت دارای کسب‌وکار، معرف، اعتبار، ابطال و محدودیت استفادهٔ مشخص باشد؛ مسیر bootstrap صاحب کسب‌وکار عمومی و قابل سوءاستفاده نباشد. مالک و مشتری فعال با اجازه مالک می‌توانند دعوت بسازند؛ اجازه و اعتبار/ابطال سمت سرور بررسی شود.
+  [x] برش مشترک domain/PostgreSQL: CUSTOMER/STAFF purpose، مخاطب Person یا روش proof، token تصادفی 256-bit با digest پایدار، expiry، revoke، یک‌بارمصرف، RLS و audit؛ رقابت مصرف، replay، business/purpose اشتباه، انقضا و ابطال آزموده شدند.
+  [x] regression مشترک BFF دوفرانت در Chromium با پورت ایزوله، CSRF، رد origin متقاطع و جدایی نشست پاس شد؛ این آزمون proof مخاطب یا پذیرش دعوت را بررسی نکرد.
+  [x] مسیر issuer/verifier خصوصی Identity و پذیرش سروری با proof مقید به دعوت/Business/purpose/session، route امن BFF و صفحهٔ پذیرش در فرانت پیاده شد؛ `npm test` در SmartCoreBusiness: 36/36 پاس.
+  [x] اجرای واقعی B1 در P01: HTTPS/Identity/BFF/Business و Chromium مالک آراز، صدور/ابطال، recipient proof برای Person موجود، retry و کنترل دسترسی پاس شد؛ PostgreSQL business suite نیز expiry/revocation/use-limit را آزمود.
+  [x] P01 B02 permission scenario: مالک grant/revoke را auditدار انجام داد؛ مشتری فعال همان کسب‌وکار فقط هنگام مجوز توانست صادر کند؛ cross-Business، self-management، Person دلخواه و صدور پس از revoke رد شدند.
+  [ ] پیامک/پیام واقعی ارسال یا آزموده نشده است؛ release gate ارتباطی باقی است. این مورد و dependencyهای B01/D01 مانع بستن status هستند.
+
+[ ] B03 — پذیرش دعوت و تأیید مشتری توسط معرف
+مالک اصلی: SmartCoreBusiness
+اولویت: required | وضعیت: in_progress | پیاده‌سازی: partial
+وابستگی: B02, I02
+معیار پذیرش: فرد جدید یا موجود به همان Person وصل شود؛ مشتری از نمایش نام/موبایل برای معرف مطلع باشد؛ تا تأیید همان معرف امکان درخواست معامله نداشته باشد. خودتأییدی ممکن نیست؛ معرف دعوت پذیرفته‌شده ثابت است، مالک معرف دعوت خودش است و تعلیق معرف باعث فعال‌شدن خودکار مشتری نمی‌شود.
+  [x] مسیر مصرف تراکنشی و callback ایجاد CUSTOMER با PendingApproval و معرف ثابت پیاده شده؛ آزمون orchestration/mismatch در 36 تست واحد پاس شد.
+  [x] تأیید فقط توسط همان معرفِ مالک فعال همان Business، منع self/cross-business/STAFF/معرف معلق، retry هم‌زمان، شناسهٔ دعوت اصلی، audit غیرقابل‌تغییر و outbox اتمیک INTRODUCER_APPROVED در migration 006؛ آزمون Business `npm run test:all`: 41/41 unit و 4/4 PostgreSQL، شامل rollback هنگام خطای outbox.
+  [x] مسیر BFF session/CSRF و Chromium واقعی: پذیرش Person موجود، PendingApproval، رد self-approval، approve/reject معرف، status refresh، revoke و نشست نامعتبر؛ PostgreSQL تغییر معرف، audit و عدم فعال‌شدن خودکار با تعلیق معرف را آزمود.
+  [x] Chromium HTTPS/BFF: Person جدید از لینک ثبت‌نام کرد، OTP inbox را تأیید کرد و همان Person دعوت را پذیرفت؛ PendingApproval، refresh، retry idempotent و لغو دعوت پس از ثبت‌نام/پیش از پذیرش آزموده شدند.
+  [x] پیش از پذیرش، نام و موبایل تأییدشده و نمایش آن به معرف همان کسب‌وکار توضیح داده می‌شود و consent لازم است؛ فهرست مجاز معرف این اطلاعات را برمی‌گرداند و درخواست cross-Business افشا نمی‌کند.
+  [ ] endpoint واقعی معامله در BusinessCapability پیدا نشد؛ gate پیش/پس از تأیید روی endpoint واقعی قابل اثبات نیست. B02/I02 و مالک معامله همچنان dependency هستند.
+
+[ ] B04 — مدیریت مشتری، معرف و دسترسی معامله
+مالک اصلی: SmartCoreBusiness
+اولویت: required | وضعیت: in_progress | پیاده‌سازی: implementation-complete (پذیرش integration باز)
+وابستگی: B03
+معیار پذیرش: مدیر مشتریان، سابقه معرفی و تأیید را ببیند و دسترسی معامله را تعلیق کند؛ تغییر معرف یا اجازه معامله از مرورگر ممکن نباشد.
+  [x] فهرست و جزئیات مشتری همان کسب‌وکار با معرف، سابقهٔ تأیید/رد و تاریخچهٔ دسترسی؛ تعلیق/بازگرداندن دسترسی با actor مشتق‌شده از نشست، دلیل و جدول append-only در migration 017؛ `npm test` 70/70 و PostgreSQL ایزولهٔ B04 10/10.
+  [x] `requestId` ایدمپوتنت، رد cross-Business/نقش نامجاز/نشست نامعتبر، ممانعت runtime از بازنویسی و ماندگاری پس از اتصال دوباره؛ قواعد معرف ثابت، منع خودتأییدی و عدم فعال‌شدن خودکار پس از تعلیق معرف حفظ شد.
+  [x] مسیرهای BFF `customers/list|detail|trade-access` و پنل مدیریت در آراز؛ actor/نقش از مرورگر پذیرفته نمی‌شود.
+  [ ] endpoint واقعی معامله وجود ندارد؛ gate مجوز در مرجع مشترک آماده و آزموده است، اما enforcement روی endpoint غایب بسته اعلام نمی‌شود. B03/I01/P02/P03 بازند.
+
+[ ] B05 — مدیریت تابلوی اعلانات
+مالک اصلی: SmartCoreBusiness
+اولویت: required | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: B01, P02, P03
+معیار پذیرش: مدیر بتواند پیام را ایجاد/منتشر/بایگانی کند و مخاطب عمومی یا مشتری تأییدشده تعیین شود؛ محتوای خصوصی در صفحه عمومی نشت نکند.
+
+[ ] K01 — تعریف کالا و مشخصات معامله‌پذیر
+مالک اصلی: SmartCoreBusinessCapability
+اولویت: required | وضعیت: in_progress | پیاده‌سازی: partial
+وابستگی: B01, D03, P06
+معیار پذیرش: طلا، نقره و ارز با شناسه، کد، واحد، مشخصات و وضعیت قابل تعریف باشند؛ قطعه و نوع کالا یکی فرض نشوند.
+  [x] تعریف canonical item در Commerce با کد یکتا در محدوده Business، نوع، واحد، گام، وضعیت و جزئیات جداگانهٔ Trading؛ مدل piece/banknote از وزن جداست.
+  [x] ساخت item، جزئیات، رویداد ایجاد و idempotency اتمیک؛ PostgreSQL اختصاصی پوشش retry/conflict/rollback/RLS/runtime role/restart را پاس کرد.
+  [x] مرز D03 از item مجاز سمت سرور unit/quantityStep می‌گیرد و item/عیار یا ارز/denomination را جدا بررسی می‌کند؛ نرخ و snapshot عملیات نمی‌سازد.
+  [x] Commerce private HTTP host برای PRODUCT canonical روی PostgreSQL واقعی: resolve موفق، mismatch واحد 409 و Business متقاطع 404.
+  [x] Inventory PRODUCT caller از BFF و مسیر کاربرمحور Identity→Business→Commerce، فرم آراز و Chromium؛ ایجاد/خواندن 18/750 و 24/999.9، replay 200، conflict 409 و PostgreSQL با audit/idempotency تک‌رویدادی پذیرفته شد.
+  [x] تصمیم مالک: ذخیره integer purityPpm برحسب millionth؛ 18 عیار = 750000، label عیار از خلوص دقیق جدا، دقت غیرقابل نمایش رد و PPM در UI عادی پنهان.
+  [x] تصمیم مالک: پس از مصرف، واحد/عیار ثابت است؛ مشخصات متفاوت item canonical جدید با مرجع به قبلی می‌سازد. Runtime PostgreSQL تغییر واحد/عیار و حذف جزئیات را رد کرد و read تاریخی snapshot اصلی را حفظ کرد.
+  [x] پس از Inventory receipt واقعی، موجودی و مالکیت روی item اصلی باقی ماند و برای item جایگزین موجودی/مالکیت ساخته یا منتقل نشد. مدل مستقل commitments در این checkout وجود ندارد؛ انتقال تعهد جداگانه قابل آزمون نبود.
+  [ ] K01 همچنان in_progress/partial و بدون درصد است: بندهای lifecycle، runtime و عدم انتقال موجودی/مالکیت پذیرفته‌اند؛ B01 تا بسته‌شدن I01/P02/P03 باز می‌ماند؛ D03 اکنون implementation-complete است ولی به revision set سازگار D01 وابسته است؛ P06 پیاده‌سازی قرارداد را پذیرفته ولی به D01 وابسته است.
+
+[ ] K02 — تعریف قطعه و محمولهٔ وزنی یا تعدادی
+مالک اصلی: SmartCoreBusinessCapability
+اولویت: required | وضعیت: in_progress | پیاده‌سازی: completed
+وابستگی: K01, D03
+معیار پذیرش: قطعه یکتا و مقدار قابل تقسیم، وزن/عیار و تعداد درست کنترل شوند؛ کدهای تکراری در محدوده تعریف‌شده رد شوند.
+  [x] LOT و UNIQUE_PIECE به item canonical موجود متصل‌اند؛ واحد، گام و عیار از مرجع server-side می‌آیند؛ تعداد، مقدار، precision و کد تکراری در Commerce/PostgreSQL کنترل می‌شوند.
+  [x] Chromium آراز دو LOT با مبنای صریح و متفاوت و یک UNIQUE_PIECE وزنی ساخت؛ PostgreSQL سه مرجع، actor و snapshotهای canonical و خرید مستقل را تأیید کرد.
+  [x] TOTAL_AMOUNT و UNIT_PRICE در IRR دقیقاً محاسبه و snapshot شدند؛ تعریف مرجع به‌تنهایی موجودی/مالکیت/دریافت/پرداخت نمی‌سازد و هزینه به Inventory resolve افشا نمی‌شود.
+  [x] آزمون PostgreSQL replay/conflict/concurrency/rollback/cross-Business/runtime grants و Inventory PRODUCT/LOT regression را پذیرفت.
+  [ ] K02 فقط به‌دلیل upstreamها in_progress می‌ماند: K01 منتظر B01 و P06/D01 است؛ D03 منتظر D01 revision set ثابت و سازگار است.
+
+[ ] K03 — ثبت سند ورود اولیه و خرید محدود
+مالک اصلی: SmartCoreBusinessCapability
+اولویت: required | وضعیت: in_progress | پیاده‌سازی: implementation-complete (پذیرش integration باز)
+وابستگی: K02, P03
+معیار پذیرش: مبدأ خرید، تاریخ، مقدار، قیمت خرید مرجع، ارز، مالک و مرجع سند ثبت شوند؛ خرید تعهد پولی و دریافت واقعی را خودکار تأیید نکند.
+  [x] سند خرید/ورود اولیه در Commerce با اتصال مرکب به کالای canonical و LOT/UNIQUE_PIECE موجود، مبدأ، تاریخ، مقدار، ارز، مالک و snapshot قیمت/عیار در migration 009.
+  [x] پول با عدد صحیح: TOMAN با عامل ۱۰ به IRR، مبلغ کل و نسبت قیمت واحد به‌صورت اعداد صحیح؛ اعشار/float رد می‌شود. واحد و عیار سمت سرور اعتبارسنجی می‌شوند.
+  [x] ثبت/audit/idempotency اتمیک؛ replay، conflict، هم‌زمانی، rollback، جداسازی دو کسب‌وکار و ممانعت runtime از update/delete آزموده شد. `npm test` 56/56 و PostgreSQL ایزولهٔ K03 10/10.
+  [x] مسیرهای BFF `purchase-documents/create|list|read` و پنل ثبت/فهرست/جزئیات در آراز.
+  [ ] اتصال سند به موجودی در این برش ساخته نشد؛ سند به‌تنهایی پرداخت، دریافت فیزیکی یا موجودی را تأیید نمی‌کند. I01/P02/P03 بازند.
+
+[ ] N01 — دفتر موجودی یک محل با تفکیک مالک
+مالک اصلی: SmartCoreInventory
+اولویت: required | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: K02, P01, P03
+معیار پذیرش: مقدار واقعی هر قلم/محموله/مالک و سابقه حرکت در یک محل ثبت شود؛ موجودی با مانده پول یا تعهد تحویل مخلوط نشود.
+
+[ ] N02 — ورود، خروج و اصلاح مستند موجودی
+مالک اصلی: SmartCoreInventory
+اولویت: required | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: N01, K03, P05
+معیار پذیرش: ورود اولیه، دریافت خرید، تحویل و اصلاح با دلیل ثبت شوند؛ عملیات تکراری فقط یک اثر داشته باشد و موجودی منفی ناخواسته ایجاد نشود.
+
+[ ] N03 — رزرو هم‌زمان و آزادسازی موجودی
+مالک اصلی: SmartCoreInventory
+اولویت: required | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: N02, P05
+معیار پذیرش: دو معامله مقدار واحد را رزرو نکنند؛ مقدار رزروشده از آزاد کم شود؛ لغو و مصرف جزئی رزرو طبق مرجع عملیات درست عمل کنند.
+
+[ ] N04 — ثبت امانت و سهم موجودی هر شخص
+مالک اصلی: SmartCoreInventory
+اولویت: required | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: N03, B03, D04
+معیار پذیرش: ورود/خروج امانت و تغییر مالک با مرجع و اختیار معتبر ثبت شوند؛ دارایی مشتری بدون اجازه برای فروشگاه مصرف نشود؛ نمایش سهم افراد با کل فیزیکی قابل تطبیق باشد. سیاست مالکیت بند 19 سند اعمال شود؛ پذیرش مالکیت، جابه‌جایی فیزیکی و پرداخت مستقل‌اند و تبدیل طلب به امانت هم‌زمان دو مطالبه نسازد.
+
+[ ] R01 — ثبت نرخ خریدوفروش دستی و تاریخچه
+مالک اصلی: SmartCoreBusinessCapability
+اولویت: required | وضعیت: in_progress | پیاده‌سازی: completed
+وابستگی: K01, D03, P03
+معیار پذیرش: نرخ خرید و فروش از دید کسب‌وکار، منبع، واحد، زمان انتشار و اعتبار روشن باشند؛ تغییر نرخ نسخه قبلی را بازنویسی نکند.
+  [x] preview بدون persistence؛ واحد/عیار/item از مرجع server-side و actor/مجوز از Identity/Business؛ IRR دقیق و calculationSnapshot واحد.
+  [x] انتشار و جایگزینی BUY/SELL append-only با version، زمان سرور، اعتبار صریح، source MANUAL، idempotency و snapshot؛ current/history از PostgreSQL خوانده شدند.
+  [x] آزمون‌های PostgreSQL replay/conflict/concurrency/rollback/cross-Business/expiry/inactive؛ Araz Chromium واقعی برای ایجاد/انتخاب کالا، preview، BUY/SELL، جایگزینی و تاریخچه.
+  [ ] status باز فقط به‌دلیل dependencyهای K01، D03 و P03؛ D03 مبنای K02 را اکنون پذیرفته ولی تا D01 revision set بسته نیست؛ P03 روی 6/8 = 75% مانده و تا P01 و تاریخچهٔ payment/delivery بسته نمی‌شود.
+
+[ ] R02 — محاسبهٔ قیمت خرید+درصد و تابلو+درصد
+مالک اصلی: SmartCoreBusinessCapability
+اولویت: required | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: R01, K03, D03
+معیار پذیرش: مبنای محموله/واحد، درصد، گردکردن و مبلغ حاصل قبل از انتشار قابل مشاهده و بعداً قابل پیگیری باشند؛ قواعد خرید از مشتری جدا بمانند.
+
+[ ] R03 — نمایش و کنترل نرخ کهنه یا منقضی
+مالک اصلی: SmartCoreBusinessCapability
+اولویت: required | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: R02, P06
+معیار پذیرش: آخرین به‌روزرسانی و کهنگی نمایش داده شوند؛ تغییر یا انقضای تابلو معامله قطعی قبلی را عوض نکند و نرخ تازه جعل نشود. آستانه اولیه کهنگی 60 دقیقه است و با زمان آخرین نرخ واقعی سنجیده می‌شود.
+
+[ ] R04 — اتصال یک API معتبر قیمت
+مالک اصلی: SmartCoreBusinessCapability
+اولویت: conditional | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: R03, D05, P05
+معیار پذیرش: دریافت زمان‌بندی‌شده، تبدیل صریح واحد/ارز و درصد تعدیل کار کند؛ خطا نرخ صفر/جعلی نسازد و سابقه دریافت حفظ شود.
+
+[ ] T01 — ثبت درخواست خرید و فروش مشتری
+مالک اصلی: SmartCoreBusinessCapability
+اولویت: required | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: B03, K02, R03
+معیار پذیرش: مشتری تأییدشده جهت، کالا، مقدار و شرایط دیده‌شده را ثبت کند؛ درخواست ناقص/غیرمجاز رد شود.
+
+[ ] T02 — پاسخ مدیر و پیشنهاد قیمت زمان‌دار
+مالک اصلی: SmartCoreBusinessCapability
+اولویت: required | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: T01, D04
+معیار پذیرش: تأیید همان شرایط، رد یا پیشنهاد جدید با نسخه، مبلغ و مهلت ممکن باشد؛ قیمت اصلاح‌شده نیازمند پذیرش مشتری باشد. اعتبار اولیه پیشنهاد 5 دقیقه، قابل تنظیم مالک و دارای زمان پایان صریح سمت سرور است.
+
+[ ] T03 — پذیرش قطعی و رزرو هماهنگ
+مالک اصلی: SmartCoreBusinessCapability
+اولویت: required | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: T02, N03, P05
+معیار پذیرش: فقط آخرین پیشنهاد معتبر با ساعت سرور پذیرفته شود؛ توافق snapshot شود و فروش با رزرو معتبر یا نتیجهٔ جبرانی مشخص همراه باشد؛ دوبار پذیرش معامله دوم نسازد. همیشه پذیرش صریح آخرین پیشنهاد لازم است، حتی اگر نرخ اولیه عوض نشده باشد؛ فقدان موجودی به توافق قطعی نیمه‌کاره منجر نشود.
+
+[ ] T04 — برنامهٔ پرداخت و تحویل مرحله‌ای
+مالک اصلی: SmartCoreBusinessCapability
+اولویت: required | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: T03, D04
+معیار پذیرش: مدیر پرداخت‌اول/تحویل‌اول را تعیین کند؛ مبلغ و مقدار کل و مراحل معلوم باشند و وضعیت مالی و تحویل مستقل بمانند. مهلت اولیه اقدام مالی 30 دقیقه و قبل از توافق قابل مشاهده است؛ ترتیب پرداخت/تحویل پس از توافق فقط با موافقت طرفین تغییر کند.
+
+[ ] T05 — دفتر تعهد کالایی و ماندهٔ اولیه
+مالک اصلی: SmartCoreBusinessCapability
+اولویت: required | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: T04, N04
+معیار پذیرش: طلب/بدهی کالایی هر طرف با واحد و مرجع ثبت شود؛ تحویل و تبدیل به امانت فقط یک‌بار مانده را تغییر دهند؛ امانت و طلب دوباره‌شماری نشوند.
+
+[ ] T06 — لغو، انقضا و اصلاح پس از اجرای جزئی
+مالک اصلی: SmartCoreBusinessCapability
+اولویت: required | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: T05, F06, L01
+معیار پذیرش: قبل از اجرا لغو و آزادسازی ممکن باشد؛ بعد از پرداخت/تحویل، مغایرت و برگشت مستند پیگیری شود؛ انقضا دادهٔ اجراشده را حذف نکند. سررسید بعد از توافق فقط بررسی را فعال کند؛ رزرو و تعهد خودکار پاک نشوند. لغو بدون اجرا توسط مدیر با دلیل، و لغو پس از اجرا با برگشت و تطبیق انجام شود.
+
+[ ] F01 — ثبت حساب بانکی و انتخاب بانک مشترک
+مالک اصلی: SmartCoreFinance
+اولویت: required | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: B01, P02, D03
+معیار پذیرش: حساب مشتری/کسب‌وکار با بانک و صاحب اعلام‌شده ثبت شود؛ بانک مبدأ و حساب مقصد هم‌بانک انتخاب شوند؛ ثبت حساب تأیید بانکی مالکیت معرفی نشود. حساب شخصی فقط با اشتراک‌گذاری مشخص در زمینه همان کسب‌وکار قابل استفاده است؛ فروشگاه به همه حساب‌های هویت مشترک دسترسی ندارد.
+
+[ ] F02 — تعهد پولی و تقسیم مبلغ بین حساب‌ها
+مالک اصلی: SmartCoreFinance
+اولویت: required | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: F01, T04
+معیار پذیرش: هر بخش مبلغ، مقصد و مهلت داشته باشد؛ جمع بخش‌ها با مبلغ توافق منطبق باشد؛ اطلاعات مقصد همان معامله حفظ شود. در مثال 10 میلیون و 20 میلیون تومان، مجموع و دستور هر حساب و مانده هر تخصیص دقیق باشد؛ تغییر تخصیص، سابقه اجرای قبلی را بازنویسی نکند.
+
+[ ] F03 — ثبت واریز و رسیدهای چندمرحله‌ای
+مالک اصلی: SmartCoreFinance
+اولویت: required | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: F02, P04
+معیار پذیرش: چند واریز و رسید/پیگیری برای هر بخش ثبت شوند؛ ارسال رسید وضعیت بررسی ایجاد کند، نه وصول قطعی.
+
+[ ] F04 — تأیید وصول و ثبت مالی تک‌اثری
+مالک اصلی: SmartCoreFinance
+اولویت: required | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: F03, P05
+معیار پذیرش: شخص مجاز وصول را تأیید/رد کند؛ گردش و مانده اتمیک تغییر کنند و مرجع یک واریز دوبار تسویه نکند؛ مبلغ ناهماهنگ به بررسی برود. یک انتقال به چند تعهد فقط تا مبلغ واقعی آن تخصیص یابد و دوبار وصول نشود؛ عکس رسید اثبات وصول نیست.
+
+[ ] F05 — پرداخت کسب‌وکار به مشتری و تأیید دریافت
+مالک اصلی: SmartCoreFinance
+اولویت: required | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: F04
+معیار پذیرش: خروجی به حساب انتخاب‌شده مشتری، رسید کسب‌وکار، وضعیت بررسی/دریافت و مانده ثبت شوند؛ ارسال رسید خروجی خودکار اثبات دریافت نباشد.
+
+[ ] F06 — ماندهٔ اولیه، گردش، استرداد و مغایرت
+مالک اصلی: SmartCoreFinance
+اولویت: required | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: F05, D04
+معیار پذیرش: مانده پولی اولیه با مرجع ثبت شود؛ اضافه/کسری و برگشت با سند جبرانی پیگیری شوند؛ حذف سابقه تأییدشده یا تبدیل ضمنی دارایی به تومان رخ ندهد. کم/اضافه/دیرپرداخت با مبلغ واقعی و مانده قابل پیگیری بررسی شود؛ استرداد یا نادیده‌گرفتن خودکار مجاز نیست.
+
+[ ] L01 — ثبت دریافت و تحویل جزئی با اثر واحد
+مالک اصلی: SmartCoreBusinessCapability
+اولویت: required | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: T05, N04, F04
+معیار پذیرش: مقدار و طرف تحویل ثبت شوند و تعهد/موجودی به یک رویداد مرجع وصل باشند؛ دریافت برای بررسی با خرید قطعی اشتباه نشود و پرداخت‌اول/تحویل‌اول رعایت شود. تحویل حضوری نیازمند ثبت مقدار مدیر و تأیید گیرنده است؛ تحویل پیک و دریافت نهایی جدا و مغایرت بدون تکمیل خودکار است.
+
+[ ] L02 — درخواست پیک و توافق هزینهٔ دستی
+مالک اصلی: SmartCoreBusinessCapability
+اولویت: required | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: L01, F02
+معیار پذیرش: برای هر دو جهت معامله آدرس/لوکیشن یا ورودی دستی ثبت شود؛ مدیر هزینه بدهد، مشتری بپذیرد و تعهد هزینه جدا از قیمت کالا ایجاد شود.
+
+[ ] L03 — مدیریت پیک معتمد، کالای در مسیر و مغایرت
+مالک اصلی: SmartCoreBusinessCapability
+اولویت: required | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: L02, F05
+معیار پذیرش: پیک و زمان/مقدار حمل ثبت شوند؛ تحویل به پیک از دریافت نهایی جدا باشد؛ عدم دریافت یا کسری خودکار معامله را کامل نکند. پیک در هر دو جهت و طبق سیاست پرداخت/تحویل توافق‌شده عمل کند؛ پنل مستقل پیک یا API حمل نیاز نیست.
+
+[ ] C01 — مسیر ارسال پیامک هماهنگ با Identity
+مالک اصلی: SmartCoreCommunication
+اولویت: required | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: P01, P05, I01
+معیار پذیرش: قرارداد provider و وضعیت ماندگار تلاش ارسال، محدودیت مصرف و نتیجه نامعلوم روشن باشند؛ از مسیر موجود SCI استفاده شود و صف OTP موازی ساخته نشود؛ ارسال واقعی فقط در آزمون عملیاتی مجاز انجام شود.
+
+[ ] C02 — اعلان‌های معامله و صندوق وضعیت داخل وب‌اپ
+مالک اصلی: SmartCoreCommunication
+اولویت: required | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: C01, B03, T02, F04, L01
+معیار پذیرش: اعلان معرف/پیشنهاد/پرداخت/تحویل با قالب و هدف مشخص ثبت شود؛ تکرار رویداد ارسال تکراری نسازد و خرابی پیامک حقیقت معامله را تغییر ندهد.
+
+[ ] W01 — پوستهٔ فارسی موبایل و صفحهٔ معرفی
+مالک اصلی: arazgoldgalery
+اولویت: required | وضعیت: in_progress | پیاده‌سازی: partial
+وابستگی: B01, I01
+معیار پذیرش: برند طلافروشی، مسیرهای عمومی/مشتری/مدیر، خطا/loading و خوانایی موبایل پیاده شوند؛ مجوز در سرور اعمال شود. فرانت‌اند برند آراز در ریپوی مستقل، مصرف‌کننده قراردادهای مشترک است؛ کنترل دسترسی مرجع در سرور انجام می‌شود. نام ریپو دقیقاً arazgoldgalery و نام محصول آراز است؛ بسته طراحی مشترک مصرف شود. مسیر اجرا repos/arazgoldgalery است؛ package.json، public/index.html و e2e/owner-flow.mjs موجود را ادامه بده. دستور اجرای توسعه، تنظیمات نمونه بدون اسرار، lockfile و مصرف طراحی مشترک مستند و از محیط تازه بررسی شوند؛ اتصال به BFF مشترک و نشست امن با مرورگر واقعی آزموده شود. این تسک و W02..W06 در ریپوی آراز اجرا می‌شوند و به ساخت فرانت‌اند فقیه وابسته نیستند.
+  [x] دستورهای npm برای dev/doctor/status و اجرای integration به P01 موجود متصل؛ README و .env.example بدون اسرار افزوده و npm ci بررسی شد.
+  [x] CSS/font/manifest از SmartCorePlatform/packages/design تولید و --check تأیید شد؛ Chromium مالک از مسیر BFF واقعی پاس شد.
+  [x] اتصال HTTPS/BFF فقیه و آراز در Development و جدایی cookie/session در Chromium واقعی بررسی شد؛ favicon و دارایی CSS/font آراز از HTTPS ingress با 200 ارائه شد.
+  [x] مسیرهای عمومی/مشتری/مدیر با ناوبری hash، کارت‌های معرفی، پنل مدیریت مشتریان و دسترسی معامله و پنل سند خرید روی BFF واقعی؛ حالت loading/خالی/خطا/نشست منقضی/۴۰۳ و خوانایی موبایل.
+  [ ] تکمیل W01: B01/I01 و آزمون مرورگر جریان‌های تازه با حساب واقعی باز است؛ پنل‌های تازه فقط با BFF و سرویس مالک کار می‌کنند و داده ساختگی ندارند.
+
+[ ] W02 — صفحات دعوت، ثبت‌نام، ورود و تأیید معرف
+مالک اصلی: arazgoldgalery
+اولویت: required | وضعیت: in_progress | پیاده‌سازی: partial
+وابستگی: W01, B03, I03
+معیار پذیرش: فرد جدید و موجود از لینک معتبر مسیر درست را طی کنند؛ معرف بتواند درخواست خود را تأیید/رد کند؛ علت عدم مجوز معامله روشن باشد.
+  [x] Chromium آراز: مسیر Person موجود، pending/status و approve/reject معرف از UI؛ متن عدم دسترسی معامله تا تأیید روشن است.
+  [x] ثبت‌نام فرد جدید پس از صدور لینک از Identity BFF و inbox آزمون؛ پذیرش همان Person، PendingApproval، status refresh و retry بدون اثر دوم PASS.
+  [x] لغو دعوت پس از ثبت‌نام و پیش از پذیرش، نشست نامعتبر، cross-Business، و عدم ماندگاری token/رمز/OTP در URL، browser storage یا console مرورگر بررسی شدند.
+  [ ] I03 و endpoint واقعی معامله بازند؛ UI علت محدودیت را نشان می‌دهد اما enforcement در endpoint واقعی هنوز اثبات نشده و endpoint ساختگی اضافه نشد.
+
+[ ] W03 — پنل کالا، خرید، موجودی و امانت مدیر
+مالک اصلی: arazgoldgalery
+اولویت: required | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: W01, K03, N04
+معیار پذیرش: فرم و فهرست واقعی کالا/خرید/مالک/موجودی و سابقه قابل استفاده باشند؛ هزینه خرید خصوصی و مانده هر مالک روشن بماند.
+
+[ ] W04 — تابلوی نرخ، تنظیم قیمت و اعلانات
+مالک اصلی: arazgoldgalery
+اولویت: required | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: W01, R03, B05
+معیار پذیرش: مدیر نرخ و قواعد را به‌روز کند و مخاطب نمایش درست باشد؛ سمت مشتری واحد/زمان/اعتبار دیده شود؛ اتصال API فقط در صورت تکمیل R04 فعال معرفی شود.
+
+[ ] W05 — پنل مدیریت معامله، وصول و تحویل
+مالک اصلی: arazgoldgalery
+اولویت: required | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: W01, T06, F06, L03
+معیار پذیرش: مدیر از یک مسیر واقعی درخواست را پاسخ دهد، پرداخت‌ها را بررسی کند و تحویل/پیک و مانده‌ها را ببیند؛ عملیات نمایشی نباشند.
+
+[ ] W06 — پنل مشتری و صورت وضعیت قابل پیگیری
+مالک اصلی: arazgoldgalery
+اولویت: required | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: W02, T05, F06, N04, L03
+معیار پذیرش: حساب‌ها، درخواست/پذیرش، رسید، پیک، امانت، طلب و بدهی کالایی و پولی جدا نمایش داده شوند؛ هر ردیف به مرجع خود وصل باشد.
+
+[ ] Q01 — آزمون هم‌زمانی، تکرار و بازیابی مالی/موجودی
+مالک اصلی: SmartCorePlatform
+اولویت: required | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: F06, N04, T06, L03
+معیار پذیرش: آزمون معنادار روی دیتابیس مقصد برای رقابت رزرو، تأیید تکراری، قطع بین مراحل و restart انجام شود؛ هیچ اثر مالی/تحویل دوبرابر یا موجودی منفی نسازد.
+
+[ ] Q02 — آزمون سرتاسری خرید، فروش، امانت و پیک
+مالک اصلی: SmartCorePlatform
+اولویت: required | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: W05, W06, C02, Q04
+معیار پذیرش: هر دو جهت خریدوفروش با اصلاح قیمت، چندحساب، تحویل جزئی، پرداخت‌اول/تحویل‌اول، امانت و پیک از مرورگر تا داده واقعی آزمایشی اجرا شوند.
+
+[ ] Q03 — آزمون دسترسی، حریم داده و فایل‌ها
+مالک اصلی: SmartCorePlatform
+اولویت: required | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: W02, W05, W06, P02, P04
+معیار پذیرش: دسترسی متقاطع مشتری/کسب‌وکار، جعل مدیر، دعوت باطل، موبایل تأییدنشده، رسید خصوصی و نشست منقضی با پاسخ درست و بدون تغییر مالی رد شوند. آزمون با دو فروشگاه، دو مدیر و یک مشتری مشترک انجام شود؛ دسترسی متقاطع خواندن و نوشتن از API، دیتابیس، فایل، خروجی و کار پس‌زمینه بدون افشای اطلاعات یا اثر مالی رد شود. RLS با نقش واقعی runtime، context غایب و reuse اتصال بین دو کسب‌وکار، علاوه بر API، فایل و صف آزموده شود.
+
+[ ] Q04 — آزمون محاسبات، زمان و تبدیل واحد
+مالک اصلی: SmartCorePlatform
+اولویت: required | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: R03, T03, D03
+معیار پذیرش: وزن/عیار، تومان/ریال، تعداد/گرم، درصد/گردکردن، پیشنهاد منقضی و تغییر هم‌زمان تابلو با نمونه‌های مرزی معتبر باشند؛ در صورت فعال‌سازی API همان قرارداد هم آزموده شود.
+
+[ ] O01 — محیط آزمایشی یکپارچه و تنظیمات عملیاتی
+مالک اصلی: SmartCorePlatform
+اولویت: required | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: P01, I03, C01
+معیار پذیرش: Identity، Business، API و وب‌اپ با دیتابیس جدا، HTTPS، اسرار و تنظیمات درست بالا بیایند؛ مسیرهای تشخیصی برای مشتری عمومی نباشند؛ داده ساختگی از واقعی جدا باشد.
+
+[ ] O02 — پشتیبان‌گیری و تمرین بازیابی
+مالک اصلی: SmartCorePlatform
+اولویت: required | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: O01, F06, N04
+معیار پذیرش: بکاپ پایگاه داده و ضمیمه‌ها در مقصد جدا بازیابی شود؛ مانده‌ها و مراجع فایل‌ها پس از restore قابل تطبیق باشند؛ rollback قابل اجرا باشد.
+
+[ ] O03 — پذیرش نسخهٔ آزمایشی توسط صاحب کسب‌وکار
+مالک اصلی: SmartCorePlatform
+اولویت: required | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: O01, O02, O05, Q01, Q02, Q03
+معیار پذیرش: صاحب کسب‌وکار سناریوهای سند MVP را با دادهٔ کنترل‌شده بررسی کند؛ آزمون لازم پیامک واقعی با اجازه و سقف مشخص انجام و نتیجه ثبت شود؛ گیت‌های لازم SCI برای کاربران واقعی واقعاً تکمیل شوند. شماره مالک، حساب‌ها، SMS provider و دسترسی معتبر، عبور از release gate و پذیرش مالک پیش از استفاده واقعی ثبت شوند؛ انتخاب SMS پیش‌نیاز شروع کدنویسی نیست.
+
+[ ] O04 — انتشار محدود، پایش و برنامهٔ بازگشت
+مالک اصلی: SmartCorePlatform
+اولویت: required | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: O03
+معیار پذیرش: نسخهٔ مشخص، تنظیمات و migration آزموده، پایش خطا/پیامک/پرداخت/مغایرت و دستور بازگشت آماده باشد؛ انتشار واقعی پس از اجازهٔ همان اقدام انجام شود.
+
+[ ] O05 — ورود و تطبیق موجودی و مانده‌های شروع
+مالک اصلی: SmartCorePlatform
+اولویت: required | وضعیت: not_started | پیاده‌سازی: not_started
+وابستگی: W03, B04, F06, N04
+معیار پذیرش: فهرست آغازین کالا و امانت و تعهد پولی/کالایی با مالک تأیید و ثبت شود؛ منبع هر مانده معلوم و دریافت/پرداخت یا موجودی دوباره‌شماری نشود.
