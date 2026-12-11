@@ -5,31 +5,35 @@
     "SmartCoreBusiness": {
       "branch": "review/2026-12-11-b04",
       "commit": "4d4f044819320019550b10bf7da48336ba503092",
-      "baseCommit": "633457e0fb9e2eff4840dfddb2ffe0348d9f91ec",
+      "parentCommit": "20b0005fe8999e6d8f10e4ad99663dd058c31312",
+      "reviewBranchBase": "633457e0fb9e2eff4840dfddb2ffe0348d9f91ec",
       "document": "docs/mvp/B04_CUSTOMER_TRADE_ACCESS.md"
     },
     "SmartCoreBusinessCapability": {
       "branch": "review/2026-12-11-k03",
       "commit": "2ca5c844d7df611133601c4f905776ddbcab42ba",
-      "baseCommit": "c0447a6efeb641154bd7a15e274134ed2114e625",
+      "parentCommit": "b9904e53f85be43b269b6ea56f4661982cec0f76",
+      "reviewBranchBase": "c0447a6efeb641154bd7a15e274134ed2114e625",
       "document": "docs/mvp/K03_PURCHASE_DOCUMENTS.md"
     },
     "SmartCoreIdentity": {
       "branch": "review/2026-12-11-bff",
       "commit": "a5caccb02a17226cde166a1d5ddb39df385c84c1",
-      "baseCommit": "d1a28052723ea6e9430aec1d9fad018adf1249a4",
+      "parentCommit": "2ac60e4171a76e74730189b2aa5860890ecff28b",
       "document": "docs/mvp/BFF_B04_K03_ROUTES.md"
     },
     "arazgoldgalery": {
       "branch": "review/2026-12-11-w01",
       "commit": "05226b9bf080552411cb0f1ef2375f531282e0c0",
-      "baseCommit": "d1a28052723ea6e9430aec1d9fad018adf1249a4",
+      "parentCommit": "dbf60dfe9fbf11f4e71ef533385cf2c289b67337",
+      "reviewBranchBase": "d1a28052723ea6e9430aec1d9fad018adf1249a4",
       "document": "docs/W01_UI_SLICE.md"
     }
   },
   "compatibleRevisions": {
     "SmartCoreInventory": "9bd95adac692ff08bf825e34b1299cbabb945e8d",
-    "SmartCorePlatform": "bea5dcae2dc79edcf00c778616fb578ba52730eb"
+    "SmartCorePlatform": "bea5dcae2dc79edcf00c778616fb578ba52730eb",
+    "SmartCorePlatformCoordinationParent": "423722f054c0f64ace584229f0f8038a3d22eece"
   },
   "openDependencies": [
     "I01",
