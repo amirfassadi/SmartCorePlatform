@@ -12,6 +12,8 @@ const option = (name) => {
 };
 const identity = option("--identity");
 const business = option("--business");
+const araz = option("--araz");
+const faghih = option("--faghih");
 const consoleRoot = join(platform, "apps/console");
 const normalize = (buffer) =>
   Buffer.from(buffer.toString("utf8").replace(/\r\n/g, "\n"));
@@ -23,7 +25,23 @@ const files = [
   ["arabic", "vazirmatn-arabic-400-normal.woff2"],
   ["latin", "vazirmatn-latin-400-normal.woff2"],
 ];
-const roots = [{ root: consoleRoot, css: "src/app/smartcore.css" }];
+const roots = [
+  { root: consoleRoot, css: "src/app/smartcore.css" },
+];
+if (araz) {
+  await readFile(join(resolve(araz), "package.json"));
+  roots.push({
+    root: resolve(araz),
+    css: "public/smartcore.css",
+  });
+}
+if (faghih) {
+  await readFile(join(resolve(faghih), "package.json"));
+  roots.push({
+    root: resolve(faghih),
+    css: "public/smartcore.css",
+  });
+}
 if (identity) {
   await readFile(join(resolve(identity), "web/identity/package.json"));
   roots.push({
@@ -73,7 +91,7 @@ for (const item of roots) {
     ),
   );
   await sync(
-    join(item.root, "design-manifest.json"),
+    join(item.root, "public/design-manifest.json"),
     Buffer.from(
       JSON.stringify(
         {

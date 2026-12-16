@@ -1,3 +1,5 @@
+> Current local layout (2026-11-06): open `../../SmartCorePlatform.code-workspace` from the repository root. All active repositories are sibling directories under the collection `repos/`. Earlier path examples below describe the pre-consolidation layout. See the collection README and maintenance report for current paths.
+
 # Restore and verify the corrected Business implementation
 
 ## Required sibling layout
@@ -18,7 +20,7 @@ it rather than being replaced by a hand-maintained imitation.
 
 - Business repository:
   `codex/business-domain-validation` at
-  `193353807d44fdbaaf15a24a0a6b5fdc0d7b05d6`
+  `193353848bcd427195bb71529f0cd8b0ce1a3493`
 - Capability repository:
   `codex/business-capability-validation` at
   `b9904e53f85be43b269b6ea56f4661982cec0f76`
@@ -29,7 +31,7 @@ it rather than being replaced by a hand-maintained imitation.
 $root = Join-Path $env:TEMP "smartcore-reviewed-restore"
 Remove-Item $root -Recurse -Force -ErrorAction SilentlyContinue
 git clone https://github.com/amirfassadi/SmartCoreBusiness.git "$root/SmartCoreBusiness"
-git -C "$root/SmartCoreBusiness" checkout --detach 193353807d44fdbaaf15a24a0a6b5fdc0d7b05d6
+git -C "$root/SmartCoreBusiness" checkout --detach 193353848bcd427195bb71529f0cd8b0ce1a3493
 git clone https://github.com/amirfassadi/SmartCoreBusinessCapability.git "$root/SmartCoreBusinessCapability"
 git -C "$root/SmartCoreBusinessCapability" checkout --detach b9904e53f85be43b269b6ea56f4661982cec0f76
 node --version

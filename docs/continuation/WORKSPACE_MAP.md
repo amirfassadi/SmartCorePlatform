@@ -1,3 +1,7 @@
+> Active Araz development (2026-11-29): use `../../SmartCorePlatform.code-workspace` relative to the Platform repository, and `docs/mvp/araz-v1/MVP_FINAL.txt` in that repository. The older workspace paths below are historical provenance only.
+
+> Current local layout (2026-11-06): open `../../SmartCorePlatform.code-workspace` from the repository root. All active repositories are sibling directories under the collection `repos/`. Earlier path examples below describe the pre-consolidation layout. See the collection README and maintenance report for current paths.
+
 # SmartCore continuation map — 2026-11-05
 
 ## Primary continuation entry

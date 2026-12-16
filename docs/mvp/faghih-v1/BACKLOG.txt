@@ -1,0 +1,220 @@
+بک‌لاگ فقیه‌یار — نسخه 1.0.1
+آخرین بررسی: 2026-12-02 | 3 task done، 5 task in_progress/partial، 22 task باز.
+بازبینی 2026-12-02: اتصال HTTPS/BFF دوفرانت با حفظ آراز در ../../../../../copilot-reports/DUAL_FRONTEND_BFF_2026-12-02.md ثبت شد؛ پذیرش فقیه فقط به شواهد خودش متکی است.
+برش این نوبت: provisioning مالک و دعوت shared در Business پیش رفت؛ F-B01/F-B02 partial هستند. اجرای Chromium دوفرانت با offset پورت مستقل پاس شد؛ این regression، proof دعوت فقیه نیست.
+برش proof دعوت 2026-12-02: issuer/verifier Identity و مسیر پذیرش STAFF در Business/BFF پیاده شد؛ آزمون واحد مشترک 36/36 پاس است، اما پذیرش زندهٔ فقیه اجرا نشد. F-I01 باز می‌ماند؛ جزئیات: ../../../../../copilot-reports/INVITATION_PROOF_IMPLEMENTATION_2026-12-02.md.
+ارجاع araz-v1:X به معنی مصرف/تکمیل همان کار است، نه دستور ساخت مجدد.
+گزارش اجرای پایه: ../../../../../copilot-reports/FAGHIH_FOUNDATION_2026-12-02.md. PASS آراز برای پذیرش فقیه شاهد محسوب نشده است.
+
+[x] F-D00 — ثبت نسخه‌های سازگار و مرز LegalServices
+مرحله: M1 | مالک: SmartCorePlatform | وضعیت: done / implementation: completed
+وابستگی افزوده: ندارد
+مصرف مشترک: araz-v1:D01, araz-v1:P06
+معیار پذیرش: checkout/commit/dirty state و قراردادهای جاری ثبت؛ LegalServices زیرمرز BusinessCapability و تغییرات سازگار مشخص؛ ADR پیشنهادی خودکار Accepted نشود. فرانت‌اند مستقل در repos/faghihyar مالک رابط فقیه است؛ LegalServices در SmartCoreBusinessCapability پس از ثبت تصمیم مرز پیاده شود. ریپوی تازه برای فرانت لازم نیست و هویت/بک‌اند برند موازی ساخته نشود.
+  [x] branch/HEAD/تغییرات محلی و نبود HEAD فرانت در گزارش ثبت شد؛ کد Identity/Business/Capability و BFF بررسی شد.
+  [x] LegalServices زیرمرز SmartCoreBusinessCapability تعیین شد؛ API/schema/migration همان مالک است؛ هیچ ADR Accepted یا موتور workflow عمومی ساخته نشد.
+  [x] محدودیت سازگاری روشن است: source working treeهای مشترک dirty هستند و faghihyar HEAD ندارد؛ pin/آزمون مجموعه revision نیازمند تصمیم جداست.
+
+[x] F-D01 — قرارداد اشخاص بدون حساب و کد ملی
+مرحله: M1 | مالک: SmartCoreIdentity | وضعیت: done / implementation: contract_completed
+وابستگی افزوده: F-D00
+مصرف مشترک: ندارد
+معیار پذیرش: راه ثبت asserted party، مرجع مشترک، proof اتصال حساب بعدی، حداقل projection و منع lookup سراسری مستند و در ماژول مالک تعیین شود؛ invariant ثبت‌نام نقض نشود.
+  [x] قرارداد فعلی Identity: contact تأییدشده می‌سازد Person؛ همان flow سازمان شخصی و Membership می‌سازد و credential بعداً provisioning می‌شود؛ schema کد ملی ندارد.
+  [x] قیدها ثبت شدند: asserted contact/identity بدون proof، تطبیق کد ملی به‌تنهایی، lookup عمومی و ایجاد حساب/سازمان/پیام خودکار ممنوع.
+  [x] مالک در 2026-12-02 گزینه A برای F-D01-Q1 و گزینه A برای F-D01-Q2 را تأیید کرد؛ PartyAssertion محلی LegalServices و جلوگیری از تکرار کد ملی در همان مؤسسه.
+  [x] قرارداد PartyAssertion، فیلدهای unknown/incomplete/asserted، projection مجاز، dedup تراکنشی داخل مؤسسه، اصلاح و audit، منع lookup سراسری و proof purpose/target/expiry/replay تعریف و در ماژول canonical ثبت شد.
+  [x] آزمون P01 دیتابیس آزمون دو مؤسسه، رقابت هم‌زمان، خطای مجوز، correction/history، لغو رابطه فعال و عدم تغییر counts در Identity را بررسی کرد.
+  [ ] اتصال حساب و proof issuer در F-I01 غیرفعال می‌ماند؛ تطبیق کد ملی/موبایل proof نیست و مسیر registration موجود برای Party استفاده نمی‌شود.
+
+[x] F-D02 — تثبیت مرز مشاغل و grant
+مرحله: M1 | مالک: SmartCorePlatform | وضعیت: done / implementation: contract_completed
+وابستگی افزوده: F-D00
+مصرف مشترک: araz-v1:P02
+معیار پذیرش: Position/Assignment در Workforce، رابطه در Business و grant/scope و اجرای مجوز در capability مالک (برای پرونده: LegalServices) تعیین و قراردادها مشخص شوند؛ بدون نیاز به payroll.
+  [x] رابطهٔ Person-Business در Business است؛ Workforce فعلاً کد/HEAD اجرایی ندارد؛ تخصیص پرونده متعلق به LegalServices است.
+  [x] فرق رابطه، شغل، انتصاب و grant و محل اجرای scope در DECISIONS ثبت شد؛ payroll/حقوق/پورسانت خارج محدوده‌اند.
+  [x] مالک در 2026-12-02 گزینه B برای F-D02-Q1 را تأیید کرد؛ grant/scope متعلق به capability مالک است و Business مرجع رابطه فعال می‌ماند.
+  [x] ماتریس حداقلی مدیر حقوقی/وکیل تخصیص‌یافته/ثبت‌کننده محدود، issuer مستقل، scope، fail-closed و مجوز جداگانه سند/مالی در CAPABILITY ثبت شد.
+  [x] آزمون نشان داد owner بدون grant رد می‌شود، عضویت Business شرط لازم است و لغو آن درخواست بعدی را می‌بندد؛ runtime مجوز نوشتن grant یا اتصال هویت ندارد.
+  [ ] پیاده‌سازی Workforce Position/Assignment و اجرای case-scoped F-A01 مستقل و باز است؛ payroll خارج از بسته است.
+
+[ ] F-P01 — مصرف اجرای مشترک و قراردادهای فقیه
+مرحله: M1 | مالک: SmartCorePlatform | وضعیت: in_progress / implementation: partial
+وابستگی افزوده: F-D00
+مصرف مشترک: araz-v1:P01, araz-v1:P06
+معیار پذیرش: ابزار P01 موجود، migration ماژول مالک و BFF برای فقیه مصرف شوند؛ دو مؤسسه/فایل خصوصی و خطا/نسخه/API قرارداد دارند.
+  [x] Runner مشترک، migration موجود، BFF فقیه با session DB/key ring جدا و HTTPS origin مصرف شد؛ هر دو فرانت health=200.
+  [x] آزمون Chromium دوفرانت در دیتابیس‌های آزمون: ورود/خروج، CSRF، رد origin متقاطع و جدایی نشست host-only پاس شد.
+  [x] برش مستقل Party در P01: نقش migration/runtime محدود، migration checksumدار و idempotent، 14 تست capability، آزمون PostgreSQL LegalServices، 29 تست واحد و 3 تست PostgreSQL Business و 305 بررسی Identity/BFF پاس شدند.
+  [x] تلاش اولیه پیش از Chromium به‌علت برخورد listener به readiness نرسید؛ offsetهای قابل‌تنظیم افزوده شد؛ هیچ سرویس فعالی متوقف نشد.
+  [x] اجرای مجدد با SMARTCORE_E2E_PORT_OFFSET=20000 در Chromium واقعی: B1/B2، CSRF، رد origin متقاطع و جدایی نشست host-only پاس شد؛ این regression ورود/BFF است و proof/پذیرش دعوت نیست.
+  [ ] دو مؤسسه، API پرونده با قرارداد خطا/نسخه و فایل خصوصی هنوز پیاده/پذیرفته نشده‌اند.
+
+[ ] F-I01 — اشخاص و اتصال به ورود موجود
+مرحله: M1 | مالک: SmartCoreIdentity | وضعیت: not_started
+وابستگی افزوده: F-D01, F-P01
+مصرف مشترک: araz-v1:I01, araz-v1:I02, araz-v1:I03
+معیار پذیرش: ورود و release gate موجود حفظ؛ کد ملی دقیق و asserted contact/identity ثبت، تکرار محلی و proof اتصال حساب آزموده شود؛ حساب ناخواسته ایجاد نشود.
+
+[ ] F-B01 — مؤسسه و مالک اولیه امن
+مرحله: M1 | مالک: SmartCoreBusiness | وضعیت: in_progress / implementation: partial
+وابستگی افزوده: F-P01
+مصرف مشترک: araz-v1:B01, araz-v1:D01
+معیار پذیرش: همان provisioning Trade را مصرف/تکمیل کن؛ مدیر یک مؤسسه به مؤسسه دیگر نرسد؛ re-run تکراری نسازد و audit داشته باشد.
+  [x] PostgreSQL fixture جداگانهٔ مؤسسه TEST-ONLY فقیه با مالک مستقل؛ replay یک‌باره، audit، رد دسترسی مالک فروشگاه آراز و نبود grant حقوقی خودکار پاس شد.
+  [ ] Identity Ready/BFF واقعی برای مالک فقیه، اثبات restart و تکمیل F-P01 هنوز پذیرفته نشده‌اند.
+
+[ ] F-B02 — دعوت و رابطه کارکنان
+مرحله: M1 | مالک: SmartCoreBusiness | وضعیت: in_progress / implementation: partial
+وابستگی افزوده: F-I01, F-B01
+مصرف مشترک: araz-v1:B02, araz-v1:B03, araz-v1:B04
+معیار پذیرش: دعوت purposeدار، contact proof، انقضا/ابطال و پذیرش تک‌اثری؛ policy تأیید معرف آراز حفظ و به فقیه تحمیل نشود.
+  [x] purpose=STAFF و روش VerifiedMobile به‌صورت test-only ذخیره؛ انقضا/ابطال و تک‌اثری مشترک آزموده شد؛ بدون اتصال F-I01 مصرف مخاطب رد شد و رابطه کارکنان خودکار نساخت.
+  [x] regression مشترک نشست امن BFF دوفرانت در Chromium با پورت‌های ایزوله پاس شد؛ شاهد F-I01 یا پذیرش دعوت محسوب نمی‌شود.
+  [x] مسیر proof سمت Identity و شاخهٔ STAFF در پذیرش Business/BFF پیاده شد؛ آزمون‌های Business واحد 36/36 پاس شدند. این PASS پذیرش زندهٔ فقیه نیست.
+  [ ] PostgreSQL/BFF/Chromium برای فقیه اجرا نشده؛ F-I01 و اثبات contact/Party-account link بازند. عدم ایجاد Position/Assignment/grant/دسترسی پرونده باید در آزمون زنده نیز تأیید شود.
+
+[ ] F-W01 — مشاغل و انتصاب محدود
+مرحله: M1 | مالک: SmartCoreWorkforce | وضعیت: not_started
+وابستگی افزوده: F-D02, F-B02
+مصرف مشترک: ندارد
+معیار پذیرش: دو شغل برای یک نفر، تاریخ اثر و پایان انتصاب؛ عدم اختلاط رابطه/شغل/grant؛ قطع همکاری پرونده نیازمند جایگزینی را مشخص کند.
+
+[ ] F-A01 — مجوز مؤسسه و پرونده
+مرحله: M1 | مالک: SmartCoreBusinessCapability | وضعیت: in_progress / implementation: partial
+وابستگی افزوده: F-W01
+مصرف مشترک: araz-v1:P02
+معیار پذیرش: grant و case scope مستقل؛ مدیر مجاز، وکیل تخصیص‌یافته و ثبت‌کننده محدود؛ لغو در نشست فعال مؤثر و مشاهده سند/مالی جدا باشد.
+  [x] شالوده persistence و RLS برای party.read/create/correct در business scope با P01 آزموده شد.
+  [ ] grant issuer، Workforce، scope پرونده، نقش‌های کامل مدیر/وکیل/ثبت‌کننده و مجوزهای document/finance هنوز پیاده/پذیرفته نشده‌اند.
+
+[ ] F-L01 — ثبت خلاصه پرونده و اشخاص
+مرحله: M1 | مالک: SmartCoreBusinessCapability | وضعیت: not_started
+وابستگی افزوده: F-I01, F-B01, F-A01
+مصرف مشترک: ندارد
+معیار پذیرش: کد داخلی یکتا، عنوان/وضعیت، موکل یا نقص صریح و مسئول پیگیری؛ ثبت بدون حساب موکل، شماره قضایی، مالی یا مدارک ممکن باشد.
+
+[ ] F-L02 — تیم وکلا و مراحل رسیدگی
+مرحله: M1 | مالک: SmartCoreBusinessCapability | وضعیت: not_started
+وابستگی افزوده: F-L01
+مصرف مشترک: ندارد
+معیار پذیرش: دو وکیل/هماهنگ‌کننده و تاریخچه تغییر؛ چند مرحله/مرجع/شماره بدون حذف مرحله قبل؛ فهرست پرونده در انتظار تخصیص.
+
+[ ] F-L03 — اقدام بعدی و مهلت دستی
+مرحله: M1 | مالک: SmartCoreBusinessCapability | وضعیت: not_started
+وابستگی افزوده: F-L02
+مصرف مشترک: ندارد
+معیار پذیرش: مسئول، وضعیت، موعد دقیق یا date-only/unknown، منبع و تأیید؛ نتیجه و تاریخچه؛ شمسی round-trip و هشدار overdue/بدون موعد جدا.
+
+[ ] F-L04 — گزارش کار و تاریخچه
+مرحله: M1 | مالک: SmartCoreBusinessCapability | وضعیت: not_started
+وابستگی افزوده: F-L03
+مصرف مشترک: araz-v1:P03
+معیار پذیرش: eventDate/recordedAt/author، خلاصه و گزارش داخلی؛ ویرایش هم‌زمان conflict دهد و سوابق تخصیص/موعد محفوظ باشند.
+
+[ ] F-P02 — فایل خصوصی و حسابرسی مشترک
+مرحله: M1 | مالک: SmartCorePlatform | وضعیت: not_started
+وابستگی افزوده: F-P01, F-A01, F-L01
+مصرف مشترک: araz-v1:P03, araz-v1:P04, araz-v1:P05
+معیار پذیرش: فایل با سقف و نوع معتبر، case/document grant، ثبت دانلود حساس؛ تغییر ID، حذف تخصیص و cross-business دسترسی ندهند.
+
+[ ] F-C01 — سیاست یادآوری و تحویل دعوت
+مرحله: M1 | مالک: SmartCoreCommunication | وضعیت: not_started
+وابستگی افزوده: F-L03, F-B02
+مصرف مشترک: araz-v1:C01, araz-v1:C02
+معیار پذیرش: in-app مستقل از SMS؛ مسیر مشترک ارسال یا تحویل دستی لینک با وضعیت صادقانه؛ تغییر موعد/لغو، یادآوری نامعتبر نسازد؛ محتوای حساس بیرون نرود.
+
+[ ] F-U01 — ورود، ثبت خلاصه و صفحه پرونده
+مرحله: M1 | مالک: faghihyar | وضعیت: in_progress / implementation: partial
+وابستگی افزوده: F-P01, F-L02, F-P02
+مصرف مشترک: ندارد
+معیار پذیرش: برند مستقل RTL/mobile، BFF واقعی؛ فرم سریع، شخص/موکل، تیم و مراحل/مدارک؛ خطای مجوز و conflict و نشست درست باشد. آماده‌سازی برنامه در repos/faghihyar انجام شود: manifest و lockfile، دستورهای dev/build، تنظیمات نمونه بدون اسرار و مصرف طراحی مشترک Platform؛ راه‌اندازی پوسته را می‌توان مستقل از API پرونده پیش برد، ولی تکمیل تسک منوط به وابستگی‌های موجود و مسیر واقعی مرورگر است. ورود/نشست از Identity و BFF مشترک و داده پرونده از LegalServices مصرف شود؛ API هویت یا قواعد حقوقی در ریپوی فرانت ایجاد نشود. F-U01..F-U04 در همین ریپوی مستقل اجرا شوند؛ Trading/Inventory و فرانت آراز پیش‌نیاز ساخت پوسته فقیه نیستند.
+  [x] package/lock، dev/build، نمونه env بی‌اسرار، favicon برند و راهنمای اجرا ایجاد شد؛ build و design --check پاس شدند.
+  [x] پوسته RTL و موبایل در مرورگر واقعی (390 و 320)، بدون overflow افقی و خطای کنسول بررسی شد.
+  [x] ورود/خروج واقعی از BFF مشترک در دیتابیس آزمون و CSRF/جدایی نشست در Chromium واقعی پاس شد؛ Development هم HTTPS و cookieهای Secure/HttpOnly/SameSite=Lax و host-only را نشان داد.
+  [ ] LegalServices API پرونده، فهرست/فرم عملیاتی و فایل خصوصی متصل نیستند؛ هیچ دادهٔ جعلی نمایش داده نمی‌شود؛ F-L02/F-P02 و بخش‌های باقیمانده F-P01 بازند.
+
+[ ] F-U02 — داشبورد و کارهای وکلا
+مرحله: M1 | مالک: faghihyar | وضعیت: not_started
+وابستگی افزوده: F-U01, F-L04, F-C01
+مصرف مشترک: ندارد
+معیار پذیرش: فیلترهای مجاز، امروز/هفت روز/معوق/بدون اقدام/بدون وکیل/ناقص با داده واقعی و صفحه‌بندی؛ وکیل فقط امور مجاز ببیند.
+
+[ ] F-Q01 — پذیرش زنده چندمؤسسه و بازیابی
+مرحله: M1 | مالک: SmartCorePlatform | وضعیت: not_started
+وابستگی افزوده: F-U02
+مصرف مشترک: araz-v1:Q03, araz-v1:O01, araz-v1:O02, araz-v1:O03, araz-v1:O04
+معیار پذیرش: دو مؤسسه، دو پرونده متفاوت، وکیل محدود، شخص مشترک؛ Chromium تا DB/file واقعی، لغو دسترسی، retry/concurrency و restore موفق؛ regression مسیرهای مشترک آراز و فقیه و آزمون‌های هسته ماژول متناسب با تغییر؛ بدون وابستگی به اجرای کیمیا.
+
+[ ] F-D04 — سازگاری Service پرونده‌ای و زمان‌دار
+مرحله: M2 | مالک: SmartCoreBusinessCapability | وضعیت: not_started
+وابستگی افزوده: F-D00
+مصرف مشترک: ندارد
+معیار پذیرش: نوع خدمت و duration رزرو شرطی؛ خدمت bookable همچنان duration مثبت بخواهد و آزمون هسته Service حفظ شود؛ نوع مبلغ توافقی به معنی صفر/رایگان نباشد.
+
+[ ] F-S01 — خدمات، مشاوره و پذیرش
+مرحله: M2 | مالک: SmartCoreBusinessCapability | وضعیت: not_started
+وابستگی افزوده: F-Q01, F-D04
+مصرف مشترک: ندارد
+معیار پذیرش: درخواست جدید، بررسی تعارض و تصمیم، پیشنهاد دامنه و مبلغ نسخه‌دار، پذیرش صریح و تبدیل تک‌اثری به پرونده.
+
+[ ] F-L05 — توافق و اعلام وکالت
+مرحله: M2 | مالک: SmartCoreBusinessCapability | وضعیت: not_started
+وابستگی افزوده: F-S01
+مصرف مشترک: ندارد
+معیار پذیرش: مدارک هویتی/طرف مقابل، شرایط پرداخت، قرارداد و منبع تعهدات؛ تخصیص/تأیید مدارک/اعلام وکالت جدا و تاریخچه‌دار.
+
+[ ] F-F01 — اقساط و دریافت و پرداخت پرونده
+مرحله: M2 | مالک: SmartCoreFinance | وضعیت: not_started
+وابستگی افزوده: F-L05
+مصرف مشترک: araz-v1:F01, araz-v1:F02, araz-v1:F03, araz-v1:F04, araz-v1:F05, araz-v1:F06
+معیار پذیرش: تعهد و تخصیص جزئی/مانده/رسید/تأیید/هزینه؛ ثبت تکراری اثر مضاعف ندهد؛ افتتاحیه تاریخی needs_reconciliation و فاقد دوباره‌شماری.
+
+[ ] F-C02 — قالب و تحویل یادآوری بیرونی
+مرحله: M2 | مالک: SmartCoreCommunication | وضعیت: not_started
+وابستگی افزوده: F-C01, F-F01
+مصرف مشترک: araz-v1:C01, araz-v1:C02
+معیار پذیرش: provider واقعی مجاز، template حداقلی و locale fallback؛ retry، delivery unknown و مخاطب/مجوز معتبر؛ OTP موازی نساز.
+
+[ ] F-U03 — پنل موکل و پذیرش/مالی
+مرحله: M2 | مالک: faghihyar | وضعیت: not_started
+وابستگی افزوده: F-L05, F-F01, F-C02
+مصرف مشترک: ندارد
+معیار پذیرش: موکل فقط پرونده متصل به هویت اثبات‌شده و داده منتشرشده را ببیند؛ یادداشت داخلی، حساب طرف مقابل و اسناد محدود پنهان باشند.
+
+[ ] F-Q02 — پذیرش مسیر مشاوره تا پرونده و مالی
+مرحله: M2 | مالک: SmartCorePlatform | وضعیت: not_started
+وابستگی افزوده: F-U03
+مصرف مشترک: araz-v1:O01, araz-v1:O02, araz-v1:O03, araz-v1:O04
+معیار پذیرش: مسیر واقعی مشاوره/توافق/تکمیل/قسط/تخصیص/اعلام/پیگیری در مرورگر؛ دو موکل و cross-business؛ داده و مالی و فایل پس از restart/restore سازگار.
+
+[ ] F-D03 — تعیین دامنه و تأیید سهم شرکا
+مرحله: M3 | مالک: SmartCoreBusiness | وضعیت: not_started
+وابستگی افزوده: F-D00
+مصرف مشترک: ندارد
+معیار پذیرش: مالکیت در Business یا legal Organization دقیق تعیین؛ share count/کل/درصد/تاریخ و قدرت تأیید مشخص؛ هیچ اثر قانونی/مالی یا دسترسی از اظهار تنها نتیجه نشود.
+
+[ ] F-B03 — ثبت مشارکت و سهم
+مرحله: M3 | مالک: SmartCoreBusiness | وضعیت: not_started
+وابستگی افزوده: F-D03, F-B02
+مصرف مشترک: ندارد
+معیار پذیرش: دعوت شریک، declared/confirmed و تاریخچه؛ مجموع سهام و سهم نامعلوم طبق مدل تعیین‌شده؛ بدون payroll/توزیع سود و بدون دسترسی خودکار پرونده.
+
+[ ] F-SC01 — زمان آزاد مشاوره
+مرحله: M3 | مالک: SmartCoreScheduling | وضعیت: not_started
+وابستگی افزوده: F-S01
+مصرف مشترک: ندارد
+معیار پذیرش: قرارداد عمومی availability با provider فقیه و timezone/بازه مشغولیت، پس از بررسی وضعیت واقعی پیاده‌سازی؛ deadline پرونده مستقل بماند.
+
+[ ] F-R01 — رزرو جلسه مشاوره
+مرحله: M3 | مالک: SmartCoreReservation | وضعیت: not_started
+وابستگی افزوده: F-SC01
+مصرف مشترک: ندارد
+معیار پذیرش: hold/confirm/cancel/reschedule مشترک؛ دو رزرو هم‌زمان یک ظرفیت موفق نشوند؛ وقت دادگاه با رزرو خودکار جایگزین نشود.
+
+[ ] F-U04 — رابط شریک و نوبت‌دهی
+مرحله: M3 | مالک: faghihyar | وضعیت: not_started
+وابستگی افزوده: F-B03, F-R01
+مصرف مشترک: ندارد
+معیار پذیرش: نمایش سهم صرفاً برای مجاز و نوبت‌دهی از API مشترک؛ وضعیت پیشنهاد/تأیید و conflict صادقانه باشد.

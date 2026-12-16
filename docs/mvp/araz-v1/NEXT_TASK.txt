@@ -1,0 +1,22 @@
+گام بعدی آراز — D01 و تثبیت revision set سازگار
+تاریخ به‌روزرسانی: 2026-12-07 (Asia/Tehran)
+گزارش اصلی: ../../../../../copilot-reports/ARAZ_SHARED_PLATFORM_FIRST_RELEASE_2026-12-05.md
+
+پذیرش‌های این برش (2026-12-07)
+- K02: قطعه یکتا/LOT وزنی بر مدل canonical موجود پذیرفته شد. Chromium واقعی سه مرجع ساخت؛ PostgreSQL actor، Business، item/unit/step/assay snapshot، دو مبنای خرید متفاوت و نبود اثر موجودی/پرداخت برای تعریف را تأیید کرد.
+- D03: مبلغ IRR دقیق و دو ورودی صریح TOTAL_AMOUNT/UNIT_PRICE با exactPricing و snapshot پایدار به عملیات K02 متصل شد؛ تبدیل خاموش مبنا انجام نمی‌شود. معیارهای مستقیم D03 اکنون implementation-complete هستند.
+- K01: ثبات واحد/عیار پس از مصرف، رد UPDATE/DELETE در PostgreSQL runtime و عدم انتقال موجودی/ownership به replacement پذیرفته شده‌اند.
+- R01: برش manual BUY/SELL قبلاً و در اجرای کامل تازه همچنان پذیرفته است؛ P03 فقط 6/8 = 75% می‌ماند و دسته‌های payment/delivery بازند.
+
+وضعیت تسک‌ها و وابستگی‌ها
+- K02 implementation-complete، اما status in_progress است تا وابستگی‌های K01 و D03 رسماً بسته شوند؛ وابستگی K01 به B01/P06 و وابستگی D03 به D01 حذف نشده‌اند.
+- D03 implementation-complete، اما status in_progress فقط به‌دلیل D01 است: revision set ثابت و سازگار هنوز تصویب/ثبت نشده.
+- K01 در_progress/partial می‌ماند تا B01 (I01/P02/P03)، D03 و P06 (D01) طبق گراف وابستگی بسته شوند؛ برای K01 درصد تعریف نشده.
+- R01 implementation-complete در همین scope است، اما status آن به‌دلیل K01/D03/P03 باز می‌ماند. P03 روی 6/8 = 75% است؛ payment/delivery و P01 بازند.
+
+گام اجرایی بعد
+1. D01: پس از مجازشدن ثبت نسخه‌ها، revisionهای دقیق و سازگار تمام مخازن درگیر را بازبینی و به‌صورت immutable ثبت کن؛ در وضعیت فعلی که تغییرات dirty هستند و stage/commit ممنوع است، D01 را نبند.
+2. پس از D01، status K01/D03/K02/R01 را فقط طبق وابستگی‌های باقی‌مانده بازبینی کن؛ هیچ dependency را برای done صوری حذف نکن.
+3. R02 (درصد/تابلو)، معامله، پرداخت و تحویل خارج از این slice بمانند؛ P03 تا evidence مستقل پرداخت/تحویل و P01 روی 6/8 بماند.
+
+در اجرای اخیر، Development دست‌نخورده ماند؛ P01 از DB آزمون ایزوله و Growth receiver با PostgreSQL آزمون ایزوله استفاده کرد؛ SMS ارسال نشد. هیچ stage/commit/push/merge/deploy انجام نشده و staged deletion SmartCoreIOT حفظ شد.

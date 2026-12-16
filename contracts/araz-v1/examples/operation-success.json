@@ -1,0 +1,12 @@
+{
+  "contractVersion": "1.0",
+  "operationId": "trading.request.create",
+  "requestId": "9b53f423-14c0-4b8c-82c8-5bc5b3b04d31",
+  "operationInstanceId": "c1ff40ae-476c-414c-a095-c98e919b6d84",
+  "occurredAt": "2026-11-30T00:33:24Z",
+  "result": {
+    "tradeRequestId": "67a37d64-f8bf-496f-90aa-9f7fe40274a7",
+    "status": "pending_manager_review",
+    "receivedAt": "2026-11-30T00:33:24Z"
+  }
+}

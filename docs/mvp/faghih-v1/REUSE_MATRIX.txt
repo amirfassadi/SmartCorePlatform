@@ -1,0 +1,68 @@
+نقشه مصرف مشترک و افزوده فقیه — نسخه 1.0.1
+2026-12-01
+
+SmartCorePlatform | قراردادها، امنیت مشترک و اجرای یکپارچه
+تحویل: M1
+مصرف: araz-v1:D01، araz-v1:P01، araz-v1:P02، araz-v1:P03، araz-v1:P04، araz-v1:P05، araz-v1:P06، araz-v1:Q03، araz-v1:O01، araz-v1:O02، araz-v1:O03، araz-v1:O04
+افزوده: modules/PLATFORM_MVP_FAGHIH.txt
+مبنا: MVP آراز در PLATFORM_MVP.txt؛ قرارداد عملیات P06 و ابزار P01/BFF موجود مصرف شوند. شواهد قبلی مربوط به برش مشخص Development/Testing هستند؛ پذیرش فقیه جداست.
+
+SmartCoreIdentity | هویت اشخاص و مصرف ورود مشترک
+تحویل: M1
+مصرف: araz-v1:D02، araz-v1:I01، araz-v1:I02، araz-v1:I03
+افزوده: modules/IDENTITY_MVP_FAGHIH.txt
+مبنا: IDENTITY_MVP آراز و بسته جاری registration مبنای اجرایی‌اند؛ سند KIMIA_IDENTITY_MVP فقط سابقه طراحی خوانده‌شده است و الزام محصول فعال نیست. مسیر جاری موبایل+رمز/BFF و محدودیت انتشار مصرف شوند؛ طرح ثبت‌نام ایمیل یا موبایل و ADRهای Proposed به‌صرف این سند تصویب یا بازنویسی نمی‌شوند.
+
+SmartCoreBusiness | مؤسسه، روابط، دعوت و grant کسب‌وکاری
+تحویل: M1; governance=M3
+مصرف: araz-v1:B01، araz-v1:B02، araz-v1:B03، araz-v1:B04
+افزوده: modules/BUSINESS_MVP_FAGHIH.txt
+مبنا: هسته Business/BusinessPersonRelationship و B01/B02 آراز مصرف و تکمیل شوند؛ رابطه کسب‌وکاری، نقش اعلامی، سهم مالکیت و grant مستقل‌اند.
+
+SmartCoreWorkforce | مشاغل و انتصاب کارکنان
+تحویل: M1-minimum; compensation=deferred
+مصرف: قابلیت جدید یا مصرف هسته عمومی پس از بررسی؛ بدون تسک آراز متناظر
+افزوده: modules/WORKFORCE_MVP_FAGHIH.txt
+مبنا: ریپو موجود است ولی MVP کارکنان اجرایی ندارد؛ README مربوط به DOOR_ACCESS_P1 صرفاً Deferred است. BUSINESS_PERSON_RELATIONSHIP، Position را مرز بالقوه Workforce می‌داند. F-D02 مالکیت محدود این توسعه را ثبت می‌کند.
+
+SmartCoreBusinessCapability | خدمات و دامنه تخصصی LegalServices
+تحویل: M1 legal; M2 service/intake
+مصرف: قابلیت جدید یا مصرف هسته عمومی پس از بررسی؛ بدون تسک آراز متناظر
+افزوده: modules/CAPABILITY_MVP_FAGHIH.txt
+مبنا: Trading آراز و Service عمومی دو زیرمرز مستقل‌اند؛ اسناد قدیمی کیمیا فقط سابقه طراحی Service هستند؛ LegalServices به‌عنوان زیرماژول مشخص همین ریپو برای فقیه پیشنهاد شده و در F-D00 پیش از schema/API تثبیت می‌شود. موتور معامله را به پرونده تغییر نام نده.
+
+SmartCoreFinance | حق‌الزحمه و گردش مالی پرونده
+تحویل: M2
+مصرف: araz-v1:F01، araz-v1:F02، araz-v1:F03، araz-v1:F04، araz-v1:F05، araz-v1:F06
+افزوده: modules/FINANCE_MVP_FAGHIH.txt
+مبنا: MVP مالی آراز مبنای اجرایی است؛ KIMIA_FINANCE_MVP فقط سابقه طراحی خوانده‌شده است؛ Money، contextType/contextId، تعهد، پرداخت، تخصیص و اصلاح مشترک یک‌بار ساخته شوند. M1 وابسته به مالی نیست.
+
+SmartCoreCommunication | دعوت و یادآوری بدون افشای پرونده
+تحویل: M1 in-app policy; M2 external
+مصرف: araz-v1:C01، araz-v1:C02
+افزوده: modules/COMMUNICATION_MVP_FAGHIH.txt
+مبنا: adapter/outbox و مسیر OTP Identity و C01 آراز مشترک‌اند. C02 هسته تحویل قابل استفاده دارد ولی قالب و مخاطب معامله به فقیه کپی نمی‌شود.
+
+SmartCoreScheduling | زمان آزاد برای مشاوره
+تحویل: M3 optional booking
+مصرف: قابلیت جدید یا مصرف هسته عمومی پس از بررسی؛ بدون تسک آراز متناظر
+افزوده: modules/SCHEDULING_MVP_FAGHIH.txt
+مبنا: آراز در MVP فعلی به Scheduling متکی نیست؛ این نیاز برای فقیه در M3 تعریف می‌شود. KIMIA_SCHEDULING_MVP فقط سابقه طراحی است؛ وجود فایل به معنی پیاده‌سازی یا قابلیت آماده نیست.
+
+SmartCoreReservation | رزرو جلسه مشاوره
+تحویل: M3 optional booking
+مصرف: قابلیت جدید یا مصرف هسته عمومی پس از بررسی؛ بدون تسک آراز متناظر
+افزوده: modules/RESERVATION_MVP_FAGHIH.txt
+مبنا: hold/confirm/cancel/reschedule نیاز M3 فقیه است؛ ابتدا کد و قرارداد عمومی موجود بررسی و سپس شکاف پیاده‌سازی شود. KIMIA_RESERVATION_MVP فقط سابقه طراحی است؛ وجود سند به معنی رزرو آماده نیست.
+
+faghihyar | رابط فارسی فقیه‌یار
+تحویل: M1; M2 client portal
+مصرف: قابلیت جدید یا مصرف هسته عمومی پس از بررسی؛ بدون تسک آراز متناظر
+افزوده: modules/FRONTEND_MVP_FAGHIH.txt
+مبنا: ریپوی برند مستقل است؛ طراحی/فونت مشترک Platform و BFF موجود مصرف شود. کد اختصاصی آراز، Trading یا User محلی کپی نشود. checkout فقیه در workspace هنوز آماده نشده؛ این بسته ریپو را clone/push نمی‌کند.
+
+قاعده: D03/D04 آراز شامل سیاست نرخ/وزن/معامله‌اند؛ فقط قرارداد واحد پول/زمان مرتبط بازاستفاده شود، نه کل سیاست معامله. B03 تأیید معرف در فقیه policy جدا دارد. C02/F01..F06 قسمت هسته مشترک دارند و بخش قالب/منشأ هر دامنه جداست. Q/O آزمون و عملیات مرتبط مصرف شوند، نه شرط تکمیل خریدوفروش طلا برای ثبت پرونده.
+Inventory، Resource، IoT، Talk و ServiceBusiness legacy در M1/M2 وابستگی ندارند. سند PDF/Word، موجودی کالا محسوب نمی‌شود. Workforce payroll و سود شرکا به برنامه بعدی موکول‌اند.
+
+اصلاح دامنه نسخه 1.0.1 — 2026-12-01
+طبق توضیح مالک فقط آراز و فقیه‌یار در برنامه فعال SmartCore هستند. کیمیا پروژه جداشده است و تکمیل روی این پلتفرم برای آن ادعا نمی‌شود. اسناد KIMIA فقط سابقه طراحی‌اند و هیچ وابستگی اجرا، regression محصول یا انتشار برای کیمیا تعریف نمی‌کنند. Service، Scheduling و Reservation از نظر کد/قرارداد موجود بررسی و برای نیاز واقعی فقیه تکمیل می‌شوند؛ وجود سند قدیمی نشانه آماده‌بودن نیست.

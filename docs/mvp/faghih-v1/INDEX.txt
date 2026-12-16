@@ -1,0 +1,33 @@
+MVP فقیه‌یار — راهنمای شروع
+نسخه 1.0.1 | بازبینی اجرایی: 2026-12-02
+
+روش انتخاب‌شده: افزوده MVP-FAGHIH روی مبنای مشترک؛ جایگزین دامنهٔ آراز نیست و وضعیت هر محصول فقط با شواهد همان محصول به‌روز می‌شود.
+
+وضعیت آخرین اجرا: F-D00 با شاهد بررسی قرارداد/مرز بسته شد؛ F-D01، F-D02 و زیرکار مستقل پوسته F-U01 در حال انجام و partial هستند. انتخاب‌های F-D01-Q1=A، F-D01-Q2=A و F-D02-Q1=B توسط مالک تأیید شدند؛ قراردادهای تفصیلی و API پرونده بازند. ورود زنده دوفرانت در DUAL_FRONTEND_BFF_2026-12-02.md گزارش شده و پذیرش کامل F-U01 نیست.
+گزارش اجرا: ../../../../../copilot-reports/FAGHIH_FOUNDATION_2026-12-02.md
+
+MVP_FINAL.txt — دامنه M1/M2/M3، قواعد مشترک و معیار اتمام
+BACKLOG.json — مرجع تسک‌ها و وابستگی‌ها؛ 30 تسک افزوده/اتصال/پذیرش، وضعیت روز در فایل ثبت می‌شود
+BACKLOG.txt — نمای خواندنی همان تسک‌ها
+REUSE_MATRIX.json و REUSE_MATRIX.txt — ارجاع کار مشترک و وضعیت مشاهده‌شده مبنا
+DECISIONS.txt — تصمیم‌های محدود لازم پیش از بسته مرتبط
+SOURCE_MANIFEST.json — مسیر و SHA256 منابع خوانده‌شده
+NEXT_TASK.txt — بستهٔ بعدی و گیت‌های باز
+modules/*_MVP_FAGHIH.txt — افزوده دقیق هر ماژول
+
+SmartCorePlatform → modules/PLATFORM_MVP_FAGHIH.txt [M1]
+SmartCoreIdentity → modules/IDENTITY_MVP_FAGHIH.txt [M1]
+SmartCoreBusiness → modules/BUSINESS_MVP_FAGHIH.txt [M1; governance=M3]
+SmartCoreWorkforce → modules/WORKFORCE_MVP_FAGHIH.txt [M1-minimum; compensation=deferred]
+SmartCoreBusinessCapability → modules/CAPABILITY_MVP_FAGHIH.txt [M1 legal; M2 service/intake]
+SmartCoreFinance → modules/FINANCE_MVP_FAGHIH.txt [M2]
+SmartCoreCommunication → modules/COMMUNICATION_MVP_FAGHIH.txt [M1 in-app policy; M2 external]
+SmartCoreScheduling → modules/SCHEDULING_MVP_FAGHIH.txt [M3 optional booking]
+SmartCoreReservation → modules/RESERVATION_MVP_FAGHIH.txt [M3 optional booking]
+faghihyar → modules/FRONTEND_MVP_FAGHIH.txt [M1; M2 client portal]
+
+تمام فایل‌های modules مرجع canonical هستند؛ فایل هم‌نام در docs/mvp/faghih-v1 ریپوی مالک، فقط locator است.
+فایل‌های جدید محلی‌اند؛ commit/push/انتشار انجام نشده و تسک اجرایی تیک نخورده است.
+
+اصلاح دامنه نسخه 1.0.1 — 2026-12-01
+طبق توضیح مالک فقط آراز و فقیه‌یار در برنامه فعال SmartCore هستند. کیمیا پروژه جداشده است و تکمیل روی این پلتفرم برای آن ادعا نمی‌شود. اسناد KIMIA فقط سابقه طراحی‌اند و هیچ وابستگی اجرا، regression محصول یا انتشار برای کیمیا تعریف نمی‌کنند. Service، Scheduling و Reservation از نظر کد/قرارداد موجود بررسی و برای نیاز واقعی فقیه تکمیل می‌شوند؛ وجود سند قدیمی نشانه آماده‌بودن نیست.

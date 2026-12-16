@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "repositories": {
+    "SmartCorePlatform": "platform",
+    "SmartCoreIdentity": "identity-and-browser-gateway",
+    "SmartCoreBusiness": "business-membership-and-authorization",
+    "SmartCoreBusinessCapability": "commerce-catalog-purchases-and-pricing",
+    "SmartCoreInventory": "inventory-ledger",
+    "SmartCoreGrowth": "referral-attribution",
+    "SmartCoreFinance": "planned-settlement",
+    "SmartCoreCommunication": "planned-notification-delivery",
+    "arazgoldgalery": "first-storefront"
+  },
+  "browserContract": "SmartCoreIdentity/contracts/bff-browser.openapi.yaml",
+  "operationContract": "SmartCorePlatform/contracts/araz-v1/operation-v1.schema.json",
+  "dependencies": {
+    "arazgoldgalery": ["SmartCoreIdentity"],
+    "SmartCoreIdentity": ["SmartCoreBusiness", "SmartCoreBusinessCapability", "SmartCoreInventory", "SmartCoreGrowth"],
+    "SmartCoreBusiness": ["SmartCorePlatform", "SmartCoreIdentity", "SmartCoreGrowth"],
+    "SmartCoreBusinessCapability": ["SmartCoreBusiness"],
+    "SmartCoreInventory": ["SmartCorePlatform", "SmartCoreBusiness", "SmartCoreBusinessCapability"],
+    "SmartCoreGrowth": []
+  },
+  "runtimeChecks": {
+    "SmartCorePlatform/contracts/araz-v1": "test",
+    "SmartCoreBusiness": "test:unit",
+    "SmartCoreBusinessCapability": "test",
+    "SmartCoreInventory": "test:unit",
+    "SmartCoreGrowth": "growth-unit",
+    "arazgoldgalery/e2e": "registration-ui"
+  }
+}

@@ -1,0 +1,55 @@
+تصمیم‌های تأییدشده مالک — 2026-12-02 | Asia/Tehran
+منبع: تأیید صریح مالک در همین گفتگو: «این سه تصمیم تایید است».
+این تأیید محدود به سه انتخاب زیر در MVP فقیه‌یار است؛ سایر ADRها یا گیت‌های انتشار تأیید نشده‌اند.
+
+[x] F-D01-Q1 = A — PartyAssertion در LegalServices با partyId و businessId محلی؛ داده اظهارشده هویت canonical نیست. identityPersonId اختیاری فقط پس از proof مستقل و purpose-bound متصل شود. برای ثبت طرف پرونده حساب، Credential، سازمان، Membership یا پیام ناخواسته ساخته نشود.
+[x] F-D01-Q2 = A — ثبت کد ملی معتبر تکراری داخل همان مؤسسه متوقف و به رکورد موجود در محدوده مجاز ارجاع شود؛ اصلاح/رفع تعارض مجوز و تاریخچه داشته باشد. uniqueness و lookup سراسری بین مؤسسات ایجاد نشود؛ کد ملی نامعلوم/ناقص به‌عنوان نقص ثبت شود و مانع ثبت اولیه پرونده نباشد. تطبیق کد ملی proof هویت نیست.
+[x] F-D02-Q1 = B — هر capability مالک grant/scope خود است؛ Business رابطه فعال با مؤسسه را اثبات، Workforce شغل/انتصاب را ثبت و LegalServices مجوز پرونده را اجرا کند. عنوان شغل، عضویت یا CaseAssignment به‌تنهایی مجوز نیست؛ مالک Business نیز خودکار grant حقوقی ندارد. لغو دسترسی در نشست فعال باید مؤثر باشد.
+
+وضعیت انتخاب: گیت انتخاب مالک برای این سه پرسش بسته است؛ این تأیید به F-D03/F-D04 یا release gate تعمیم ندارد.
+به‌روزرسانی 2026-12-02: معیار قراردادی F-D01 و F-D02 با قرارداد تفصیلی و آزمون‌های ثبت‌شده در `modules/CAPABILITY_MVP_FAGHIH.txt` و `copilot-reports/FAGHIH_PARTY_ACCESS_2026-12-02.md` بسته شد. این به معنی تکمیل F-I01/F-W01/F-A01/F-L01 یا فعال‌سازی proof/link نیست؛ برش persistence فقط PartyAssertion و مجوز business-scope را پوشش می‌دهد.
+
+شرح مبنا، گزینه‌های مقایسه‌شده و سایر تصمیم‌ها:
+
+تصمیم‌های لازم پیش از بسته مربوط — نسخه 1.0.1
+2026-12-01
+این موارد نیازهای محصول را حفظ می‌کنند؛ تأیید ADR یا قابلیت موجود ادعا نمی‌شود.
+
+F-D00 | M1 | SmartCorePlatform + SmartCoreBusinessCapability
+موضوع: مرز LegalServices و نسخه سازگار
+وضعیت: نیازمند تعیین و ثبت در شروع همان بسته؛ مانع کار مستقل نیست.
+خروجی لازم: اجرای حقوقی زیرمرز BusinessCapability؛ شاخه/commit و تغییرات محلی هر ماژول و wire contract واقعی ثبت شود. تصمیم دامنه این محصول از ADR کلی پلتفرم تفکیک شود.
+یافته کد 2026-12-02: SmartCoreBusinessCapability کد Service دارد، اما LegalServices/API/schema/migration ندارد. پیشنهاد مرز این MVP: ماژول LegalServices داخل همین ریپو؛ قراردادهای پرونده، API، schema و migration همگی مالکیت همین ریپو. Identity فقط هویت/ورود، Business مؤسسه و رابطه، Workforce فقط Position/Assignment، Platform قرارداد و design tokens، و faghihyar رابط است. موتور workflow عمومی یا بک‌اند برند ساخته نمی‌شود. این مرزبندی پیشنهاد اجرایی MVP است، نه پذیرش ADR یا مجوز ساخت migration/API پیش از بستن گیت‌های زیر.
+
+F-D01 | M1 | SmartCoreIdentity + SmartCoreBusinessCapability
+موضوع: ثبت شخص بدون حساب
+وضعیت در زمان تصویب: انتخاب مالک تأیید شد؛ در ادامه قرارداد در CAPABILITY تکمیل شد؛ proof/link واقعی همچنان در F-I01 باز است.
+خروجی لازم: مدل فعلی ثبت‌نام Person/Organization/Membership/Credential است. برای شخص اظهارشده بدون حساب قرارداد جدا لازم است: Party assertion محلی با reference اختیاری Person؛ Party assertion هویت canonical دوم نیست. proof اتصال بعدی و منع جست‌وجوی سراسری تعریف شود؛ قرارداد جاری در `modules/CAPABILITY_MVP_FAGHIH.txt` است.
+یافته کد 2026-12-02: Identity `persons` را فقط از contact یکتای تأییدشده می‌سازد؛ در همان تراکنش `organizations` از نوع Personal و `memberships` ساخته می‌شوند و Credential در گام provisioning بعدی می‌آید. schema فعلی کد ملی ندارد؛ BFF/API عمومی lookup کد ملی هم ندارد. بنابراین Register/Verify مسیر ثبت موکل یا طرف مقابل نیست.
+ثابت‌های امنیتی لازم در اجرا: موبایل/نام/کد ملی واردشده توسط کارمند asserted و تأییدنشده است؛ تطبیق مقدار تایپ‌شده به‌تنهایی proof اتصال حساب نیست. اتصال بعدی فقط با نشست Identity احرازشده و proof مستقلِ purpose-bound انجام می‌شود، نه با تطبیق کد ملی/موبایل. هیچ lookup سراسری، افشای وجود Person/مؤسسه دیگر، Credential، Session، Organization شخصی، Membership یا پیام خودکار برای طرف پرونده ایجاد نشود.
+سؤال مالک F-D01-Q1: مرجع شخص ثبت‌نشده کدام باشد؟
+گزینه A — LegalServices یک PartyAssertion با partyId محلی در businessId، مشخصات asserted و `identityPersonId` اختیاری پس از proof نگه دارد؛ کد ملی فقط در دامنه مجاز همان مؤسسه مقایسه شود. اثر: مرز Identity و ثبت‌نام حفظ و نشت سراسری کم می‌شود؛ اتصال آینده و dedup بین مؤسسات پیچیده‌تر است و تکرار بین مؤسسات مجاز می‌ماند.
+گزینه B — Identity یک نوع صریح non-login Person با مرجع canonical ایجاد کند که از Credential/Organization/Membership جدا باشد؛ پرونده فقط PersonId مرجع بگیرد. اثر: اتصال بعدی ساده‌تر و هویت مشترک ممکن است؛ تغییر schema/API/مجوزهای Identity و آزمون حریم خصوصی/پیکربندی انتشار لازم است و خطر تبدیل آن به directory یا نقض invariant ثبت‌نام بالاتر است.
+سؤال مالک F-D01-Q2: کد ملی معتبرِ یکسان داخل یک business چگونه dedup شود؟
+گزینه A — ثبت/assertion دوم در همان business متوقف و به رکورد محلی قبلی ارجاع داده شود؛ اثر: تکرار کمتر، ولی خطای ورود/تصحیح نیازمند فرآیند مجاز و تاریخچه‌دار است.
+گزینه B — رکورد دوم مجاز باشد و فقط هشدار/صف بررسی بدهد؛ اثر: ادغام اشتباه کمتر، ولی تکرار تا رسیدگی دستی باقی می‌ماند. در هر دو گزینه uniqueness/lookup بین مؤسسات ممنوع می‌ماند. انتخاب فعلی مالک برای این سؤال گزینه A است؛ شرح گزینه B فقط سابقه مقایسه است.
+
+F-D02 | M1 | SmartCoreWorkforce + SmartCoreBusiness + SmartCorePlatform
+موضوع: مشاغل، انتصاب و grant
+وضعیت در زمان تصویب: انتخاب مالک تأیید شد؛ قرارداد تفصیلی در CAPABILITY تکمیل شد؛ Workforce و اجرای کامل grant پرونده همچنان تسک‌های باز هستند.
+خروجی لازم طبق تصمیم مالک: Position/Assignment در Workforce، رابطه در Business، grant/scope در capability مالک و اجرای مجوز در همان دامنه؛ LegalServices مالک grant پرونده است. هیچ شغل یا دعوت بدون grant مجوز نسازد. قرارداد و نگاشت permission در `modules/CAPABILITY_MVP_FAGHIH.txt` تثبیت شده است.
+یافته کد 2026-12-02: Business Person Relationship و owner/member checks دارد؛ سند BUSINESS_PERSON_RELATIONSHIP صریحاً permission را مالکیت Business نمی‌داند. AccessGrant عمومی/پرونده‌ای در کد جاری پیدا نشد. Workforce checkout فعلی HEAD و کد اجرایی Position/Assignment ندارد. CaseAssignment باید در LegalServices باشد و به شغل/عضویت تبدیل نشود.
+سؤال مالک F-D02-Q1: مرجع grant کجا ذخیره شود؟
+گزینه A — Business مرجع AccessGrant عمومی business-scoped باشد و دامنه‌ها هر بار membership/grant معتبر و case scope را اعمال کنند. اثر: لغو متمرکزتر؛ اما با مرز مستند فعلی Business (عدم مالکیت permission) تعارض دارد و خطر ساخت هسته مجوز عمومی/وابستگی همه دامنه‌ها را دارد.
+گزینه B — هر capability grant و scope خودش را مالک/اجرا کند؛ Business فقط رابطه فعال شخص با مؤسسه را اثبات کند، Workforce شغل/انتصاب را ثبت کند و LegalServices دسترسی پرونده/CaseAssignment را اعمال کند. اثر: مرز مالکیت شفاف‌تر و بدون God Object؛ لغو و آزمون هر capability باید مستقل انجام شود. مالک در 2026-12-02 گزینه B را تأیید کرد؛ قرارداد اجرایی و آزمون‌ها هنوز باید تکمیل شوند.
+در هر دو گزینه: نام شغل، رابطه STAFF، دعوت یا CaseAssignment به‌تنهایی permission نیست. حقوق، payroll و پورسانت خارج این بسته‌اند. هیچ grant یا schemaای در این اجرای پوسته ساخته نشد.
+
+F-D03 | M3 | SmartCoreBusiness
+موضوع: مالکیت شریک
+وضعیت: نیازمند تعیین و ثبت در شروع همان بسته؛ مانع کار مستقل نیست.
+خروجی لازم: سهم در یک Business یا شخصیت حقوقی مالک چند Business؟ تا تعیین مبنا و قدرت تأیید، اعلام سهم فقط draft است؛ تعداد سهم بدون مخرج/کل به درصد تبدیل نشود و سود/اختیار از آن نتیجه نشود.
+
+F-D04 | M2 | SmartCoreBusinessCapability
+موضوع: Service وقت‌دار و پرونده‌ای
+وضعیت: نیازمند تعیین و ثبت در شروع همان بسته؛ مانع کار مستقل نیست.
+خروجی لازم: برای bookable duration مثبت، برای خدمت خروجی/پرونده‌ای duration رزرو اجباری نباشد؛ مبلغ توافقی با مبلغ صفر فرق دارد. قرارداد Service عمومی، migration/نسخه و آزمون‌های هسته پیش از تغییر تعیین شوند؛ اجرای محصول کیمیا خارج از محدوده است.

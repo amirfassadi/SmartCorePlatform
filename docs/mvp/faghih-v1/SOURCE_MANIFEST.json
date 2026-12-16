@@ -1,0 +1,204 @@
+{
+  "version": "1.0.1",
+  "date": "2026-12-01",
+  "timezone": "Asia/Tehran",
+  "method": "Read local module MVPs and supporting scope/contracts; hashes pin worktree files, not remote publication. Current conversation through 2026-12-01 supplies Faghih product requirements.",
+  "sources": [
+    {
+      "path": "E:/miranco.project/SmartCorePlatform/repos/SmartCorePlatform/docs/mvp/araz-v1/MVP_FINAL.txt",
+      "sha256": "5293815ed8fc7acb2e083317b5b8082178d79dc5cdc4d115f6797a84e88aa89c",
+      "usage": "platform_or_araz_reference"
+    },
+    {
+      "path": "E:/miranco.project/SmartCorePlatform/repos/SmartCorePlatform/docs/mvp/araz-v1/INDEX.txt",
+      "sha256": "66e38d3361e442f7c5df61dc7674632a10716bda94796d3c471890101c5776b4",
+      "usage": "platform_or_araz_reference"
+    },
+    {
+      "path": "E:/miranco.project/SmartCorePlatform/repos/SmartCorePlatform/docs/mvp/araz-v1/BACKLOG.json",
+      "sha256": "200122e46aec82c21c26aa3b20edb68aecb098d0734e2c2c0ad24c6c9eb23ddc",
+      "usage": "platform_or_araz_reference"
+    },
+    {
+      "path": "E:/miranco.project/SmartCorePlatform/repos/SmartCorePlatform/docs/mvp/araz-v1/BACKLOG.txt",
+      "sha256": "bef6d6a3ab4608f7d9a2ca2346d74a8d0c251bca6b79afef06d79000febddc44",
+      "usage": "platform_or_araz_reference"
+    },
+    {
+      "path": "E:/miranco.project/SmartCorePlatform/repos/SmartCorePlatform/docs/mvp/araz-v1/PLATFORM_MVP.txt",
+      "sha256": "aaa5f186dd472e1043e4b9eaecd9286b4598d079245bae830ae8b0ea7bec4712",
+      "usage": "platform_or_araz_reference"
+    },
+    {
+      "path": "E:/miranco.project/SmartCorePlatform/repos/SmartCorePlatform/docs/mvp/araz-v1/IDENTITY_MVP.txt",
+      "sha256": "2940334878b388669637735b54c37ded50f5affecfff1cc2419b64c6f3f8c31a",
+      "usage": "platform_or_araz_reference"
+    },
+    {
+      "path": "E:/miranco.project/SmartCorePlatform/repos/SmartCorePlatform/docs/mvp/araz-v1/BUSINESS_MVP.txt",
+      "sha256": "7e7485aef131b7793597cc21fe30f587c3516cde38dca1126d8ea3fa73c2b94d",
+      "usage": "platform_or_araz_reference"
+    },
+    {
+      "path": "E:/miranco.project/SmartCorePlatform/repos/SmartCorePlatform/docs/mvp/araz-v1/CAPABILITY_MVP.txt",
+      "sha256": "b1ea424fca8ae7f9f7bd500deacd0cfb008a2eac83860342679e6e436a5c614c",
+      "usage": "platform_or_araz_reference"
+    },
+    {
+      "path": "E:/miranco.project/SmartCorePlatform/repos/SmartCorePlatform/docs/mvp/araz-v1/INVENTORY_MVP.txt",
+      "sha256": "b39ff05fe0bf1ee36414dec35909176c1eecc74ded297496314db589fa0c19b5",
+      "usage": "platform_or_araz_reference"
+    },
+    {
+      "path": "E:/miranco.project/SmartCorePlatform/repos/SmartCorePlatform/docs/mvp/araz-v1/FINANCE_MVP.txt",
+      "sha256": "fd8e6a4bd7be9704e506511db0b4b89c561dd5e38a5d18d8d3adc67d8cd3ee1d",
+      "usage": "platform_or_araz_reference"
+    },
+    {
+      "path": "E:/miranco.project/SmartCorePlatform/repos/SmartCorePlatform/docs/mvp/araz-v1/COMMUNICATION_MVP.txt",
+      "sha256": "f3a53271a455f9befa10cf92b2ef044ec59d5b610d053f76ad837fdae1805471",
+      "usage": "platform_or_araz_reference"
+    },
+    {
+      "path": "E:/miranco.project/SmartCorePlatform/repos/SmartCorePlatform/docs/mvp/araz-v1/FRONTEND_MVP.txt",
+      "sha256": "4e46439c3b018d87277903bd31cfea89f45e3804947bfa02ce86f193ea97020a",
+      "usage": "platform_or_araz_reference"
+    },
+    {
+      "path": "E:/miranco.project/SmartCorePlatform/repos/SmartCorePlatform/docs/mvp/araz-v1/FOUNDATION_BASELINE.md",
+      "sha256": "b73f23b5f2e497c0e3be361b23e2f97db45884839a999d99ce42eea9bda6d398",
+      "usage": "platform_or_araz_reference"
+    },
+    {
+      "path": "E:/miranco.project/SmartCorePlatform/repos/SmartCoreBusiness/docs/KIMIA_BUSINESS_MVP.md",
+      "sha256": "a4e356a12008fd989547ea8893a0aac658618426577cda047db9cacba07b971f",
+      "usage": "historical_design_only_not_active_scope"
+    },
+    {
+      "path": "E:/miranco.project/SmartCorePlatform/repos/SmartCoreBusiness/docs/BUSINESS_PERSON_RELATIONSHIP.md",
+      "sha256": "1a9bbab8762afd821f8930303b547f4f24766001494ce2ba65c797bf7aefeb27",
+      "usage": "platform_or_araz_reference"
+    },
+    {
+      "path": "E:/miranco.project/SmartCorePlatform/repos/SmartCoreBusinessCapability/docs/KIMIA_SERVICE_MVP.md",
+      "sha256": "3cb23f66dbadb8a7af72a13dceee04573c9137718dec9e49838d576df247188c",
+      "usage": "historical_design_only_not_active_scope"
+    },
+    {
+      "path": "E:/miranco.project/SmartCorePlatform/repos/SmartCoreIdentity/docs/KIMIA_IDENTITY_MVP.md",
+      "sha256": "08d60fe900230076d8711507cd5ab8ab2c8c46f2354bbc6e2896545fd32c2c69",
+      "usage": "historical_design_only_not_active_scope"
+    },
+    {
+      "path": "E:/miranco.project/SmartCorePlatform/repos/SmartCoreIdentity/docs/registration/README.md",
+      "sha256": "2ea3472aa71d19289a32889abf7b0ff726b2ce425563f6e8c01ed9de8ba04bc6",
+      "usage": "platform_or_araz_reference"
+    },
+    {
+      "path": "E:/miranco.project/SmartCorePlatform/repos/SmartCoreFinance/docs/KIMIA_FINANCE_MVP.md",
+      "sha256": "521a90b28d2274338b61e35c7550afe10f47510fd1ae0ee8ca65cbf9cbfb1b2a",
+      "usage": "historical_design_only_not_active_scope"
+    },
+    {
+      "path": "E:/miranco.project/SmartCorePlatform/repos/SmartCoreCommunication/docs/KIMIA_COMMUNICATION_MVP.md",
+      "sha256": "66ba322c8b975d875a7fa2266d9503bc89fdb383d8ff87aabbd88e95662bd034",
+      "usage": "historical_design_only_not_active_scope"
+    },
+    {
+      "path": "E:/miranco.project/SmartCorePlatform/repos/SmartCoreScheduling/docs/KIMIA_SCHEDULING_MVP.md",
+      "sha256": "1de7bf91bcbcaaf09b27953c74a33c9ed3feaab7bae8ab1f03a4fa4b836d3109",
+      "usage": "historical_design_only_not_active_scope"
+    },
+    {
+      "path": "E:/miranco.project/SmartCorePlatform/repos/SmartCoreReservation/docs/KIMIA_RESERVATION_MVP.md",
+      "sha256": "5294b4d388421fa8d324aed45599b2d4782157d5e2da7a409e774b84489b3d2b",
+      "usage": "historical_design_only_not_active_scope"
+    },
+    {
+      "path": "E:/miranco.project/SmartCorePlatform/repos/SmartCoreWorkforce/docs/mvp/DOOR_ACCESS_P1/README.md",
+      "sha256": "0ee1c1dcdaaea89faf513b9257c08349f2cca7cc7d22a0e4ffc3bfdfe9fb58e4",
+      "usage": "platform_or_araz_reference"
+    },
+    {
+      "path": "E:/miranco.project/SmartCorePlatform/docs/business/handoff/BUSINESS_ONBOARDING_MODULE_MAP.md",
+      "sha256": "71d4a7562e7b8a30cb68b68d6bf005c4601c3e19961a28f6a1cb439aac54780b",
+      "usage": "platform_or_araz_reference"
+    },
+    {
+      "path": "E:/miranco.project/SmartCorePlatform/copilot-reports/I01_P02.txt",
+      "sha256": "484e9fc635d6d44cd4cae06b834433c515e0e6da42ad8510117dd6c961a0e3f5",
+      "usage": "platform_or_araz_reference"
+    },
+    {
+      "path": "E:/miranco.project/SmartCorePlatform/copilot-reports/P01.txt",
+      "sha256": "a2b4723db113ed7d807983d13d1219144ff4753f23b54e21508f5e29c44be2f9",
+      "usage": "platform_or_araz_reference"
+    }
+  ],
+  "repositories": [
+    {
+      "repository": "SmartCorePlatform",
+      "branch": "codex/unified-console",
+      "head": "ced09c3bf78d35cb259c2f74ef4243b673f366ac",
+      "note": "Local worktree contains pre-existing changes; HEAD alone is not specification/code completeness."
+    },
+    {
+      "repository": "SmartCoreIdentity",
+      "branch": "codex/unified-identity-ui",
+      "head": "dee9693985fb586c3bbc99841a10b57a41c64d7c",
+      "note": "Local worktree contains pre-existing changes; HEAD alone is not specification/code completeness."
+    },
+    {
+      "repository": "SmartCoreBusiness",
+      "branch": "codex/business-domain-validation",
+      "head": "193353848bcd427195bb71529f0cd8b0ce1a3493",
+      "note": "Local worktree contains pre-existing changes; HEAD alone is not specification/code completeness."
+    },
+    {
+      "repository": "SmartCoreWorkforce",
+      "branch": "main",
+      "head": null,
+      "note": "Local worktree contains pre-existing changes; HEAD alone is not specification/code completeness."
+    },
+    {
+      "repository": "SmartCoreBusinessCapability",
+      "branch": "codex/business-capability-validation",
+      "head": "b9904e53f85be43b269b6ea56f4661982cec0f76",
+      "note": "Local worktree contains pre-existing changes; HEAD alone is not specification/code completeness."
+    },
+    {
+      "repository": "SmartCoreFinance",
+      "branch": "main",
+      "head": "ac7186cf2f1233b8b5461931694c9e7494b32505",
+      "note": "Local worktree contains pre-existing changes; HEAD alone is not specification/code completeness."
+    },
+    {
+      "repository": "SmartCoreCommunication",
+      "branch": "main",
+      "head": "27bca416e4479469272fadaf12f6ce1bbe1456be",
+      "note": "Local worktree contains pre-existing changes; HEAD alone is not specification/code completeness."
+    },
+    {
+      "repository": "SmartCoreScheduling",
+      "branch": "main",
+      "head": "3b3becbeff212e3d7c06795883910cd2492d5ab3",
+      "note": "Local worktree contains pre-existing changes; HEAD alone is not specification/code completeness."
+    },
+    {
+      "repository": "SmartCoreReservation",
+      "branch": "main",
+      "head": "5b5206f45c62a2dd1e2ce5d69ad31c3ec508bc77",
+      "note": "Local worktree contains pre-existing changes; HEAD alone is not specification/code completeness."
+    }
+  ],
+  "arazBaselinePreserved": true,
+  "notRuntimeVerification": true,
+  "activeProjects": [
+    "arazgoldgalery",
+    "faghihyar"
+  ],
+  "excludedProject": {
+    "name": "KimiaBeauty",
+    "reason": "Owner clarification 2026-12-01: separate project; not completed on SmartCorePlatform. No implementation, acceptance or release dependency."
+  }
+}

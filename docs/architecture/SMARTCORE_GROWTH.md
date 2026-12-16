@@ -112,13 +112,12 @@ without a platform referrer, not for referral preservation. Therefore a complete
 three-owner-store integration is not claimed. Delivery flags remain opt-in and
 public release gates remain in force.
 
-G10 remains blocked by missing executable referral issuance/consumption, not by
-the Growth receiver: Identity `StartRegistration`/`VerifyRegistration` do not
-accept a platform invitation, and the Growth host has no authenticated
-`GROWTH_REFERRAL` issuer/consumer route. No actual platform-referral path was
-verified. G11's current PostgreSQL harness covers Business and Growth only;
-its platform referrer is a fixture, not an Identity registration. This does not
-establish three-owner attribution preservation.
+G10 is partially verified by the fresh three-owner run below: platform
+referral issuance/resolution/revocation reached the real Growth HTTP receiver,
+and Identity registration, verification, Ready/outbox and delivery reached
+Growth PostgreSQL. That run does not issue through the browser BFF session
+route, and does not cover all expiry, revocation, invalid-token and competing
+referral cases end-to-end. Therefore G10 remains open.
 
 Business now has a private, gated `POST /v1/business/invitations` endpoint for
 issuing invitations to an authenticated internal caller. It is not connected to
@@ -145,12 +144,56 @@ includes INTRODUCER_APPROVED, two different Business introducers, retry before
 and after destination commit, backoff, out-of-order acceptance rejection, tenant
 isolation and preservation of an existing platform-referral fixture. This
 supersedes the in-memory-only delivery limitation above for this new harness.
-It does not replace real Identity referral issuance, the three-owner harness,
-Chromium/BFF approval, messaging or the operational transaction gate.
+The later three-owner verification below supersedes the earlier limitation
+about real Identity referral issuance. It does not replace Chromium/BFF
+approval, messaging or the operational transaction gate.
 
 BFF/API and the Identity test harness built without warnings. The fresh Identity
 regression was repeated twice on the dedicated PostgreSQL database and passed
 313 checks each time. The old timing failure was not reproduced; its precise
 cause remains unproven. The test-only diagnostic commit is local and not pushed;
 the Identity branch also contains earlier unpushed work, so it was not published.
-G10–G14 remain open.
+### Fresh three-owner verification — 2026-12-03
+
+From `repos/SmartCoreBusiness`, `npm run test:growth` passed 3/3 tests with
+PostgreSQL 18 and the workspace-local `.dotnet/dotnet.exe`. Its disposable
+cluster had separate Identity, Business and Growth databases, official
+migrations, restricted runtime roles, and actual loopback Identity, Business
+and Growth HTTP services. The new flow exercised Growth issue/resolve/revoke,
+Identity signup and OTP verification, Ready and its transactional referral
+outbox, delivery retry after a lost post-commit acknowledgement, and Growth
+PostgreSQL persistence after receiver restart. It then accepted two real
+Business CUSTOMER invitations for the same Person in different businesses,
+using two different introducers. Concurrent duplicate acceptance was
+idempotent, each relationship stayed `PendingApproval`, tenant history remained
+separate, and Business acceptance did not replace platform attribution.
+
+G10 and G11 remain open: issuance was invoked as a signed service request,
+not through the browser BFF; not all invalid/expired/revoked and restart cases
+were run through the complete Identity flow; competing platform referrals and
+the operational transaction gate remain unverified. No browser, real message
+delivery, deployment, commit or push is claimed by this run.
+
+### Fresh Araz BFF/Chromium referral verification — 2026-12-03
+
+A separate isolated P01 B2 run then exercised platform-referral issuance,
+resolve and revoke through the authenticated Araz BFF session in real
+Chromium on the HTTPS origin. It completed referred registration, OTP
+verification, Identity Ready/outbox delivery, and verified the attribution in
+the isolated Growth PostgreSQL database. The same run verified that direct
+registration creates no platform attribution, and malformed or revoked
+referrals do not block Ready or create attribution. A temporary Growth
+receiver outage after Identity commit recovered after receiver restart and
+retry. Browser checks found no URL/browser-storage token leakage or page
+JavaScript errors. Identity API/BFF/tests and the browser build succeeded;
+the P01 B2 run completed successfully. It used the protected Development OTP
+inbox and sent no real messages.
+
+This supersedes only the prior statement that Araz BFF/Chromium referral
+issuance had not been exercised. G10 remains open for end-to-end expiry and
+competing-referral cases. G11 remains open for the outstanding three-owner
+failure/restart and edge-case scenarios; the B2 browser run does not replace
+the separate three-owner PostgreSQL/HTTP harness. G12–G14, real Communication
+delivery, the operational transaction gate, and release approval remain open.
+Only the isolated P01-managed PostgreSQL cluster was stopped; existing
+Development services/data were preserved. No commit, push or deploy occurred.

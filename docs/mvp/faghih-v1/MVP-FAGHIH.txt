@@ -1,0 +1,10 @@
+افزوده MVP فقیه‌یار برای SmartCorePlatform
+نسخه 1.0.1 | 2026-12-01
+
+مرجع canonical: modules/PLATFORM_MVP_FAGHIH.txt
+مرجع محلی مطلق: E:/miranco.project/SmartCorePlatform/repos/SmartCorePlatform/docs/mvp/faghih-v1/modules/PLATFORM_MVP_FAGHIH.txt
+نمای کلی: E:/miranco.project/SmartCorePlatform/repos/SmartCorePlatform/docs/mvp/faghih-v1/INDEX.txt
+
+این فایل راهنمای ارجاع است؛ کپی دوم scope/تسک نیست. فایل canonical را همراه MVP موجود همان ماژول بخوان.
+مرحله: M1
+MVP آراز و وضعیت پیاده‌سازی آن تغییر نکرده است؛ پروژه‌های فعال: آراز و فقیه‌یار.

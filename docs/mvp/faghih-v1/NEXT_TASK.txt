@@ -1,0 +1,17 @@
+بسته بعدی فقیه‌یار — F-I01 و F-B01؛ حفظ ترتیب وابستگی‌های پرونده
+2026-12-02 | Asia/Tehran
+
+F-D00/F-D01/F-D02 قرارداداً بسته‌اند؛ تصمیم‌های A/A/B و شواهد در DECISIONS.txt، BACKLOGها و modules/CAPABILITY_MVP_FAGHIH.txt ثبت شده‌اند. برش فعلی PartyAssertion فقط repository/schema/RLS و آزمون داده P01 است؛ API عمومی یا پرونده ساخته نشده است.
+
+نتایج همین نوبت:
+- `node .\repos\SmartCorePlatform\tools\p01\p01.mjs test`: migration LegalServices در دیتابیس آزمون دو بار اجرا شد؛ checksum ثبت/بررسی شد؛ 14 تست unit capability، integration PostgreSQL LegalServices، 29 unit و 3 PostgreSQL test Business و 305 بررسی Identity/BFF پاس شدند.
+- `node .\repos\SmartCorePlatform\tools\p01\p01.mjs test-bff-dual`: ingress آزمون پیش از readiness خارج شد؛ `p01.mjs status` پس از آن originهای ثابت و BFFها را healthy گزارش کرد (سازگار با برخورد listener). هیچ process فعالی متوقف نشد. PASS پیشین فقط شاهد گزارش DUAL_FRONTEND_BFF_2026-12-02.md است.
+- گزارش کامل: `../../../../../copilot-reports/FAGHIH_PARTY_ACCESS_2026-12-02.md`.
+
+ترتیب کوچک‌ترین بسته بعد:
+1. F-B01: مسیر owner provisioning Business موجود را برای مؤسسه فقیه با تست مجزا مصرف کن؛ مدل/Provisioner موازی نساز.
+2. F-I01: قرارداد و اجراکننده proof مستقل Identity را تعیین کن؛ purpose/target binding، expiry، replay protection و عدم ساخت حساب ناخواسته را بیازمای. تا آن زمان identityPersonId/link بسته بماند.
+3. سپس F-B02 پذیرش دعوت STAFF را از PostgreSQL/BFF و Chromium فقیه‌یار جداگانه اجرا و بررسی کن؛ issuer/verifier مشترک اکنون پیاده شده ولی اجرای زنده نشده است. dependencyهای F-I01/F-B01 باز بمانند. بعد از پذیرش لازم F-W01 (Position/Assignment)، سپس F-A01 (grant issuer و scope پرونده) پیش بروند.
+4. فقط پس از تکمیل F-I01، F-B01 و F-A01 وارد F-L01 شو؛ F-P02 فایل خصوصی و مجوزهای مستقل سند/مالی نیز پیش‌نیاز پذیرش کامل رابط هستند.
+
+هیچ وابستگی از PASS آراز نتیجه‌گیری نشود؛ F-U01 و F-P01 هنوز partial هستند. D01 آراز، گیت‌های انتشار Identity و آزمون‌های recovery مبتنی بر Linux جداگانه حفظ شوند. در هر برش، فقط داده P01 test استفاده شود؛ commit/push/merge/deploy یا تغییر داده واقعی ممنوع است.

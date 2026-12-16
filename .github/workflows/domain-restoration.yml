@@ -48,7 +48,7 @@ jobs:
 
       - name: Verify pinned heads
         run: |
-          test "$(git -C SmartCoreBusiness rev-parse HEAD)" = "193353807d44fdbaaf15a24a0a6b5fdc0d7b05d6"
+          test "$(git -C SmartCoreBusiness rev-parse HEAD)" = "193353848bcd427195bb71529f0cd8b0ce1a3493"
           test "$(git -C SmartCoreBusinessCapability rev-parse HEAD)" = "b9904e53f85be43b269b6ea56f4661982cec0f76"
 
       - name: Run Business suite

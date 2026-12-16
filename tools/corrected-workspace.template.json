@@ -1,30 +1,157 @@
 {
   "folders": [
-    { "name": "SmartCorePlatform — canonical checkout", "path": "{{platformRoot}}" },
-    { "name": "SmartCoreIdentity — canonical repo", "path": "{{workspaceRoot}}/repos/SmartCoreIdentity" },
-    { "name": "SmartCoreIdentity — original legacy/reference checkout", "path": "{{originalIdentityRoot}}" },
-    { "name": "SmartCoreBusiness — canonical foundation", "path": "{{workspaceRoot}}/repos/SmartCoreBusiness" },
-    { "name": "SmartCoreBusinessCapability — canonical capabilities", "path": "{{workspaceRoot}}/repos/SmartCoreBusinessCapability" },
-    { "name": "SmartCoreInventory — canonical repo", "path": "{{workspaceRoot}}/repos/SmartCoreInventory" },
-    { "name": "SmartCoreScheduling — canonical repo", "path": "{{workspaceRoot}}/repos/SmartCoreScheduling" },
-    { "name": "SmartCoreReservation — canonical repo", "path": "{{workspaceRoot}}/repos/SmartCoreReservation" },
-    { "name": "SmartCoreCommunication — canonical repo", "path": "{{workspaceRoot}}/repos/SmartCoreCommunication" },
-    { "name": "SmartCoreTalk — canonical repo", "path": "{{workspaceRoot}}/repos/SmartCoreTalk" },
-    { "name": "SmartCoreIOT — canonical repo", "path": "{{workspaceRoot}}/repos/SmartCoreIOT" },
-    { "name": "SmartCoreIOT — reconstructed local copy (not Git authority)", "path": "{{originalIotRoot}}" },
-    { "name": "Identity — development review view", "path": "{{unifiedIdentityRoot}}" },
-    { "name": "Unified Console — development view", "path": "{{unifiedConsoleRoot}}" },
-    { "name": "ServiceBusiness — legacy/reference reuse only", "path": "{{legacyServiceBusinessRoot}}" },
-    { "name": "KimiaBeauty — postponed consumer (not architecture)", "path": "{{workspaceRoot}}/repos/KimiaBeauty" }
+    {
+      "name": "SmartCore — workspace and shared documents",
+      "path": "."
+    },
+    {
+      "name": "SmartCorePlatform",
+      "path": "repos/SmartCorePlatform"
+    },
+    {
+      "name": "arazgoldgalery — آراز / frontend",
+      "path": "repos/arazgoldgalery"
+    },
+    {
+      "name": "faghihyar — فقیه‌یار / frontend",
+      "path": "repos/faghihyar"
+    },
+    {
+      "name": "SmartCoreBusiness",
+      "path": "repos/SmartCoreBusiness"
+    },
+    {
+      "name": "SmartCoreBusinessCapability",
+      "path": "repos/SmartCoreBusinessCapability"
+    },
+    {
+      "name": "SmartCoreCommunication",
+      "path": "repos/SmartCoreCommunication"
+    },
+    {
+      "name": "SmartCoreFinance",
+      "path": "repos/SmartCoreFinance"
+    },
+    {
+      "name": "SmartCoreIOT",
+      "path": "repos/SmartCoreIOT"
+    },
+    {
+      "name": "SmartCoreIdentity",
+      "path": "repos/SmartCoreIdentity"
+    },
+    {
+      "name": "SmartCoreInventory",
+      "path": "repos/SmartCoreInventory"
+    },
+    {
+      "name": "SmartCoreReservation",
+      "path": "repos/SmartCoreReservation"
+    },
+    {
+      "name": "SmartCoreResource",
+      "path": "repos/SmartCoreResource"
+    },
+    {
+      "name": "SmartCoreScheduling",
+      "path": "repos/SmartCoreScheduling"
+    },
+    {
+      "name": "SmartCoreServiceBusiness — legacy reference",
+      "path": "repos/SmartCoreServiceBusiness"
+    },
+    {
+      "name": "SmartCoreTalk",
+      "path": "repos/SmartCoreTalk"
+    },
+    {
+      "name": "SmartCoreWorkforce",
+      "path": "repos/SmartCoreWorkforce"
+    },
+    {
+      "name": "SmartCoreDrive",
+      "path": "repos/SmartCoreDrive"
+    },
+    {
+      "name": "SmartCoreGrowth",
+      "path": "repos/SmartCoreGrowth"
+    },
+    {
+      "name": "SmartCore",
+      "path": "repos/SmartCore"
+    },
+    {
+      "name": "KimiaBeauty - preserved product repository",
+      "path": "repos/KimiaBeauty"
+    }
   ],
   "settings": {
     "files.encoding": "utf8",
+    "git.autoRepositoryDetection": "subFolders",
     "search.exclude": {
       "**/.git": true,
       "**/node_modules": true,
+      "**/.venv": true,
+      "**/.next": true,
+      "archive/**": true,
+      "repos/KimiaBeauty/**": true,
       "**/bin": true,
       "**/obj": true
     },
-    "git.autoRepositoryDetection": "subFolders"
+    "files.exclude": {
+      "archive": true,
+      "repos/KimiaBeauty": true,
+      "repos": true
+    }
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "SmartCore: verify workspace layout",
+        "type": "process",
+        "command": "python",
+        "args": [
+          "maintenance/sync_platform_repositories.py",
+          "--verify-only"
+        ],
+        "options": {
+          "cwd": "${workspaceFolder:SmartCorePlatform}/../.."
+        },
+        "problemMatcher": []
+      },
+      {
+        "label": "SmartCore: generate workspace copy",
+        "type": "process",
+        "command": "node",
+        "args": [
+          "tools/generate-corrected-workspace.mjs",
+          "--workspace-root",
+          "../.."
+        ],
+        "options": {
+          "cwd": "${workspaceFolder:SmartCorePlatform}"
+        },
+        "problemMatcher": []
+      },
+      {
+        "label": "SmartCore: test Business",
+        "type": "shell",
+        "command": "npm test",
+        "options": {
+          "cwd": "${workspaceFolder:SmartCoreBusiness}"
+        },
+        "problemMatcher": []
+      },
+      {
+        "label": "SmartCore: test Capability",
+        "type": "shell",
+        "command": "npm test",
+        "options": {
+          "cwd": "${workspaceFolder:SmartCoreBusinessCapability}"
+        },
+        "problemMatcher": []
+      }
+    ]
   }
 }

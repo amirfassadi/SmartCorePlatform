@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "host": {
+    "os": "Debian 12",
+    "sshPort": 22022
+  },
+  "sites": [
+    {
+      "id": "portfolio",
+      "name": "پورتفولیو",
+      "domains": [
+        "artistprofile.ir",
+        "dgm.co.ir"
+      ],
+      "service": "dgm-portfolio",
+      "port": 8012,
+      "path": "/home/amir/performingartscv",
+      "status": "existing",
+      "note": "Keep service name; transfer dgm.co.ir only at explicit cutover."
+    },
+    {
+      "id": "kimia",
+      "name": "کیمیا",
+      "domains": [
+        "kbkimiabeauty.ir"
+      ],
+      "service": "kimia",
+      "port": 3018,
+      "path": "/opt/kimia/current",
+      "status": "existing"
+    },
+    {
+      "id": "roya",
+      "name": "رویا",
+      "domains": [
+        "royahealthyfood.ir"
+      ],
+      "service": "roya-store",
+      "port": 3310,
+      "path": "/opt/roya/current",
+      "status": "existing",
+      "note": "3310 backs roya-api; verify domain paths before changing anything."
+    },
+    {
+      "id": "roya-preview",
+      "name": "پیش‌نمایش رویا",
+      "domains": [
+        "royahealthyfood.ir"
+      ],
+      "service": "roya-preview",
+      "port": 3311,
+      "path": "/opt/roya/preview-current",
+      "status": "existing",
+      "note": "Current apex HTTPS route goes to this port; www has a separate gate."
+    },
+    {
+      "id": "faghihyar",
+      "name": "فقیه‌یار",
+      "repository": "amirfassadi/faghihyar",
+      "plannedDomains": [
+        "dgm.co.ir",
+        "www.dgm.co.ir"
+      ],
+      "previewPort": 4180,
+      "path": "/srv/faghihyar",
+      "status": "local-preview-infrastructure-prepared-not-applied",
+      "note": "Static preview CI/CD first; BFF and domain cutover remain separate.",
+      "source": "local-workspace; first push requires user approval"
+    },
+    {
+      "id": "araz",
+      "name": "آراز",
+      "repository": "amirfassadi/arazgoldgalery",
+      "plannedDomains": [
+        "arazgoldgallery.ir",
+        "www.arazgoldgallery.ir"
+      ],
+      "previewPort": 4181,
+      "path": "/srv/araz",
+      "status": "local-preview-infrastructure-prepared-not-applied",
+      "note": "Local static shell selected by user. Preserve remote Next.js history; no push until approved. Full-stack deployment is separate.",
+      "source": "local-workspace; first push requires user approval"
+    }
+  ],
+  "additionalRoutes": [
+    "blog.roghayemahdipour.ir",
+    "wiki.roghayemahdipour.ir",
+    "file.roghayemahdipour.ir",
+    "smartcore-identity-api.duckdns.org",
+    "87.107.54.244:8443"
+  ],
+  "portReservations": "4180/4181 are proposals, not verified free on the VPS. No VPS configuration has been applied."
+}

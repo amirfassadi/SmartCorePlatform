@@ -1,0 +1,270 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "operation-v1.schema.json",
+  "title": "Araz v1 transport-neutral operation contract",
+  "description": "Shared envelope and exact-value definitions. Operation-specific input schemas are owned by their domain module.",
+  "anyOf": [
+    { "$ref": "#/$defs/OperationRequest" },
+    { "$ref": "#/$defs/OperationResponse" },
+    { "$ref": "#/$defs/OperationError" }
+  ],
+  "$defs": {
+    "Uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "OperationId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(\\.[a-z][a-z0-9]*)+$"
+    },
+    "Timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 timestamp with an explicit UTC offset; server-authored timestamps use Z."
+    },
+    "ContractVersion": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "Money": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["amountIrr", "currency"],
+      "properties": {
+        "amountIrr": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*0)$",
+          "description": "Non-negative exact integer IRR, divisible by 10 (whole Toman settlement)."
+        },
+        "currency": { "type": "string", "const": "IRR" }
+      }
+    },
+    "WeightQuantity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "unit"],
+      "properties": {
+        "value": {
+          "type": "string",
+          "pattern": "^(?=.*[1-9])(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$",
+          "description": "Positive decimal grams with at most six fractional digits."
+        },
+        "unit": { "type": "string", "const": "g" }
+      }
+    },
+    "CountQuantity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "unit"],
+      "properties": {
+        "value": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$",
+          "description": "Positive integer count."
+        },
+        "unit": { "type": "string", "enum": ["piece", "banknote"] }
+      }
+    },
+    "Quantity": {
+      "oneOf": [
+        { "$ref": "#/$defs/WeightQuantity" },
+        { "$ref": "#/$defs/CountQuantity" }
+      ]
+    },
+    "UnitPrice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["amountIrr", "currency", "perUnit"],
+      "properties": {
+        "amountIrr": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*0$",
+          "description": "Positive price in integer IRR, divisible by 10."
+        },
+        "currency": { "type": "string", "const": "IRR" },
+        "perUnit": { "type": "string", "enum": ["g", "piece", "banknote"] }
+      }
+    },
+    "VerifiedBusinessContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["personId", "businessId", "membershipId", "role", "verifiedAt"],
+      "properties": {
+        "personId": { "$ref": "#/$defs/Uuid" },
+        "businessId": { "$ref": "#/$defs/Uuid" },
+        "organizationId": {
+          "$ref": "#/$defs/Uuid",
+          "description": "Optional ownership context; it is not the operational businessId."
+        },
+        "membershipId": { "$ref": "#/$defs/Uuid" },
+        "role": { "type": "string", "enum": ["owner", "customer", "introducer"] },
+        "verifiedAt": { "$ref": "#/$defs/Timestamp" }
+      },
+      "description": "Server-only value assembled from authenticated Identity and authorized Business membership; never accepted from a browser."
+    },
+    "OperationRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contractVersion", "operationId", "requestId", "businessId", "input"],
+      "properties": {
+        "contractVersion": { "$ref": "#/$defs/ContractVersion" },
+        "operationId": { "$ref": "#/$defs/OperationId" },
+        "requestId": { "$ref": "#/$defs/Uuid" },
+        "businessId": {
+          "$ref": "#/$defs/Uuid",
+          "description": "Resource scope selector only; never authorization evidence."
+        },
+        "input": {
+          "type": "object",
+          "description": "Must validate against the closed, operation-specific schema selected by operationId."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "operationId": { "const": "trading.request.create" } },
+            "required": ["operationId"]
+          },
+          "then": {
+            "properties": {
+              "input": { "$ref": "#/$defs/TradingRequestCreateInput" }
+            }
+          }
+        }
+      ]
+    },
+    "OperationResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contractVersion", "operationId", "requestId", "occurredAt", "result"],
+      "properties": {
+        "contractVersion": { "$ref": "#/$defs/ContractVersion" },
+        "operationId": { "$ref": "#/$defs/OperationId" },
+        "requestId": { "$ref": "#/$defs/Uuid" },
+        "operationInstanceId": {
+          "$ref": "#/$defs/Uuid",
+          "description": "Server-assigned durable operation ID; required for state-changing operations."
+        },
+        "occurredAt": { "$ref": "#/$defs/Timestamp" },
+        "result": { "type": "object" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "operationId": { "const": "trading.request.create" } },
+            "required": ["operationId"]
+          },
+          "then": {
+            "required": ["operationInstanceId"],
+            "properties": {
+              "result": { "$ref": "#/$defs/TradingRequestCreateResult" }
+            }
+          }
+        }
+      ]
+    },
+    "FieldViolation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "code"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "code": { "type": "string", "minLength": 1 }
+      }
+    },
+    "OperationError": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contractVersion", "requestId", "occurredAt", "error"],
+      "properties": {
+        "contractVersion": { "$ref": "#/$defs/ContractVersion" },
+        "operationId": { "$ref": "#/$defs/OperationId" },
+        "requestId": { "$ref": "#/$defs/Uuid" },
+        "occurredAt": { "$ref": "#/$defs/Timestamp" },
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["code", "message", "retryable"],
+          "properties": {
+            "code": {
+              "type": "string",
+              "enum": [
+                "INVALID_REQUEST",
+                "UNAUTHORIZED",
+                "FORBIDDEN",
+                "NOT_FOUND",
+                "METHOD_NOT_ALLOWED",
+                "CONFLICT",
+                "IDEMPOTENCY_CONFLICT",
+                "RATE_LIMITED",
+                "TEMPORARILY_UNAVAILABLE",
+                "INTERNAL_ERROR"
+              ]
+            },
+            "message": { "type": "string", "minLength": 1 },
+            "retryable": { "type": "boolean" },
+            "fieldViolations": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/FieldViolation" }
+            }
+          }
+        }
+      }
+    },
+    "IdempotencyKey": {
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._~-]+$"
+    },
+    "TradingRequestCreateInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["direction", "itemId", "quantity", "requestedUnitPrice"],
+      "properties": {
+        "direction": {
+          "type": "string",
+          "enum": ["buy_from_business", "sell_to_business"]
+        },
+        "itemId": { "$ref": "#/$defs/Uuid" },
+        "quantity": { "$ref": "#/$defs/Quantity" },
+        "requestedUnitPrice": { "$ref": "#/$defs/UnitPrice" }
+      }
+    },
+    "TradingRequestCreate": {
+      "allOf": [
+        { "$ref": "#/$defs/OperationRequest" },
+        {
+          "type": "object",
+          "properties": {
+            "operationId": { "const": "trading.request.create" },
+            "input": { "$ref": "#/$defs/TradingRequestCreateInput" }
+          }
+        }
+      ]
+    },
+    "TradingRequestCreateResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tradeRequestId", "status", "receivedAt"],
+      "properties": {
+        "tradeRequestId": { "$ref": "#/$defs/Uuid" },
+        "status": { "type": "string", "const": "pending_manager_review" },
+        "receivedAt": { "$ref": "#/$defs/Timestamp" }
+      }
+    },
+    "TradingRequestCreateResponse": {
+      "allOf": [
+        { "$ref": "#/$defs/OperationResponse" },
+        {
+          "type": "object",
+          "required": ["operationInstanceId"],
+          "properties": {
+            "operationId": { "const": "trading.request.create" },
+            "result": { "$ref": "#/$defs/TradingRequestCreateResult" }
+          }
+        }
+      ]
+    }
+  }
+}

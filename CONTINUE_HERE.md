@@ -7,12 +7,19 @@
 
 ## فضای کار
 
-ابتدا workspace اصلاح‌شدهٔ کامل را باز کنید:
-`E:/miranco.project/SmartCorePlatform/SmartCorePlatform_VSCode_Workspace/SmartCorePlatform.corrected.code-workspace`.
-workspace سه‌مخزنهٔ `SmartCore-unified` فقط نمای اختیاری UI review است.
-مالک canonical کسب‌وکار SmartCoreBusiness و مالک قابلیت‌ها SmartCoreBusinessCapability هستند؛
-SmartCoreServiceBusiness بک‌اند اصلی نیست.
-کیمیا بیوتی، کپی‌های قدیمی و پوشه‌های موقت وارد این فضای کار نشده‌اند.
+ورک‌اسپیس واحد اکنون `../../SmartCorePlatform.code-workspace` است.
+همهٔ ریپوها کنار همین مخزن در `../` قرار دارند و هیچ مسیر توسعه‌ای به
+SmartCore-unified یا SmartCorePlatform_VSCode_Workspace بیرون از این مجموعه وابسته نیست.
+برای راهنمای مسیرهای اصلی، `../../README.md` را بخوانید.
+SmartCoreBusiness مالک هسته و SmartCoreBusinessCapability مالک Service/Commerce است؛
+SmartCoreServiceBusiness فقط مرجع legacy باقی می‌ماند.
+
+## اولویت محصول: آراز
+
+فرانت‌اند مستقل در `../arazgoldgalery` است. سند نهایی و بک‌لاگ مشترک در
+`docs/mvp/araz-v1/MVP_FINAL.txt` و `BACKLOG.json` همان پوشه قرار دارند.
+مسیر شروع، قرارداد و جداسازی چندکسب‌وکاری، سپس Identity/Business و دعوت است.
+آراز هنوز خالی است؛ دستورهای زیر تنها پیش‌نمایش رابط‌های موجود را پوشش می‌دهند.
 
 ## نقطهٔ شروع
 
@@ -42,7 +49,7 @@ node tools/start-unified.mjs --legacy-business-preview
 پیش‌نمایش legacy با `--legacy-business-preview` جداگانه روی پورت ۴۱۰۲ فعال می‌شود.
 این دستورها فقط رابط‌ها را اجرا می‌کنند؛ دیتابیس و
 سرویس‌های واقعی را راه‌اندازی یا تغییر نمی‌دهد. راه‌اندازی واقعی Identity
-باید از مسیر آزموده‌شدهٔ `PRIVATE_WORKSPACE.md` در مخزن هویت انجام شود.
+باید از مسیر آزموده‌شدهٔ `docs/implementation/PRIVATE_WORKSPACE.md` در مخزن هویت انجام شود.
 
 ## ترتیب ادامه
 

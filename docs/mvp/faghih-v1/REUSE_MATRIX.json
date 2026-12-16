@@ -1,0 +1,398 @@
+{
+  "version": "1.0.1",
+  "date": "2026-12-01",
+  "source": "../araz-v1/BACKLOG.json",
+  "authority": "References only. Original source remains implementation authority for shared work. Re-read before implementation.",
+  "sharedTasks": [
+    {
+      "id": "araz-v1:D01",
+      "source": "../araz-v1/BACKLOG.json",
+      "primaryRepository": "SmartCorePlatform",
+      "title": "ثبت و کنترل مبنای معماری و نسخه‌های اجرا",
+      "observedStatus": "in_progress",
+      "observedImplementationStatus": "partial",
+      "snapshotDate": "2026-12-01",
+      "notCompletionEvidenceForFaghih": true
+    },
+    {
+      "id": "araz-v1:D02",
+      "source": "../araz-v1/BACKLOG.json",
+      "primaryRepository": "SmartCorePlatform",
+      "title": "اعمال روش ورود نهایی نسخه اول",
+      "observedStatus": "in_progress",
+      "observedImplementationStatus": "partial",
+      "snapshotDate": "2026-12-01",
+      "notCompletionEvidenceForFaghih": true
+    },
+    {
+      "id": "araz-v1:P01",
+      "source": "../araz-v1/BACKLOG.json",
+      "primaryRepository": "SmartCorePlatform",
+      "title": "آماده‌سازی ساختار اجرا و پایگاه داده",
+      "observedStatus": "in_progress",
+      "observedImplementationStatus": "partial",
+      "snapshotDate": "2026-12-01",
+      "notCompletionEvidenceForFaghih": true
+    },
+    {
+      "id": "araz-v1:P02",
+      "source": "../araz-v1/BACKLOG.json",
+      "primaryRepository": "SmartCorePlatform",
+      "title": "اعمال هویت معتبر و دسترسی هر کسب‌وکار",
+      "observedStatus": "in_progress",
+      "observedImplementationStatus": "partial",
+      "snapshotDate": "2026-12-01",
+      "notCompletionEvidenceForFaghih": true
+    },
+    {
+      "id": "araz-v1:P03",
+      "source": "../araz-v1/BACKLOG.json",
+      "primaryRepository": "SmartCorePlatform",
+      "title": "ثبت تاریخچهٔ عملیات حساس",
+      "observedStatus": "not_started",
+      "observedImplementationStatus": "not_started",
+      "snapshotDate": "2026-12-01",
+      "notCompletionEvidenceForFaghih": true
+    },
+    {
+      "id": "araz-v1:P04",
+      "source": "../araz-v1/BACKLOG.json",
+      "primaryRepository": "SmartCorePlatform",
+      "title": "ذخیره و دسترسی امن رسید و ضمیمه",
+      "observedStatus": "not_started",
+      "observedImplementationStatus": "not_started",
+      "snapshotDate": "2026-12-01",
+      "notCompletionEvidenceForFaghih": true
+    },
+    {
+      "id": "araz-v1:P05",
+      "source": "../araz-v1/BACKLOG.json",
+      "primaryRepository": "SmartCorePlatform",
+      "title": "زیرساخت عملیات تک‌اثری و پیام‌های ماندگار",
+      "observedStatus": "not_started",
+      "observedImplementationStatus": "not_started",
+      "snapshotDate": "2026-12-01",
+      "notCompletionEvidenceForFaghih": true
+    },
+    {
+      "id": "araz-v1:P06",
+      "source": "../araz-v1/BACKLOG.json",
+      "primaryRepository": "SmartCorePlatform",
+      "title": "تعریف قرارداد مشترک وب و رابط‌های آینده",
+      "observedStatus": "in_progress",
+      "observedImplementationStatus": "completed",
+      "snapshotDate": "2026-12-01",
+      "notCompletionEvidenceForFaghih": true
+    },
+    {
+      "id": "araz-v1:I01",
+      "source": "../araz-v1/BACKLOG.json",
+      "primaryRepository": "SmartCoreIdentity",
+      "title": "اتصال به پیاده‌سازی موجود SmartCoreIdentity",
+      "observedStatus": "in_progress",
+      "observedImplementationStatus": "partial",
+      "snapshotDate": "2026-12-01",
+      "notCompletionEvidenceForFaghih": true
+    },
+    {
+      "id": "araz-v1:I02",
+      "source": "../araz-v1/BACKLOG.json",
+      "primaryRepository": "SmartCoreIdentity",
+      "title": "تکمیل تأیید موبایل با مسیر واقعی پیامک",
+      "observedStatus": "not_started",
+      "observedImplementationStatus": "not_started",
+      "snapshotDate": "2026-12-01",
+      "notCompletionEvidenceForFaghih": true
+    },
+    {
+      "id": "araz-v1:I03",
+      "source": "../araz-v1/BACKLOG.json",
+      "primaryRepository": "SmartCoreIdentity",
+      "title": "تکمیل خروج، بازیابی و چرخهٔ نشست",
+      "observedStatus": "not_started",
+      "observedImplementationStatus": "not_started",
+      "snapshotDate": "2026-12-01",
+      "notCompletionEvidenceForFaghih": true
+    },
+    {
+      "id": "araz-v1:B01",
+      "source": "../araz-v1/BACKLOG.json",
+      "primaryRepository": "SmartCoreBusiness",
+      "title": "ثبت طلافروشی و صاحب کسب‌وکار با ذخیره‌سازی پایدار",
+      "observedStatus": "in_progress",
+      "observedImplementationStatus": "partial",
+      "snapshotDate": "2026-12-01",
+      "notCompletionEvidenceForFaghih": true
+    },
+    {
+      "id": "araz-v1:B02",
+      "source": "../araz-v1/BACKLOG.json",
+      "primaryRepository": "SmartCoreBusiness",
+      "title": "ساخت و مدیریت لینک دعوت",
+      "observedStatus": "not_started",
+      "observedImplementationStatus": "not_started",
+      "snapshotDate": "2026-12-01",
+      "notCompletionEvidenceForFaghih": true
+    },
+    {
+      "id": "araz-v1:B03",
+      "source": "../araz-v1/BACKLOG.json",
+      "primaryRepository": "SmartCoreBusiness",
+      "title": "پذیرش دعوت و تأیید مشتری توسط معرف",
+      "observedStatus": "not_started",
+      "observedImplementationStatus": "not_started",
+      "snapshotDate": "2026-12-01",
+      "notCompletionEvidenceForFaghih": true
+    },
+    {
+      "id": "araz-v1:B04",
+      "source": "../araz-v1/BACKLOG.json",
+      "primaryRepository": "SmartCoreBusiness",
+      "title": "مدیریت مشتری، معرف و دسترسی معامله",
+      "observedStatus": "not_started",
+      "observedImplementationStatus": "not_started",
+      "snapshotDate": "2026-12-01",
+      "notCompletionEvidenceForFaghih": true
+    },
+    {
+      "id": "araz-v1:F01",
+      "source": "../araz-v1/BACKLOG.json",
+      "primaryRepository": "SmartCoreFinance",
+      "title": "ثبت حساب بانکی و انتخاب بانک مشترک",
+      "observedStatus": "not_started",
+      "observedImplementationStatus": "not_started",
+      "snapshotDate": "2026-12-01",
+      "notCompletionEvidenceForFaghih": true
+    },
+    {
+      "id": "araz-v1:F02",
+      "source": "../araz-v1/BACKLOG.json",
+      "primaryRepository": "SmartCoreFinance",
+      "title": "تعهد پولی و تقسیم مبلغ بین حساب‌ها",
+      "observedStatus": "not_started",
+      "observedImplementationStatus": "not_started",
+      "snapshotDate": "2026-12-01",
+      "notCompletionEvidenceForFaghih": true
+    },
+    {
+      "id": "araz-v1:F03",
+      "source": "../araz-v1/BACKLOG.json",
+      "primaryRepository": "SmartCoreFinance",
+      "title": "ثبت واریز و رسیدهای چندمرحله‌ای",
+      "observedStatus": "not_started",
+      "observedImplementationStatus": "not_started",
+      "snapshotDate": "2026-12-01",
+      "notCompletionEvidenceForFaghih": true
+    },
+    {
+      "id": "araz-v1:F04",
+      "source": "../araz-v1/BACKLOG.json",
+      "primaryRepository": "SmartCoreFinance",
+      "title": "تأیید وصول و ثبت مالی تک‌اثری",
+      "observedStatus": "not_started",
+      "observedImplementationStatus": "not_started",
+      "snapshotDate": "2026-12-01",
+      "notCompletionEvidenceForFaghih": true
+    },
+    {
+      "id": "araz-v1:F05",
+      "source": "../araz-v1/BACKLOG.json",
+      "primaryRepository": "SmartCoreFinance",
+      "title": "پرداخت کسب‌وکار به مشتری و تأیید دریافت",
+      "observedStatus": "not_started",
+      "observedImplementationStatus": "not_started",
+      "snapshotDate": "2026-12-01",
+      "notCompletionEvidenceForFaghih": true
+    },
+    {
+      "id": "araz-v1:F06",
+      "source": "../araz-v1/BACKLOG.json",
+      "primaryRepository": "SmartCoreFinance",
+      "title": "ماندهٔ اولیه، گردش، استرداد و مغایرت",
+      "observedStatus": "not_started",
+      "observedImplementationStatus": "not_started",
+      "snapshotDate": "2026-12-01",
+      "notCompletionEvidenceForFaghih": true
+    },
+    {
+      "id": "araz-v1:C01",
+      "source": "../araz-v1/BACKLOG.json",
+      "primaryRepository": "SmartCoreCommunication",
+      "title": "مسیر ارسال پیامک هماهنگ با Identity",
+      "observedStatus": "not_started",
+      "observedImplementationStatus": "not_started",
+      "snapshotDate": "2026-12-01",
+      "notCompletionEvidenceForFaghih": true
+    },
+    {
+      "id": "araz-v1:C02",
+      "source": "../araz-v1/BACKLOG.json",
+      "primaryRepository": "SmartCoreCommunication",
+      "title": "اعلان‌های معامله و صندوق وضعیت داخل وب‌اپ",
+      "observedStatus": "not_started",
+      "observedImplementationStatus": "not_started",
+      "snapshotDate": "2026-12-01",
+      "notCompletionEvidenceForFaghih": true
+    },
+    {
+      "id": "araz-v1:Q03",
+      "source": "../araz-v1/BACKLOG.json",
+      "primaryRepository": "SmartCorePlatform",
+      "title": "آزمون دسترسی، حریم داده و فایل‌ها",
+      "observedStatus": "not_started",
+      "observedImplementationStatus": "not_started",
+      "snapshotDate": "2026-12-01",
+      "notCompletionEvidenceForFaghih": true
+    },
+    {
+      "id": "araz-v1:O01",
+      "source": "../araz-v1/BACKLOG.json",
+      "primaryRepository": "SmartCorePlatform",
+      "title": "محیط آزمایشی یکپارچه و تنظیمات عملیاتی",
+      "observedStatus": "not_started",
+      "observedImplementationStatus": "not_started",
+      "snapshotDate": "2026-12-01",
+      "notCompletionEvidenceForFaghih": true
+    },
+    {
+      "id": "araz-v1:O02",
+      "source": "../araz-v1/BACKLOG.json",
+      "primaryRepository": "SmartCorePlatform",
+      "title": "پشتیبان‌گیری و تمرین بازیابی",
+      "observedStatus": "not_started",
+      "observedImplementationStatus": "not_started",
+      "snapshotDate": "2026-12-01",
+      "notCompletionEvidenceForFaghih": true
+    },
+    {
+      "id": "araz-v1:O03",
+      "source": "../araz-v1/BACKLOG.json",
+      "primaryRepository": "SmartCorePlatform",
+      "title": "پذیرش نسخهٔ آزمایشی توسط صاحب کسب‌وکار",
+      "observedStatus": "not_started",
+      "observedImplementationStatus": "not_started",
+      "snapshotDate": "2026-12-01",
+      "notCompletionEvidenceForFaghih": true
+    },
+    {
+      "id": "araz-v1:O04",
+      "source": "../araz-v1/BACKLOG.json",
+      "primaryRepository": "SmartCorePlatform",
+      "title": "انتشار محدود، پایش و برنامهٔ بازگشت",
+      "observedStatus": "not_started",
+      "observedImplementationStatus": "not_started",
+      "snapshotDate": "2026-12-01",
+      "notCompletionEvidenceForFaghih": true
+    }
+  ],
+  "modules": [
+    {
+      "module": "PLATFORM",
+      "repository": "SmartCorePlatform",
+      "milestone": "M1",
+      "canonicalSpec": "modules/PLATFORM_MVP_FAGHIH.txt",
+      "reuseRefs": [
+        "araz-v1:D01",
+        "araz-v1:P01",
+        "araz-v1:P02",
+        "araz-v1:P03",
+        "araz-v1:P04",
+        "araz-v1:P05",
+        "araz-v1:P06",
+        "araz-v1:Q03",
+        "araz-v1:O01",
+        "araz-v1:O02",
+        "araz-v1:O03",
+        "araz-v1:O04"
+      ]
+    },
+    {
+      "module": "IDENTITY",
+      "repository": "SmartCoreIdentity",
+      "milestone": "M1",
+      "canonicalSpec": "modules/IDENTITY_MVP_FAGHIH.txt",
+      "reuseRefs": [
+        "araz-v1:D02",
+        "araz-v1:I01",
+        "araz-v1:I02",
+        "araz-v1:I03"
+      ]
+    },
+    {
+      "module": "BUSINESS",
+      "repository": "SmartCoreBusiness",
+      "milestone": "M1; governance=M3",
+      "canonicalSpec": "modules/BUSINESS_MVP_FAGHIH.txt",
+      "reuseRefs": [
+        "araz-v1:B01",
+        "araz-v1:B02",
+        "araz-v1:B03",
+        "araz-v1:B04"
+      ]
+    },
+    {
+      "module": "WORKFORCE",
+      "repository": "SmartCoreWorkforce",
+      "milestone": "M1-minimum; compensation=deferred",
+      "canonicalSpec": "modules/WORKFORCE_MVP_FAGHIH.txt",
+      "reuseRefs": []
+    },
+    {
+      "module": "CAPABILITY",
+      "repository": "SmartCoreBusinessCapability",
+      "milestone": "M1 legal; M2 service/intake",
+      "canonicalSpec": "modules/CAPABILITY_MVP_FAGHIH.txt",
+      "reuseRefs": []
+    },
+    {
+      "module": "FINANCE",
+      "repository": "SmartCoreFinance",
+      "milestone": "M2",
+      "canonicalSpec": "modules/FINANCE_MVP_FAGHIH.txt",
+      "reuseRefs": [
+        "araz-v1:F01",
+        "araz-v1:F02",
+        "araz-v1:F03",
+        "araz-v1:F04",
+        "araz-v1:F05",
+        "araz-v1:F06"
+      ]
+    },
+    {
+      "module": "COMMUNICATION",
+      "repository": "SmartCoreCommunication",
+      "milestone": "M1 in-app policy; M2 external",
+      "canonicalSpec": "modules/COMMUNICATION_MVP_FAGHIH.txt",
+      "reuseRefs": [
+        "araz-v1:C01",
+        "araz-v1:C02"
+      ]
+    },
+    {
+      "module": "SCHEDULING",
+      "repository": "SmartCoreScheduling",
+      "milestone": "M3 optional booking",
+      "canonicalSpec": "modules/SCHEDULING_MVP_FAGHIH.txt",
+      "reuseRefs": []
+    },
+    {
+      "module": "RESERVATION",
+      "repository": "SmartCoreReservation",
+      "milestone": "M3 optional booking",
+      "canonicalSpec": "modules/RESERVATION_MVP_FAGHIH.txt",
+      "reuseRefs": []
+    },
+    {
+      "module": "FRONTEND",
+      "repository": "faghihyar",
+      "milestone": "M1; M2 client portal",
+      "canonicalSpec": "modules/FRONTEND_MVP_FAGHIH.txt",
+      "reuseRefs": []
+    }
+  ],
+  "activeProjects": [
+    "arazgoldgalery",
+    "faghihyar"
+  ],
+  "historicalDesignIsNotImplementation": true
+}
