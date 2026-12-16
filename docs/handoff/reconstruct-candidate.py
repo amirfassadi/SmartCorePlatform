@@ -2,8 +2,10 @@
 """Rebuild the exact ARAZ-01 tested candidate from the nine GitHub review branches.
 
 Usage:
-  git -c core.autocrlf=false clone --branch review/araz-01-cloud-handoff https://github.com/amirfassadi/<repo>.git <candidate>/repos/<repo>
+  git clone --branch review/araz-01-cloud-handoff https://github.com/amirfassadi/<repo>.git <candidate>/repos/<repo>
   for all nine repositories in docs/handoff/araz-revisions.codex-managed-panels.json
+
+The script accepts clones with LF or CRLF line endings (it normalizes first).
   python reconstruct-candidate.py <candidate-dir>
 
 The script reads the ledger and line-ending manifest next to this file, restores
@@ -29,8 +31,9 @@ def sha256(data: bytes) -> str:
 def restore(data: bytes, rule) -> bytes:
     if rule == "binary":
         return data
+    data = data.replace(b"\r\n", b"\n")
     if b"\r" in data:
-        raise ValueError("Expected LF-normalized clone (use git -c core.autocrlf=false clone)")
+        raise ValueError("Unexpected standalone CR in text file")
     parts = data.split(b"\n")
     if rule == "lf":
         pattern = "0" * (len(parts) - 1)

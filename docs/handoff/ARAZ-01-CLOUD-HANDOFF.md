@@ -55,17 +55,20 @@ Branch link format: `https://github.com/amirfassadi/<repo>/tree/review/araz-01-c
 Requirements: Git and Python 3.10+ (no third-party packages).
 
 1. Create an empty directory, for example `<candidate>`.
-2. Clone each of the nine repositories at the review branch with line-ending conversion off:
+2. Clone each of the nine repositories at the review branch:
 
    ```bash
    mkdir -p <candidate>/repos
    for repo in SmartCorePlatform SmartCoreIdentity SmartCoreBusiness \
        SmartCoreBusinessCapability SmartCoreInventory SmartCoreGrowth \
        SmartCoreFinance SmartCoreCommunication arazgoldgalery; do
-     git -c core.autocrlf=false clone --branch review/araz-01-cloud-handoff \
+     git clone --branch review/araz-01-cloud-handoff \
        "https://github.com/amirfassadi/$repo.git" "<candidate>/repos/$repo"
    done
    ```
+
+   The reconstruction script accepts clones with LF or CRLF checkout line endings; it normalizes
+   the text files first and then applies the tested endings.
 
    For SmartCorePlatform, the branch head is the handoff commit; its parent is source content
    commit `36163b5134a63d3dc420b2e1e3eaecdc0f2dd439`. The handoff commit only adds `docs/handoff/`.
@@ -87,9 +90,9 @@ Requirements: Git and Python 3.10+ (no third-party packages).
 
    Expected output: `Verified 9 modules and 644 files.`
 
-Alternative without the line-ending manifest: run `git clone` on Windows with Git for Windows
-`core.autocrlf=true`. This converts every text file to CRLF and does **not** reproduce the 102 LF
-and 10 mixed-ending files exactly, so the manifest script is the deterministic method.
+A plain `git clone` without the manifest step does **not** reproduce the exact candidate hashes:
+Git blobs are LF-normalized and Windows checkout converts every text file to CRLF, which breaks
+the 102 LF and 10 mixed-ending files. The manifest script is the deterministic method.
 
 ## Section O validation evidence
 
