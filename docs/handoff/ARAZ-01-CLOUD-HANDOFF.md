@@ -28,7 +28,7 @@ Each repository was at its recorded `baseCommit` and had a required delta.
 
 | Repository | GitHub repository | Base commit | Pushed commit SHA | Changed files (M/A) | Ledger files |
 | --- | --- | --- | --- | --- | --- |
-| SmartCorePlatform | https://github.com/amirfassadi/SmartCorePlatform | `cdde0cbdbae95b3d9f4aceb5cd04ad9c39473762` | `36163b5134a63d3dc420b2e1e3eaecdc0f2dd439` (source content commit; branch head is the handoff commit that adds `docs/handoff/`) | 9 M / 69 A | 98 |
+| SmartCorePlatform | https://github.com/amirfassadi/SmartCorePlatform | `cdde0cbdbae95b3d9f4aceb5cd04ad9c39473762` | `36163b5134a63d3dc420b2e1e3eaecdc0f2dd439` (source content commit; the branch head adds `docs/handoff/` on top of it) | 9 M / 69 A | 98 |
 | SmartCoreIdentity | https://github.com/amirfassadi/SmartCoreIdentity | `3bf21db69b53d4a4b93e001276cb8c2274d899a9` | `aca513aa89506db63a00e9d1fc7e1cc92cda13f8` | 28 M / 5 A | 271 |
 | SmartCoreBusiness | https://github.com/amirfassadi/SmartCoreBusiness | `4d4f044819320019550b10bf7da48336ba503092` | `e22d827a5141038558d85a4d296eb5837cff42f7` | 25 M / 28 A | 97 |
 | SmartCoreBusinessCapability | https://github.com/amirfassadi/SmartCoreBusinessCapability | `2ca5c844d7df611133601c4f905776ddbcab42ba` | `4cf61f635ca1eb81a7a4b24172199e7a5d45fa4b` | 3 M / 48 A | 69 |
@@ -70,8 +70,8 @@ Requirements: Git and Python 3.10+ (no third-party packages).
    The reconstruction script accepts clones with LF or CRLF checkout line endings; it normalizes
    the text files first and then applies the tested endings.
 
-   For SmartCorePlatform, the branch head is the handoff commit; its parent is source content
-   commit `36163b5134a63d3dc420b2e1e3eaecdc0f2dd439`. The handoff commit only adds `docs/handoff/`.
+   For SmartCorePlatform, source content is commit
+   `36163b5134a63d3dc420b2e1e3eaecdc0f2dd439`; the branch head adds `docs/handoff/` on top of it.
 
 3. Run the reconstruction script from the cloned SmartCorePlatform handoff folder. It restores
    the tested line endings with `araz-01-line-endings.json` and verifies every SHA-256 hash:
